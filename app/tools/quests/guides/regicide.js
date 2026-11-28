@@ -6,6 +6,7 @@
 // limestone; quest_upass quest_upass for Iban's temple doors) and maps.
 module.exports = {
   quest: 'regicide',
+  vars: { rbits: 'regicide_bits' },
   members: true,
   difficulty: 'Master',
   start: "Some time after Underground Pass a royal messenger finds you with King Lathas's summons.",
@@ -41,8 +42,8 @@ module.exports = {
     cavern: [1984, 4544, 2175, 4735, 1],
   },
   flags: {
-    chemist: { on: ['The chemist takes the book and starts leafing through the pages.'] },
-    rabbit: { on: ["You cooked me a rabbit! Thanks a lot. You don't mind watching things while I take 5 to eat it, do you?", 'Give us a minute to finish eating this rabbit.'] },
+    chemist: { on: ['The chemist takes the book and starts leafing through the pages.'], var: 'bit:rbits:^regicide_chemist_chat' },
+    rabbit: { on: ["You cooked me a rabbit! Thanks a lot. You don't mind watching things while I take 5 to eat it, do you?", 'Give us a minute to finish eating this rabbit.'], var: 'bit:rbits:^regicide_given_rabbit' },
   },
   steps: {
     start: { text: "Talk to the King's messenger who comes looking for you, and take the summons.", npc: 'regicide_kings_messenger', at: [2578, 3293, 1], spawned: true },

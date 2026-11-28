@@ -3,6 +3,7 @@
 // hemenster_fishing, mcgrubors_wood) and maps.
 module.exports = {
   quest: 'fishingcompo',
+  vars: { stashed: 'hemenster_pipe_stashed' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to a dwarf by the tunnel stairs on White Wolf Mountain (either end).',
@@ -19,7 +20,7 @@ module.exports = {
   required: ['rod', 'spade', 'garlic', 'coins'],
   skills: ['10 Fishing'],
   flags: {
-    stashed: { on: ['You stash the garlic in the pipe.'] },
+    stashed: { on: ['You stash the garlic in the pipe.'], var: 'var:stashed=1' },
   },
   steps: {
     start: { text: 'Talk to a dwarf by the tunnel stairs on White Wolf Mountain.', npc: ['tunnel_dwarf', 'tunnel_dwarf1'], at: [2877, 3483, 0], options: ['I was just wondering what was down those stairs?', 'Why not?', "If you were my friend I wouldn't mind.", "Well, let's be friends!", 'And how am I meant to do that?', "Fortunately I'm alright at fishing!"] },

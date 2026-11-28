@@ -4,6 +4,9 @@
 // journal (Void's).
 module.exports = {
   quest: 'deal',
+  name: 'Rum Deal',
+  varp: 'deal_quest',
+  complete: '^deal_complete',
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to Pirate Pete on the dock north of Port Phasmatys.',

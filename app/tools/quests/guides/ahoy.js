@@ -5,6 +5,8 @@
 // game has said. The flag colours are random for each player: look at the ghost ship's mast.
 module.exports = {
   quest: 'ahoy',
+  vars: { robes: 'ahoy_given_robes', book: 'ahoy_given_book', manual: 'ahoy_given_manual', bow: 'ahoy_subquest_bow', sigs: 'ahoy_signaturecounter', boat: 'ahoy_subquest_toyboat' },
+  name: 'Ghosts Ahoy',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Velorina in Port Phasmatys (wear a ghostspeak amulet).',
@@ -38,13 +40,13 @@ module.exports = {
   required: ['ghostspeak', 'tokens', 'tea', 'milk', 'longbow', 'coins', 'sewing', 'dyes', 'spade'],
   skills: ['25 Agility', '20 Cooking', 'Priest in Peril and The Restless Ghost completed', 'Able to defeat a giant lobster (level 32)'],
   flags: {
-    robesGot: { on: ['You take the Robes of Necrovarus from the remains of his mortal body.'] },
-    manualGot: { on: ['Ak-Haranu gives you a translation manual in return for the signed oak longbow.'] },
-    bookGot: { on: ['You unearth the Book of Haricanto.'] },
-    burned: { on: ['The petition form turns to ashes in your hand.'] },
-    tenSigs: { on: ['You have succeeded in obtaining 10 signatures on the petition form!'] },
-    asked: { on: ["Okay, wait here - I'll get you your bow."] },
-    chest: { on: ['You unlock the chest.'] },
+    robesGot: { on: ['You take the Robes of Necrovarus from the remains of his mortal body.'], var: 'var:robes=1', text: true },
+    manualGot: { on: ['Ak-Haranu gives you a translation manual in return for the signed oak longbow.'], var: 'var:manual=1 | var:bow>=8' },
+    bookGot: { on: ['You unearth the Book of Haricanto.'], var: 'var:book=1', text: true },
+    burned: { on: ['The petition form turns to ashes in your hand.'], var: 'var:sigs=^ahoy_petition_burned' },
+    tenSigs: { on: ['You have succeeded in obtaining 10 signatures on the petition form!'], var: 'var:sigs>=10' },
+    asked: { on: ["Okay, wait here - I'll get you your bow."], var: 'var:bow>=1' },
+    chest: { on: ['You unlock the chest.'], var: 'var:boat=3' },
   },
   steps: {
     start: { text: 'Wearing a ghostspeak amulet, talk to Velorina in Port Phasmatys.', npc: 'ahoy_velorina', at: [3678, 3510, 0], items: ['ghostspeak'], options: ['Why, what is the matter?', 'No - could you tell me?', 'Yes.'] },

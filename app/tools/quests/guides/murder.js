@@ -5,6 +5,7 @@
 // print (an unknown print that matched one of the family's prints) and the poison clue.
 module.exports = {
   quest: 'murder',
+  vars: { proof: 'murder_poisonproof_progress' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to a guard at the Sinclair Mansion north of Seers\' Village.',
@@ -20,8 +21,8 @@ module.exports = {
   },
   required: ['pot'],
   flags: {
-    salesman: { on: ['Anna, Bob, Carol, David, Elizabeth and Frank all bought a bottle!'] },
-    poison: { on: ["It's certainly clear nobody's used poison here.", "These bees definitely don't seem poisoned at all.", "It's certainly clear nobody's cleaned it recently."] },
+    salesman: { on: ['Anna, Bob, Carol, David, Elizabeth and Frank all bought a bottle!'], var: 'var:proof>=^poisonproof_spoken_salesman' },
+    poison: { on: ["It's certainly clear nobody's used poison here.", "These bees definitely don't seem poisoned at all.", "It's certainly clear nobody's cleaned it recently."], var: 'var:proof>=^poisonproof_searched_loc' },
   },
   steps: {
     start: { text: "Talk to a guard at the Sinclair Mansion north of Seers' Village.", npc: 'murderguard', at: [2741, 3562, 0], options: ["Sure, I'll help."] },

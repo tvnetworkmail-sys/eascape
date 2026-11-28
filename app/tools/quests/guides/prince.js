@@ -3,6 +3,7 @@
 // joe_guard, prince_ali, ned, aggie) and maps.
 module.exports = {
   quest: 'prince',
+  vars: { key: 'prince_keystatus' },
   difficulty: 'Novice',
   start: 'Talk to Hassan in the Al Kharid palace.',
   items: {
@@ -32,7 +33,7 @@ module.exports = {
     cell: [3121, 3240, 3125, 3243, 0],
   },
   flags: {
-    keyMade: { on: ['Osman takes the key imprint and the bronze bar.'] },
+    keyMade: { on: ['Osman takes the key imprint and the bronze bar.'], var: 'var:key>=^prince_keymade' },
   },
   steps: {
     start: { text: 'Talk to Hassan in the Al Kharid palace.', npc: 'hassan', at: [3302, 3163, 0], options: ['Can I help you? You must need some help here in the desert.'] },

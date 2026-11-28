@@ -4,6 +4,7 @@
 // (recalculate_ernest_doors) and the rooms on our map.
 module.exports = {
   quest: 'haunted',
+  vars: { fountain: 'haunted_manor_fountain_poisoned' },
   difficulty: 'Novice',
   start: 'Talk to Veronica outside Draynor Manor.',
   items: {
@@ -22,7 +23,7 @@ module.exports = {
     basement: [3088, 9740, 3125, 9775, 0],
   },
   flags: {
-    poisoned: { on: ['... then die and float to the surface.'] },
+    poisoned: { on: ['... then die and float to the surface.'], var: 'var:fountain>=1' },
   },
   steps: {
     start: { text: 'Talk to Veronica outside Draynor Manor.', npc: 'veronica', at: [3110, 3330, 0], options: ["Aha, sounds like a quest. I'll help."] },

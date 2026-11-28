@@ -2,10 +2,12 @@
 // EASCape: steps, options and positions from our scripts (quest_tbwt: tbwt_lubufu, tbwt_tiadeche,
 // tbwt_tamayu, tbwt_tinsay, tbwt_jogre_bones, quest_tbwt; area_karamja tbwt_timfraku; skill_combat
 // weapon_poison; skill_smithing smelting; skill_cooking cooking) and maps. The quest's own variable
-// stays at 3 while you help the brothers and Lubufu (each has his own), so where you are with each
-// comes from the game's messages and what you carry.
+// stays at 3 while you help the brothers and Lubufu: each has his own (tbwt_lubufu, tbwt_tiadeche,
+// tbwt_tamayu, tbwt_tinsay, and tbwt_flags for Tamayu's potions and spear), which the flags read
+// live from the server; the game's messages only count without them.
 module.exports = {
   quest: 'tbwt',
+  vars: { lubufu: 'tbwt_lubufu', tiadeche: 'tbwt_tiadeche', tamayu: 'tbwt_tamayu', tinsay: 'tbwt_tinsay', agility: 'tbwt_flags:^tbwt_tamayu_agility_count_start:^tbwt_tamayu_agility_count_end', bits: 'tbwt_flags' },
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Timfraku in his hut in Tai Bwo Wannai Village.',
@@ -40,23 +42,23 @@ module.exports = {
   required: ['net', 'pestle', 'spear', 'agility', 'rum', 'banana', 'knife', 'seaweed'],
   skills: ['15 Agility', '30 Cooking', '5 Fishing', 'Jungle Potion completed', 'Able to kill Jogres (level 53)', 'Recommended: 30 Firemaking or 43 Magic to burn the Jogre bones (or use a furnace)'],
   flags: {
-    lHelp: { on: ['Any small net will do. Return here as soon as you have caught 20 Karambwanji.'] },
-    lGiven: { on: ['Thank you! This should tide me over for the next month.'] },
-    lDone: { on: ['Feel free to practise on my fishing spot.'] },
-    dMet: { on: ['I will return only when I have caught a Karambwan.'] },
-    dCaught: { on: ['I, Tiadeche, who would never amount to anything, have managed to trap a Karambwan!', 'He has successfully caught a Karambwan.'] },
-    dDone: { on: ['Thank you so much. You cannot understand what all of this means to me and our people.'] },
-    mMet: { on: ['I vow upon the blood of my fallen kin that I shall not set foot in that godforsaken village till I have slain the Shaikahan.', 'He will only return to the village once he has slain Shaikahan.'] },
-    mHunt: { on: ['He appears to be having difficulty in the hunt.', "I simply cannot match the Shaikahan's agility!", "I am beginning to match Shaikahan's agility!"] },
-    mAgile: { on: ['I feel agile enough to finally match the Shaikahan!', 'Bwana, I feel more than agile enough to slay the Shaikahan.', "I have increased his agility to match the Shaikahan's."] },
-    mSpear: { on: ['You hand the spear to Tamayu.', 'I have give him a stronger and Karambwan poisoned spear.'] },
-    mDone: { on: ['I did it! I, Tamayu, first son of Timfraku, did slay the Shaikahan!', 'Tamayu has slain the Shaikahan!'] },
-    tMet: { on: ['Hmm ... I think I need banana in Karamjan rum.', 'He requires banana in Karamja rum to repair the tribal statue'] },
-    tRum: { on: ["Yes ... that's it! Hits just the spot!", 'I have given him sliced banana in Karamja rum.'] },
-    tAskSandwich: { on: ['Aha! A seaweed in monkey skin sandwich!', 'He requires a seaweed in monkey skin sandwich to repair the tribal statue with.'] },
-    tSandwich: { on: ['Yes ... perfect! You really do not understand how necessary that was.', 'I have given him a seaweed in monkey skin sandwich.'] },
-    tAskBones: { on: ['Marinated in Karambwanji!', 'He requires burnt Jogre bones marinated in Karambwanji to ... repair the tribal statue with?'] },
-    tDone: { on: ['Finally! A near lifetime of craving satisfied!'] },
+    lHelp: { on: ['Any small net will do. Return here as soon as you have caught 20 Karambwanji.'], var: 'var:lubufu>=^tbwt_lubufu_fetch_karambwanji' },
+    lGiven: { on: ['Thank you! This should tide me over for the next month.'], var: 'var:lubufu>=^tbwt_lubufu_given_karambwanji' },
+    lDone: { on: ['Feel free to practise on my fishing spot.'], var: 'var:lubufu>=^tbwt_lubufu_complete' },
+    dMet: { on: ['I will return only when I have caught a Karambwan.'], var: 'var:tiadeche>=^tbwt_tiadeche_return_when_caught_karambwan' },
+    dCaught: { on: ['I, Tiadeche, who would never amount to anything, have managed to trap a Karambwan!', 'He has successfully caught a Karambwan.'], var: 'var:tiadeche>=^tbwt_tiadeche_caught_karambwan' },
+    dDone: { on: ['Thank you so much. You cannot understand what all of this means to me and our people.'], var: 'var:tiadeche>=^tbwt_tiadeche_complete' },
+    mMet: { on: ['I vow upon the blood of my fallen kin that I shall not set foot in that godforsaken village till I have slain the Shaikahan.', 'He will only return to the village once he has slain Shaikahan.'], var: 'var:tamayu>=^tbwt_tamayu_slay_shaikahan' },
+    mHunt: { on: ['He appears to be having difficulty in the hunt.', "I simply cannot match the Shaikahan's agility!", "I am beginning to match Shaikahan's agility!"], var: 'var:tamayu>=^tbwt_tamayu_watched_cutscene' },
+    mAgile: { on: ['I feel agile enough to finally match the Shaikahan!', 'Bwana, I feel more than agile enough to slay the Shaikahan.', "I have increased his agility to match the Shaikahan's."], var: 'var:agility>=4 | var:tamayu>=^tbwt_tamayu_complete' },
+    mSpear: { on: ['You hand the spear to Tamayu.', 'I have give him a stronger and Karambwan poisoned spear.'], var: 'bit:bits:^tbwt_tamayu_received_kp_spear & bit:bits:^tbwt_tamayu_received_acceptable_spear | var:tamayu>=^tbwt_tamayu_complete' },
+    mDone: { on: ['I did it! I, Tamayu, first son of Timfraku, did slay the Shaikahan!', 'Tamayu has slain the Shaikahan!'], var: 'var:tamayu>=^tbwt_tamayu_complete' },
+    tMet: { on: ['Hmm ... I think I need banana in Karamjan rum.', 'He requires banana in Karamja rum to repair the tribal statue'], var: 'var:tinsay>=^tbwt_tinsay_fetch_bananarum' },
+    tRum: { on: ["Yes ... that's it! Hits just the spot!", 'I have given him sliced banana in Karamja rum.'], var: 'var:tinsay>=^tbwt_tinsay_given_bananarum' },
+    tAskSandwich: { on: ['Aha! A seaweed in monkey skin sandwich!', 'He requires a seaweed in monkey skin sandwich to repair the tribal statue with.'], var: 'var:tinsay>=^tbwt_tinsay_fetch_seaweedsandwich' },
+    tSandwich: { on: ['Yes ... perfect! You really do not understand how necessary that was.', 'I have given him a seaweed in monkey skin sandwich.'], var: 'var:tinsay>=^tbwt_tinsay_given_seaweedsandwich' },
+    tAskBones: { on: ['Marinated in Karambwanji!', 'He requires burnt Jogre bones marinated in Karambwanji to ... repair the tribal statue with?'], var: 'var:tinsay>=^tbwt_tinsay_fetch_marinatedbones' },
+    tDone: { on: ['Finally! A near lifetime of craving satisfied!'], var: 'var:tinsay>=^tbwt_tinsay_complete' },
   },
   steps: {
     start: { text: 'Talk to Timfraku upstairs in his hut, tell him Trufitus sent you, and agree to find his sons.', npc: 'tbwt_timfraku', at: [2780, 3087, 1], options: ['I am a roving adventurer.', 'Trufitus sent me.', 'Your gratitude is all I deserve.', 'Yes'] },
@@ -127,7 +129,7 @@ module.exports = {
       ['!seen:dDone', 'newVessel'],
       [null, 'finish'],
     ],
-    4: [[null, 'finish']],
+    '4-5': [[null, 'finish']],
   },
   sections: [
     { title: 'Starting off', steps: ['start'] },

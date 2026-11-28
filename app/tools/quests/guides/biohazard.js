@@ -5,6 +5,7 @@
 // its "correct" bit: Hops the sulphuric broline, Chancy the liquid honey, Da Vinci the ethenea.
 module.exports = {
   quest: 'biohazard',
+  vars: { errand: 'bioerrand' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to Elena in her house in East Ardougne (after Plague City).',
@@ -26,9 +27,9 @@ module.exports = {
   recommended: ['priestGown', 'priestRobe'],
   skills: ['Plague City completed'],
   flags: {
-    hops: { on: ['You give him the vial of sulphuric broline.'] },
-    chancy: { on: ['You give him the vial of liquid honey.'] },
-    devinci: { on: ['You give him the vial of ethenea.'] },
+    hops: { on: ['You give him the vial of sulphuric broline.'], var: 'bit:errand:^hops_given' },
+    chancy: { on: ['You give him the vial of liquid honey.'], var: 'bit:errand:^chancy_given' },
+    devinci: { on: ['You give him the vial of ethenea.'], var: 'bit:errand:^devinci_given' },
   },
   zones: {
     west: [2500, 3260, 2556, 3340, 0],

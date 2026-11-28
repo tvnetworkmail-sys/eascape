@@ -5,6 +5,7 @@
 // The bridge over the lava only holds you while you weigh less than nothing (boots of lightness on).
 module.exports = {
   quest: 'ikov',
+  vars: { dungeon: 'ikov_dungeon' },
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to Lucien in the Flying Horse Inn in East Ardougne.',
@@ -22,7 +23,7 @@ module.exports = {
   required: ['light', 'bow', 'roots'],
   skills: ['42 Thieving', '40 Ranged', 'Able to defeat a level 84 Fire Warrior with ice arrows, and Lucien (level 14, with the pendant)'],
   flags: {
-    leverPulled: { on: ['You hear the clunking of some hidden machinery.'] },
+    leverPulled: { on: ['You hear the clunking of some hidden machinery.'], var: 'bit:dungeon:^ikov_lever' },
   },
   steps: {
     start: { text: 'Talk to Lucien in the Flying Horse Inn and agree to fetch the Staff of Armadyl; he gives you a pendant.', npc: 'ikov_lucien1', at: [2573, 3321, 0], options: ["I'm a mighty hero!", 'That sounds like a laugh!'] },

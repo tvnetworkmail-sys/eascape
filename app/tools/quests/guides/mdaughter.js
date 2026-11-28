@@ -4,6 +4,8 @@
 // hold and what the game has said.
 module.exports = {
   quest: 'mdaughter',
+  vars: { rel: 'mdaughter_relations_var', food: 'mdaughter_food_var' },
+  name: 'Mountain Daughter',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Hamal the Chieftain in the mountain camp east of Rellekka.',
@@ -30,13 +32,13 @@ module.exports = {
     island: [2768, 3682, 2776, 3688, 0],
   },
   flags: {
-    rel10: { on: ['Shall I go looking for him as well then?'] },
-    rel20: { on: ["So I don't want to go in there, but I don't want to go back to the camp and tell Hamal that I didn't dare to go to Rellekka either."] },
-    rel30: { on: ['In any case, before the council and I meet with anyone from their camp, they will have to give our rock back.'] },
-    rel50: { on: ["Okay, this looks valid enough. I'll go and talk to Brundt."] },
-    food1: { on: ['I would be interested to see how you would manage that, outerlander. But if you insist on trying, go ahead.'] },
-    food2: { on: ["We cannot move on until we find the chieftain's daughter, and we do not generally move far inland. But perhaps you can search for it."] },
-    food3: { on: ['which I humbly accept.'] },
+    rel10: { on: ['Shall I go looking for him as well then?'], var: 'var:rel>=10' },
+    rel20: { on: ["So I don't want to go in there, but I don't want to go back to the camp and tell Hamal that I didn't dare to go to Rellekka either."], var: 'var:rel>=20' },
+    rel30: { on: ['In any case, before the council and I meet with anyone from their camp, they will have to give our rock back.'], var: 'var:rel>=30' },
+    rel50: { on: ["Okay, this looks valid enough. I'll go and talk to Brundt."], var: 'var:rel>=50' },
+    food1: { on: ['I would be interested to see how you would manage that, outerlander. But if you insist on trying, go ahead.'], var: 'var:food>=1' },
+    food2: { on: ["We cannot move on until we find the chieftain's daughter, and we do not generally move far inland. But perhaps you can search for it."], var: 'var:food>=2' },
+    food3: { on: ['which I humbly accept.'], var: 'var:food>=3' },
   },
   steps: {
     start: { text: 'Use a rope on the boulder east of Rellekka to climb down into the mountain camp, and talk to Hamal the Chieftain.', npc: 'mdaughter_hamal', at: [2811, 3673, 0], items: ['rope'], options: ["I'm looking for a quest!", 'Why is everyone so hostile?', 'So what are you doing up here?', 'I will search for her!'] },

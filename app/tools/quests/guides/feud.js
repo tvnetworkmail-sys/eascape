@@ -3,6 +3,7 @@
 // and maps; the step texts follow our journal for each stage.
 module.exports = {
   quest: 'feud',
+  name: 'The Feud',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Ali Morrisane at his stall in the north of Al Kharid.',

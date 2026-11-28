@@ -4,6 +4,7 @@
 // store in Catherby sells the bucket and tinderbox.
 module.exports = {
   quest: 'arthur',
+  vars: { exc: 'excalibur_components_progress', bees: 'beehive_free' },
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to King Arthur in Camelot Castle.',
@@ -21,10 +22,10 @@ module.exports = {
   required: ['bread', 'bucket', 'tinderbox', 'batBones'],
   skills: ['Able to defeat Sir Mordred (level 39)'],
   flags: {
-    lady: { on: ["First I need you to travel to Port Sarim.|Then go to the upstairs room of the jeweller's shop there."] },
-    candle: { on: ['IF you can bring me a bucket FULL of wax.'] },
-    repelled: { on: ['You pour insect repellent on the beehive.'] },
-    altar: { on: ['You find a small inscription at the bottom of the altar.'] },
+    lady: { on: ["First I need you to travel to Port Sarim.|Then go to the upstairs room of the jeweller's shop there."], var: 'bit:exc:^excalibur_started' },
+    candle: { on: ['IF you can bring me a bucket FULL of wax.'], var: 'bit:exc:^blackcandle_index' },
+    repelled: { on: ['You pour insect repellent on the beehive.'], var: 'var:bees=1' },
+    altar: { on: ['You find a small inscription at the bottom of the altar.'], var: 'bit:exc:^chaosaltar_index' },
   },
   steps: {
     start: { text: 'Talk to King Arthur in Camelot Castle.', npc: 'king_arthur', at: [2764, 3515, 0], options: ['I want to become a Knight of the Round Table!'] },

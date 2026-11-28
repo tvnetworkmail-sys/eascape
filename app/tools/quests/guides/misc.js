@@ -6,6 +6,7 @@
 // right answers are offered below), a gift and, in the first and last rounds, an emote.
 module.exports = {
   quest: 'misc',
+  vars: { affection: 'misc_affection', accepted: 'misc_acceptedtomarry' },
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to King Vargas in Miscellania castle (take the longship from the Rellekka docks).',
@@ -25,10 +26,10 @@ module.exports = {
   required: ['ironBar', 'logs', 'flowers', 'ring'],
   skills: ["Heroes' Quest and The Fremennik Trials completed", 'Recommended: 35 Herblore or 45 Woodcutting (to win the people over)'],
   flags: {
-    courting: { on: ['That is true. However, I am willing to give you a chance; if you impress me enough, I will consider accepting to marry you.', 'This may be the case. I am willing to give you a chance; if you impress me enough, I will consider accepting to marry you.'] },
-    round1: { on: ['Oh, but I realise you have not yet told me your name!'] },
-    round2: { on: ['Not yet, my dear; let us just say you have made it onto the shortlist.', 'Not yet, my darling; let us just say my heart is a maze of inescapable tunnels, and you are the light at the end of one of them.'] },
-    married: { on: ['You give Princess Astrid the ring.', 'You give Prince Brand the ring.', 'The Princess agreed to marry me.', 'The Prince agreed to marry me.'] },
+    courting: { on: ['That is true. However, I am willing to give you a chance; if you impress me enough, I will consider accepting to marry you.', 'This may be the case. I am willing to give you a chance; if you impress me enough, I will consider accepting to marry you.'], var: 'var:affection>=^misc_affection_s1_step0' },
+    round1: { on: ['Oh, but I realise you have not yet told me your name!'], var: 'var:affection>=^misc_affection_s2_step0' },
+    round2: { on: ['Not yet, my dear; let us just say you have made it onto the shortlist.', 'Not yet, my darling; let us just say my heart is a maze of inescapable tunnels, and you are the light at the end of one of them.'], var: 'var:affection>=^misc_affection_s3_step0' },
+    married: { on: ['You give Princess Astrid the ring.', 'You give Prince Brand the ring.', 'The Princess agreed to marry me.', 'The Prince agreed to marry me.'], var: 'var:affection>=^misc_affection_complete | var:accepted=1' },
   },
   steps: {
     start: { text: 'Take the longship from the Rellekka docks to Miscellania and talk to King Vargas upstairs in the castle; offer to rule in his stead.', npc: 'misc_king_vargas', at: [2501, 3859, 1] },

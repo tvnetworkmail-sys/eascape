@@ -4,13 +4,16 @@
 // journal.
 module.exports = {
   quest: 'elid',
+  name: 'Spirits of the Elid',
+  varp: 'elidquest',
+  complete: '^elid_complete',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Awusah the Mayor in his house in Nardah.',
   items: {
     needle: { name: 'Needle', obj: 'needle', tip: 'To mend the robes' },
     thread: { name: 'Thread', obj: 'thread', qty: 2, tip: 'One for each robe' },
-    rope: { name: 'Rope', obj: 'rope', qty: 2, tip: 'One for the root at the river\'s source, one for the crevice' },
+    rope: { name: 'Rope', obj: 'rope', qty: 3, tip: 'One for the root at the river\'s source; each climb down the crevice ties one there (two, unless you take the shoes before your first visit)' },
     pickaxe: { name: 'Any pickaxe', category: 'weapon_pickaxe', tip: 'For the grey golem\'s channel' },
     ranged: { name: 'A ranged weapon and ammo, or runes for a combat spell', obj: ['shortbow', 'longbow', 'oak_shortbow', 'oak_longbow', 'willow_shortbow', 'willow_longbow', 'maple_shortbow', 'maple_longbow'], tip: 'To shoot the target in the black golem\'s room' },
     knife: { name: 'Knife', obj: 'knife', tip: 'To cut the soles off the shoes' },
@@ -36,10 +39,10 @@ module.exports = {
     golems: { text: 'Defeat the three golems behind the doors (white to the south, grey to the east, black to the north-east), then clear each room\'s water channel: pick the white room\'s lock (37 Thieving), mine the grey room\'s rocks (37 Mining) and shoot the black room\'s target with arrows or a spell (37 Ranged).', loc: 'elid_whitegolem_door', at: [3365, 9542, 0], items: ['pickaxe', 'ranged'] },
     spirits: { text: 'Go through the doors north to the lake and speak to the spirits of the Elid as an emissary of Nardah.', npc: 'elid_waterspirit', at: [3367, 9586, 0], options: ['I come as an emissary from the people of Nardah.', 'Is there anything they can do to get their fountain working again?'] },
     awusah: { text: 'Tell Awusah what the spirits said.', npc: 'elid_mayor', at: [3442, 2912, 0] },
-    genie: { text: 'Climb down the crevice west of Nardah with a rope and ask the genie for the statue; agree to his deal.', npc: 'elid_genie', at: [3371, 9320, 0], items: ['rope'], options: ["I'm after a statue that was thrown down here.", 'Maybe I can make a deal for it?', 'Ok I agree to the deal.'] },
+    genie: { text: 'Climb down the crevice west of Nardah with a rope (it stays tied there), open the door to the genie\'s room and ask the genie for the statue; agree to his deal.', npc: 'elid_genie', at: [3371, 9320, 0], items: ['rope'], options: ["I'm after a statue that was thrown down here.", 'Maybe I can make a deal for it?', 'Ok I agree to the deal.'] },
     shoes: { text: "Take Awusah's shoes from his house.", obj: 'elid_shoes', at: [3439, 2913, 0] },
     cut: { text: "Step outside the mayor's house and cut the soles off the shoes with a knife.", at: [3444, 2905, 0], items: ['shoes', 'knife'] },
-    trade: { text: 'Give the sole to the genie for the statuette.', npc: 'elid_genie', at: [3371, 9320, 0], items: ['sole'] },
+    trade: { text: 'With a rope, climb down the crevice again and talk to the genie with the sole: he trades it for the statuette.', npc: 'elid_genie', at: [3371, 9320, 0], items: ['sole', 'rope'] },
     plinth: { text: 'Put the statuette on the plinth in the shrine.', loc: 'elid_statuette_multiloc', at: [3426, 2930, 0], items: ['statuette'] },
   },
   stages: {

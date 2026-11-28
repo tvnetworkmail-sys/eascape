@@ -54,6 +54,8 @@ module.exports = {
       ['have:brown', 'giveBrown'],
       [null, 'mail'],
     ],
+    // (5: the brown armour given, for the moment before the quest completes)
+    5: [[null, 'giveBrown']],
   },
   sections: [
     { title: 'Starting off', steps: ['start', 'generals'] },
