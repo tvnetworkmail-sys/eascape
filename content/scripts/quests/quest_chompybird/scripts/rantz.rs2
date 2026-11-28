@@ -33,7 +33,7 @@ switch_int(%chompybird) {
             if($op = 1) {
                 ~chatplayer("<p,neutral>What are stabbers?");
                 ~chatnpc("<p,neutral>For da stabbie chucker, I's wanna hunt da chompy! Creature knows what Rantz wants... ...flyin' to stabbie da chompy!");
-                ~objbox(ogre_bow,"The ogre shows you a huge but crude bow and then starts to nod energetically in an effort to help you understand.", 250, 0, divide(^objbox_height, 2));
+                ~objbox(ogre_bow,"The ogre shows you a huge but crude bow and then starts to nod energetically in an effort to help you understand.", 250, 0, 8); // EASCape: centred in the box
                 ~chatplayer("<p,neutral>I think I understand. You want me to make some arrows for you?");
                 ~chatnpc("<p,neutral>Yeah, is what Rantz sayed, make da stabbers for da stabby chucker!");
                 $op = ~p_choice4("How do I make the 'stabbers'?", 5, "What's a 'chompy'?", 2, "Ok, I'll make you some 'stabbers'.", 3, "Er, make you're own 'stabbers'!", 4);
@@ -103,7 +103,7 @@ switch_int(%chompybird) {
 
                         inv_add(inv, ogre_bow, 1);
                         %chompybird = ^chompybird_rantz_gave_player_bow;
-                        ~objbox(ogre_bow,"Rantz hands over an ogre bow. It's huge! You can|barely drawn back the string!", 250, 0, divide(^objbox_height, 2));
+                        ~objbox(ogre_bow,"Rantz hands over an ogre bow. It's huge! You can|barely drawn back the string!", 250, 0, 8); // EASCape: centred in the box
                     case 2 :
                         ~chatplayer("<p,angry>Oh suit yourself, you'll just have to go hungry.");
                         ~chatnpc("<p,happy>Or I eat you instead!");
@@ -197,7 +197,7 @@ switch_obj(last_useitem) {
 
     case ogre_arrow :
         // singular "Arrow" is correct on OSRS
-        ~objbox(ogre_arrow_5,"You show Rantz the ogre arrow.", 250, 0, divide(^objbox_height, 2));
+        ~objbox(ogre_arrow_5,"You show Rantz the ogre arrow.", 250, 0, 0); // EASCape: centred in the box
         if (%chompybird = ^chompybird_not_started) {
             ~chatnpc("<p,angry>Don't creature threaten Rantz with pointy stabbers!");
             return;
@@ -279,7 +279,7 @@ else {
 [label,give_rantz_arrows]
 inv_del(inv, ogre_arrow, 6);
 %chompybird = ^chompybird_given_arrows;
-~objbox(ogre_arrow_5,"Rantz takes six ogre arrows off you.", 250, 0, divide(^objbox_height, 2));
+~objbox(ogre_arrow_5,"Rantz takes six ogre arrows off you.", 250, 0, 0); // EASCape: centred in the box
 
 ~chatnpc("<p,happy>Ahh, der creature has dem... goodly, goodly. Now us can stick der chompy bird...");
 ~chatnpc("<p,sad>But da chompy not coming without da fatsy toadies... Godda get der fatsy toadies to get da chompys. Den we put it over de're and sneaky, sneaky stick da chompy.");
