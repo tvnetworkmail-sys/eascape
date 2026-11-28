@@ -46,3 +46,21 @@ one change.
   the saves, `data/players/<profile>/kills/<username>.json` (`engine/KillStore.ts`), read when
   the player loads and written with the save when they changed, so a rollback doesn't wipe them
   (owner's rule, 16 Nov 2026; clarified 17 Nov 2026 that this is only for the NPC kills).
+
+## Quest Helper: every quest gets a checked guide
+
+- Every quest added to the game gets a Quest Helper guide in the same change
+  (`app/tools/quests/guides/<quest>.js`, built with `node app/tools/quests/build-guides.js content`;
+  `app/tools/quests/extract.py` refreshes `progress.json`). `npm test` in `app/` fails while a quest
+  has no guide.
+- Check the guide against the quest's own scripts, walking every path a player can take:
+  - steps follow the server's values (the quest varp, and the bits and extra varps in `vars`),
+    not chat, wherever the script keeps one;
+  - a bit or value the script clears again, or an item it takes back or swaps, mustn't send the
+    guide backwards (Biohazard's vials, 28 Nov 2026);
+  - every dialogue option needed to progress is in `options`, spelled as in the script
+    (`p_choiceN` and `@multiN` menus);
+  - NPCs and locs are the visible ones at the right spot (`where.js`), zones match the map;
+  - any order the quest allows still gives the right next step.
+- Run `node app/tools/quests/check-stages.js content` and add a test in
+  `app/test/questhelper.test.js` that plays the quest's real values through the engine.
