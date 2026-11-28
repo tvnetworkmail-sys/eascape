@@ -6,6 +6,7 @@
 // the items you hold and what the game has said.
 module.exports = {
   quest: 'death',
+  vars: { map: 'death_map:^death_map_lower:^death_map_upper' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to Denulth in his tent at the Imperial Guard camp in Burthorpe.',
@@ -25,9 +26,9 @@ module.exports = {
   },
   required: ['ale', 'coins', 'iron', 'bread', 'trout'],
   flags: {
-    saba: { on: ['Where does this Sherpa live?'] },
-    smithy: { on: ["Excellent! You'll need to bring an Iron bar for the spikes!"] },
-    scouted: { on: ['You can see that there are no trolls on the secret path.'] },
+    saba: { on: ['Where does this Sherpa live?'], var: 'var:map>=^death_spoken_saba' },
+    smithy: { on: ["Excellent! You'll need to bring an Iron bar for the spikes!"], var: 'var:map>=^death_spoken_smithy' },
+    scouted: { on: ['You can see that there are no trolls on the secret path.'], var: 'var:map>=^death_scouted_area' },
   },
   steps: {
     start: { text: 'Talk to Denulth in his tent at the Imperial Guard camp in Burthorpe.', npc: 'death_ig_commander', at: [2896, 3528, 0], options: ['Do you have any quests for me?', 'No but perhaps I could try and find one?'] },

@@ -4,6 +4,7 @@
 // (delrith.rs2), and Traiborn counts the bones in the quest stage (3 to 28).
 module.exports = {
   quest: 'demon',
+  vars: { washed: 'demon_key_washed' },
   difficulty: 'Novice',
   start: 'Talk to the Gypsy in her tent in Varrock square.',
   items: {
@@ -18,7 +19,7 @@ module.exports = {
   required: ['coin', 'water', 'bones'],
   skills: ['Able to defeat Delrith (level 27)'],
   flags: {
-    washed: { on: ["Ok, I think I've washed the key down to the sewer."] },
+    washed: { on: ["Ok, I think I've washed the key down to the sewer."], var: 'var:washed=1' },
   },
   journal: [
     { lo: 0, texts: ['I can start this quest by speaking to the Gypsy in the tent', "in Varrock's main square", 'I must be able to defeat an apocalyptic demon!'] },

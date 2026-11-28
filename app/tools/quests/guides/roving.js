@@ -3,6 +3,7 @@
 // 2009scape; quest_waterfall quest_waterfall for Glarial's tombstone) and maps.
 module.exports = {
   quest: 'roving_elves',
+  name: 'Roving Elves',
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to Islwyn, an old elf in the woods of Isafdar.',

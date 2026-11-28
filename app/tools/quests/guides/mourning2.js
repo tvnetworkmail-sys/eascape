@@ -7,6 +7,10 @@ const temple = 'in:temple0 | in:temple1 | in:temple2 | in:basement';
 const inTemple = (cond, step) => ['temple0', 'temple1', 'temple2', 'basement'].map((z) => [`in:${z} & ${cond}`, step]);
 module.exports = {
   quest: 'mourning2',
+  name: "Mourning's Ends Part 2",
+  varp: 'mourning_quest_main',
+  complete: '^me2_complete',
+  vars: { dwarf: 'mourning_dwarf_startedtask' },
   members: true,
   difficulty: 'Grandmaster',
   start: 'Talk to the Head Mourner in the basement of the Mourner headquarters in West Ardougne, in the mourner outfit.',
@@ -35,7 +39,7 @@ module.exports = {
     temple2: [1792, 4544, 1983, 4735, 2],
   },
   flags: {
-    thorgelMet: { on: ['Funny, I was just going to ask you the same thing.'] },
+    thorgelMet: { on: ['Funny, I was just going to ask you the same thing.'], var: 'var:dwarf>=1' },
   },
   steps: {
     hq: { text: 'Put on the mourner outfit and go down the trapdoor in the Mourner headquarters in West Ardougne.', loc: 'mourning_hideout_trap_door', at: [2542, 3327, 0], items: ['gasmask', 'top', 'legs', 'cloak', 'gloves', 'boots'] },

@@ -4,6 +4,9 @@
 // where everything is.
 module.exports = {
   quest: 'ratcatch',
+  name: 'Rat Catchers',
+  varp: 'ratcatch_var',
+  complete: '^rc_complete',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Gertrude, west of Varrock, with a cat.',
@@ -44,7 +47,7 @@ module.exports = {
     jack2: { text: 'Tell Hooknosed Jack you have finished the job.', npc: 'vc_hooknosed_jack', at: [3268, 3400, 0], options: ["I've finished the job."] },
     apothecary: { text: 'Ask the Apothecary in Varrock about cats.', npc: 'apothecary', at: [3195, 3404, 0], options: ['I need to talk to you about cats.'] },
     antipoison: { text: 'Bring the Apothecary a bucket of milk, unicorn horn dust and marrentill for a cat antipoison, and give it to Pox, Jack\'s cat.', npc: 'apothecary', at: [3195, 3404, 0], items: ['milk', 'horn', 'marrentill'], options: ['I need to talk to you about cats.'] },
-    pox: { text: 'Give the cat antipoison to Pox.', npc: 'vc_pox', at: [3268, 3399, 0], items: ['antipoison'] },
+    pox: { text: 'Talk to Hooknosed Jack and hand him the cat antipoison for Pox.', npc: 'vc_hooknosed_jack', at: [3268, 3399, 0], items: ['antipoison'] },
     kingrat: { text: 'Use your cat on the hole in the warehouse wall upstairs to send it after the King rat.', loc: 'vc_blank_walldecor', at: [3271, 3380, 1], items: ['cat'], options: ['Be careful in there, cat!'] },
     jack3: { text: 'Tell Hooknosed Jack the King rat is dead.', npc: 'vc_hooknosed_jack', at: [3268, 3400, 0] },
     joe: { text: 'Talk to Smokin\' Joe in Keldagrim.', npc: 'vc_smokin_joe', at: [2930, 10213, 0], options: ['I could help you.'] },
@@ -54,7 +57,7 @@ module.exports = {
     face: { text: 'Talk to the Face in Port Sarim.', npc: 'vc_face', at: [3019, 3231, 0] },
     felkrash: { text: 'Go down the manhole by the Face and talk to Felkrash in the rat pits.', npc: 'vc_felkrash_the_bard', at: [2977, 9639, 0] },
     face2: { text: 'Ask the Face about Felkrash\'s story.', npc: 'vc_face', at: [3019, 3231, 0] },
-    charmer: { text: 'Talk to the snake charmer in Pollnivneach about animal charming and bargain for his music.', npc: 'feud_snakecharmer', at: [3354, 2953, 0], items: ['coins'], options: ['I want to talk to you about animal charming.', 'What if I offered you some money?', 'Walk away slowly', 'Stop'] },
+    charmer: { text: "Use a coin on the snake charmer's money pot in Pollnivneach to get his attention, then ask about animal charming and bargain for his music (offer money, say you don't care, walk away slowly, stop).", loc: 'feud_money_bowl', at: [3355, 2953, 0], items: ['coins'], options: ['I want to talk to you about animal charming.', 'What if I offered you some money?', "Forget about it. I don't care.", 'Walk away slowly', 'Stop'] },
     play: { text: 'Read the music and play it on the snake charm on the docks of Port Sarim.', at: [3041, 3230, 0], items: ['music', 'flute'] },
     finish: { text: 'Tell Felkrash every rat in the port is gone.', npc: 'vc_felkrash_the_bard', at: [2977, 9639, 0] },
   },

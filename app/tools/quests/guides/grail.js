@@ -26,7 +26,7 @@ module.exports = {
     renewed2: [2624, 4672, 2687, 4735, 2],
   },
   flags: {
-    titan: { on: ['Well done! You have defeated the Black Knight Titan!'] },
+    titan: { on: ['Well done! You have defeated the Black Knight Titan!'], var: 'stage>=^grail_failed_defeat_titan' },
     inside: { on: ['Somehow you are now inside the castle.'] },
   },
   steps: {

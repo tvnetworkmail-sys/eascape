@@ -16,6 +16,10 @@ const L9 = ["I found the Red Axe's records, and the truth about the", 'drunken d
 const L10 = ["There's another chasm. I'm going deeper into the mines."];
 module.exports = {
   quest: 'forget',
+  name: 'Forgettable Tale...',
+  // EASCape: the quest's variable and done value (quests.rs2 colours its line from them)
+  varp: 'forget_quest',
+  complete: '^ft_complete',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Commander Veldaban in the Black Guard headquarters in Keldagrim.',

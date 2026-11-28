@@ -5,6 +5,7 @@
 // for the orb furnace) and maps.
 module.exports = {
   quest: 'upass',
+  vars: { iban: 'ibanmulti' },
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to King Lathas upstairs in East Ardougne castle.',
@@ -39,15 +40,15 @@ module.exports = {
     cavern: [1984, 4544, 2175, 4735, 1],
   },
   flags: {
-    lathas: { on: ['Go meet my main tracker, Koftik. He will help you. He waits for you at the west side of West Ardougne.'] },
+    lathas: { on: ['Go meet my main tracker, Koftik. He will help you. He waits for you at the west side of West Ardougne.'], var: 'bit:iban:^upass_started_bit' },
     out: { on: ["At last! I've had enough of caves."] },
-    hornIn: { on: ['You throw the unicorn horn into the flames...'] },
-    unlocked: { on: ['It sounded like it came from the skull above the door'] },
-    poured: { on: ['You pour the strong alcohol over the tomb.'] },
-    ashesDone: { on: ['You rub the ashes into the doll.', 'Burnt ash has been smeared onto the doll.'] },
-    bloodDone: { on: ['You smear the doll of Iban in the poisoned blood...', 'You have already collected Iban\'s blood on the doll.', 'Blood has been smeared onto the doll.'] },
-    shadowDone: { on: ['...It seeps into the cloth.', 'Dark liquid has been smeared onto the doll.'] },
-    doveDone: { on: ['...and rub it into the doll.', 'Crushed bones have been spread onto the doll.'] },
+    hornIn: { on: ['You throw the unicorn horn into the flames...'], var: 'bit:iban:^upass_thrown_unicorn_horn' },
+    unlocked: { on: ['It sounded like it came from the skull above the door'], var: 'bit:iban:^upass_thrown_jerro_badge & bit:iban:^upass_thrown_carl_badge & bit:iban:^upass_thrown_harry_badge & bit:iban:^upass_thrown_unicorn_horn' },
+    poured: { on: ['You pour the strong alcohol over the tomb.'], var: 'bit:iban:^upass_poured_brew' },
+    ashesDone: { on: ['You rub the ashes into the doll.', 'Burnt ash has been smeared onto the doll.'], var: 'bit:iban:^upass_ashes_on_doll' },
+    bloodDone: { on: ['You smear the doll of Iban in the poisoned blood...', 'You have already collected Iban\'s blood on the doll.', 'Blood has been smeared onto the doll.'], var: 'bit:iban:^upass_blood_on_doll' },
+    shadowDone: { on: ['...It seeps into the cloth.', 'Dark liquid has been smeared onto the doll.'], var: 'bit:iban:^upass_shadow_on_doll' },
+    doveDone: { on: ['...and rub it into the doll.', 'Crushed bones have been spread onto the doll.'], var: 'bit:iban:^upass_dove_on_doll' },
   },
   steps: {
     start: { text: 'Ask King Lathas whether his scouts have found a way through the mountains.', npc: 'kinglathas', at: [2578, 3293, 1] },

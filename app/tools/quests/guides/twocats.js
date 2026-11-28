@@ -5,6 +5,9 @@
 // amulet of catspeak on all the way: most people only talk through your cat.
 module.exports = {
   quest: 'twocats',
+  name: 'A Tail of Two Cats',
+  varp: 'twocats_quest',
+  complete: '^ttc_complete',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Unferth at his house in Burthorpe, with your cat following you.',

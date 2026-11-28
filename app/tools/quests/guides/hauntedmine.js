@@ -7,6 +7,7 @@
 // so it crosses over in the mine cart.
 module.exports = {
   quest: 'hauntedmine',
+  vars: { hmBits: 'hauntedmine_bits' },
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to the Saradominist zealot outside the mines of Morytania, east of the Abandoned Mine entrance.',
@@ -28,8 +29,8 @@ module.exports = {
     bottom: [2688, 4416, 2815, 4479, 0],
   },
   flags: {
-    fungusIn: { on: ['You place the glowing fungus in the mine cart.'] },
-    cartSent: { on: ['I wonder if that cart is anywhere useful now?'] },
+    fungusIn: { on: ['You place the glowing fungus in the mine cart.'], var: 'bit:hmBits:^hauntedmine_bits_begincart_fungus | bit:hmBits:^hauntedmine_bits_endcart_fungus' },
+    cartSent: { on: ['I wonder if that cart is anywhere useful now?'], var: 'bit:hmBits:^hauntedmine_bits_endcart_fungus' },
   },
   steps: {
     start: { text: 'Tell the Saradominist zealot you follow Saradomin and are seeking quests, ask about his quest, then ask whether there is any other way into the mines (he mentions his key).', npc: 'saradominist_zealot', at: [3444, 3258, 0], options: ['I follow the path of Saradomin.', 'I come seeking challenges and quests.', 'What quest is that then?', 'Is there any other way into the mines?'] },

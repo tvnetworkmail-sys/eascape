@@ -4,6 +4,9 @@
 // everyone stands; the step texts follow our journal.
 module.exports = {
   quest: 'agrith',
+  name: 'Shadow of the Storm',
+  varp: 'agrith_quest',
+  complete: '^agrith_complete',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Father Reen just south of the bank in Al Kharid.',

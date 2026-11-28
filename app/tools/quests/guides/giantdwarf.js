@@ -3,6 +3,9 @@
 // gd_consortium; keldagrim_npcs.rs2) and maps; the step texts follow our journal.
 module.exports = {
   quest: 'giantdwarf',
+  name: 'The Giant Dwarf',
+  varp: 'giantdwarf_quest',
+  complete: '^gd_complete',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to the Dwarven Boatman by the underground river in the Keldagrim entrance cave east of Rellekka.',

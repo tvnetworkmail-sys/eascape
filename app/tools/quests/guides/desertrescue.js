@@ -5,6 +5,7 @@
 // bronze bar, feathers, hammer and the pass.
 module.exports = {
   quest: 'desertrescue',
+  vars: { mech: 'desertrescue_map_mechanisms' },
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Irena just south of the Shantay Pass.',
@@ -38,7 +39,7 @@ module.exports = {
     anaRoom: [3296, 9426, 3327, 9471, 0],
   },
   flags: {
-    cartReady: { on: ["Oh, right... Okay, you'd better jump in the cart then! Quickly!", 'Okay, get in the back of the cart then!'] },
+    cartReady: { on: ["Oh, right... Okay, you'd better jump in the cart then! Quickly!", 'Okay, get in the back of the cart then!'], var: 'bit:mech:^desertrescue_ready_rescue' },
   },
   steps: {
     start: { text: 'Talk to Irena just south of the Shantay Pass (buy a Shantay pass from Shantay to go through).', npc: 'irena', at: [3303, 3113, 0], items: ['pass'], options: ["What's the matter?", 'Is there a reward if I get her back?', "Okay Irena, calm down. I'll get your daughter back for you."] },

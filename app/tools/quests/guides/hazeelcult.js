@@ -5,6 +5,7 @@
 // the valves are right in order.
 module.exports = {
   quest: 'hazeelcult',
+  vars: { side: 'hazeelcult_side' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to Sir Ceril Carnillean in his house west of the Ardougne Zoo.',
@@ -22,8 +23,8 @@ module.exports = {
     mansionTop: [2563, 3264, 2576, 3275, 2],
   },
   flags: {
-    evil: { on: ['Ok, count me in.'] },
-    good: { on: ['The man jumps onto the raft and pushes off down into the sewer system.'] },
+    evil: { on: ['Ok, count me in.'], var: 'var:side=^hazeelcult_evilside' },
+    good: { on: ['The man jumps onto the raft and pushes off down into the sewer system.'], var: 'var:side=^hazeelcult_goodside & stage>=^hazeelcult_clivet_decision' },
   },
   steps: {
     start: { text: 'Talk to Sir Ceril Carnillean in his house west of the Ardougne Zoo.', npc: 'sir_ceril_carnillean', at: [2565, 3271, 0], options: ["What's wrong?", "Yes, of course, I'd be happy to help."] },

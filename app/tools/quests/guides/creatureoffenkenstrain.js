@@ -5,6 +5,7 @@
 // a dog-like Experiment drops, then the mausoleum ladder up).
 module.exports = {
   quest: 'creatureoffenkenstrain',
+  name: 'Creature of Fenkenstrain',
   members: true,
   difficulty: 'Intermediate',
   start: 'Read the signpost in the centre of Canifis, then talk to Dr Fenkenstrain in the castle to the north-east.',

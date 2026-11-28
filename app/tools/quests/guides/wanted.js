@@ -4,6 +4,9 @@
 // The scan places after Canifis are drawn at random, so the chase is one step.
 module.exports = {
   quest: 'wanted',
+  name: 'Wanted!',
+  varp: 'wanted_main',
+  complete: '^wanted_complete',
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Sir Tiffy Cashien in Falador park.',

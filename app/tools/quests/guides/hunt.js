@@ -3,6 +3,7 @@
 // banana_crate, food_store, pirate_message, dig; wydin) and maps.
 module.exports = {
   quest: 'hunt',
+  vars: { crateRum: 'crate_rum' },
   difficulty: 'Novice',
   start: 'Talk to Redbeard Frank on the docks of Port Sarim.',
   items: {
@@ -19,7 +20,7 @@ module.exports = {
     karamja: [2740, 3130, 2990, 3240, 0],
   },
   flags: {
-    shipped: { on: ["Well done, here's your payment."], off: ['You find your bottle of rum amongst the bananas.'] },
+    shipped: { on: ["Well done, here's your payment."], off: ['You find your bottle of rum amongst the bananas.'], var: 'var:crateRum=2' },
   },
   steps: {
     start: { text: 'Talk to Redbeard Frank on the docks of Port Sarim.', npc: 'redbeard_frank', at: [3053, 3250, 0], options: ["I'm in search of treasure.", "Ok thanks, I'll go and get it."] },

@@ -10,6 +10,9 @@ const L2 = ['The Wise Old Man opened the power of the Ring of Charos.', 'It only
 const L3 = ['The garden is finished. Queen Ellamaria wants me to fetch', 'King Roald to see it.'];
 module.exports = {
   quest: 'garden',
+  name: 'Garden of Tranquillity',
+  varp: 'garden_quest',
+  complete: '^got_complete',
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to Queen Ellamaria in the garden east of Varrock palace.',

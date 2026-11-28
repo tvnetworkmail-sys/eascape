@@ -5,6 +5,7 @@
 // variable, so the four diamond hunts follow the game's messages and what you carry.
 module.exports = {
   quest: 'deserttreasure',
+  vars: { fire: 'fd_killed_firewarrior', shadowQ: 'fd_shadowwarrior_quest', bloodQ: 'fdvw_subquest', iceQ: 'fd_icewarrior_subquest' },
   members: true,
   difficulty: 'Master',
   start: 'Talk to the Archaeologist in the Bedabin Camp.',
@@ -36,14 +37,14 @@ module.exports = {
   required: ['coins', 'eblis', 'mask', 'tinderbox', 'lockpick', 'silverBar', 'garlic', 'spice', 'sweet'],
   skills: ['53 Thieving, 50 Magic, 50 Firemaking, 10 Slayer', 'The Dig Site, The Tourist Trap, Temple of Ikov, Priest in Peril, Waterfall Quest and Troll Stronghold completed', 'Able to defeat four very powerful warriors'],
   flags: {
-    smokeDone: { on: ['You take the Diamond of Smoke from the ashes of the warrior.'] },
-    rasolo: { on: ['Not a problem. I\'ll be back with your cross before you know it.'] },
-    malak: { on: ['The combination of garlic, silver, and blessings from Saradomin will act upon him as a poison, and allow you to kill him.'] },
-    dessousDead: { on: ["Well that's Dessous dead, but where is the Diamond he was supposed to have?"] },
-    bloodDone: { on: ['Here, take your precious little bauble.', 'Do not take that tone of voice with me, meat. Here, take your bauble. I have no use for it.'] },
-    trollDeal: { on: ['I give you my promise, that if you unfreeze my mommy and daddy, you can have the stupid diamond.'] },
-    kamilDead: { on: ["Well, that must have been the 'bad man' that the troll kid was on about... His parents must be up ahead somewhere."] },
-    freed: { on: ['Mommy! Daddy! You\'re free!'] },
+    smokeDone: { on: ['You take the Diamond of Smoke from the ashes of the warrior.'], var: 'var:fire=1' },
+    rasolo: { on: ['Not a problem. I\'ll be back with your cross before you know it.'], var: 'var:shadowQ>=^dt_shadow_rasolo' },
+    malak: { on: ['The combination of garlic, silver, and blessings from Saradomin will act upon him as a poison, and allow you to kill him.'], var: 'var:bloodQ>=^dt_blood_asked' },
+    dessousDead: { on: ["Well that's Dessous dead, but where is the Diamond he was supposed to have?"], var: 'var:bloodQ>=^dt_blood_killed' },
+    bloodDone: { on: ['Here, take your precious little bauble.', 'Do not take that tone of voice with me, meat. Here, take your bauble. I have no use for it.'], var: 'var:bloodQ>=^dt_blood_done' },
+    trollDeal: { on: ['I give you my promise, that if you unfreeze my mommy and daddy, you can have the stupid diamond.'], var: 'var:iceQ>=^dt_ice_talked' },
+    kamilDead: { on: ["Well, that must have been the 'bad man' that the troll kid was on about... His parents must be up ahead somewhere."], var: 'var:iceQ>=^dt_ice_kamil' },
+    freed: { on: ['Mommy! Daddy! You\'re free!'], var: 'var:iceQ>=^dt_ice_freed' },
   },
   steps: {
     start: { text: 'Ask the Archaeologist in the Bedabin Camp for a quest; he gives you etchings.', npc: 'fourdiamonds_indiana', at: [3178, 3043, 0], options: ['Do you have any quests?', 'Yes.'] },

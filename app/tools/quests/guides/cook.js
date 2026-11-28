@@ -3,6 +3,7 @@
 // changed for 2004: the Cook takes all three ingredients at once.
 module.exports = {
   quest: 'cook',
+  vars: { flour: 'flour' },
   difficulty: 'Novice',
   start: "Talk to the Cook in Lumbridge Castle's kitchen.",
   items: {
@@ -21,7 +22,7 @@ module.exports = {
     millTop: [3162, 3302, 3171, 3311, 2],
   },
   flags: {
-    hopper: { on: ['The grain slides down the chute'], off: ['You fill a pot with the last of the flour in the bin'] },
+    hopper: { on: ['The grain slides down the chute'], off: ['You fill a pot with the last of the flour in the bin'], var: 'var:flour>=1' },
   },
   steps: {
     start: { text: "Talk to the Cook in Lumbridge Castle's kitchen to start the quest.", npc: 'cook', at: [3209, 3215, 0], options: ["What's wrong?", "Yes, I'll help you."] },

@@ -5,6 +5,7 @@
 // and the step texts follow our journal's "I should..." lines.
 module.exports = {
   quest: 'onesmallfavour',
+  name: 'One Small Favour',
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to Yanni Salika in Shilo Village.',

@@ -4,6 +4,9 @@
 // maps. The stages are the values of devious_main (bits 0-7 of varp devious_base).
 module.exports = {
   quest: 'devious',
+  name: 'Devious Minds',
+  varp: 'devious_main',
+  complete: '^devious_complete',
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to the hooded monk outside Paterdomus, by the River Salve.',
