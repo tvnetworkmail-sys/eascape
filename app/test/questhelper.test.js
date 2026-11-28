@@ -607,6 +607,20 @@ function quest(key, ...constFiles) {
   mu.set('stage', 1);
   assert.strictEqual(mu.step(['thread', 'dusted']), 'printDagger');
 }
+{
+  // A Tail of Two Cats: each of Bob's chores by its varbit; Tribal Totem: the combination door
+  // opened for good (%handelmort_traps_disabled bit 0) leads on to the stairs
+  const tc = quest('twocats', 'quests/quest_twocats/configs/twocats.constant');
+  tc.set('stage', 'ttc_chores');
+  assert.strictEqual(tc.step(), 'bed');
+  tc.set('house', 'ttc_bed_made').set('warm', 'ttc_fire_lit').set('feed', 'ttc_table_full');
+  assert.strictEqual(tc.step(), 'hair', 'bed, fire and table done: the haircut next');
+  const tt = quest('totem', 'quests/quest_totem/configs/quest_totem.constant');
+  tt.set('stage', 4);
+  assert.strictEqual(tt.step(), 'door');
+  tt.bit('traps', 0);
+  assert.strictEqual(tt.step(), 'stairs');
+}
 console.log('guides against their scripts: ok');
 
 // ---- routes

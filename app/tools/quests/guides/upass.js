@@ -127,7 +127,7 @@ module.exports = {
       ['!seen:ashesDone', 'brew'],
       ['!seen:bloodDone', 'kalrag'],
       ['have:shadow', 'rubShadow'],
-      ['!seen:shadowDone & have:amulets', 'shadowChest'],
+      ['!seen:shadowDone & have:amulets:3', 'shadowChest'],
       ['!seen:shadowDone', 'demons'],
       ['have:dove', 'rubDove'],
       ['!seen:doveDone', 'cage'],
