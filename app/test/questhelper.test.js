@@ -511,6 +511,10 @@ const w = load(dir);
 const loadMs = Date.now() - t0;
 const r1 = w.find({ x: 3222, z: 3218, level: 0 }, { x: 3166, z: 3307, level: 2 }, { near: 1 });
 assert.ok(r1 && r1.some((p) => /ladder/.test(p.via || '')) && r1[r1.length - 1].level === 2, 'up the mill ladders');
+for (const p of r1.filter((q) => q.via)) {
+  const [tx, tz, tl, tw, th] = p.viaAt || [];
+  assert.ok(tl === p.level && p.x >= tx - 1 && p.x <= tx + tw && p.z >= tz - 1 && p.z <= tz + th, 'the ladder itself is next to where you climb it (outlined on screen)');
+}
 const r2 = w.find({ x: 3222, z: 3218, level: 0 }, { x: 3103, z: 9571, level: 0 }, { near: 1 });
 assert.ok(r2 && r2.some((p) => p.via === 'wizards_tower_laddertop'), "down into the Wizards' Tower basement");
 const r3 = w.find({ x: 3222, z: 3218, level: 0 }, { x: 3212, z: 3428, level: 0 });

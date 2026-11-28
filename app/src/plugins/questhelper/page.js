@@ -226,12 +226,36 @@
         prev = p;
       }
     }
-    // stairs and ladders on the way: mark the square
+    // stairs and ladders on the way: outline the stairs / ladder / trapdoor itself (EASCape),
+    // its squares only until the outline comes
     for (const p of pts) {
-      if (!p.via || p.level !== g.level || !inScene(g, p.x, p.z)) continue;
-      const poly = g.tilePoly(p.x - g.baseX, p.z - g.baseZ);
-      if (poly) g.polygon(poly, colour, { fillAlpha: 50, width: 1 });
+      if (!p.via || p.level !== g.level) continue;
+      const at = p.viaAt || [p.x, p.z, p.level, 1, 1];
+      if (at[2] !== g.level || !inScene(g, at[0], at[1])) continue;
+      if (outlineVia(g, at, colour)) continue;
+      for (let i = 0; i < at[3]; i++) {
+        for (let j = 0; j < at[4]; j++) {
+          const poly = g.tilePoly(at[0] - g.baseX + i, at[1] - g.baseZ + j);
+          if (poly) g.polygon(poly, colour, { fillAlpha: 50, width: 1 });
+        }
+      }
     }
+  }
+
+  /** The loc standing at a route transport's square: scenery first, then a wall ladder. */
+  function outlineVia(g, at, colour) {
+    if (!g.locs || !g.hull) return false;
+    const here = (g.locs(at[0] - g.baseX, at[1] - g.baseZ) || []).filter((l) => l.kind !== 'ground');
+    const order = ['scenery', 'decor', 'wall'];
+    here.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+    for (const l of here) {
+      const hull = g.hull(l.typecode);
+      if (hull && hull.length > 2) {
+        g.polygon(hull, colour, { fillAlpha: 30, width: 2 });
+        return true;
+      }
+    }
+    return false;
   }
 
   function frame(g) {
