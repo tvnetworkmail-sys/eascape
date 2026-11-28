@@ -8,6 +8,13 @@
 //   - conversations: lines that are only said as the stage moves on (progress.json)
 // Then the guide's rules for that stage pick the step from what you carry, wear and where
 // you are, like Quest Helper's ConditionalStep.
+//
+// EASCape: the app asks the server for each quest's variables (::appquests) and gets them live
+// (live()). The quest's own variable is its real stage, so while it comes live the quest list,
+// the journal and conversations can't move the stage (they only set flags): the step follows
+// the server, and never goes back because of something the game showed. The guides' other
+// variables (vars: the bits a quest keeps, such as Clock Tower's placed cogs) are read by their
+// var:/bit:/count: rules and by flags that have a var rule.
 
 const COMPLETE = 1e6;
 
@@ -25,10 +32,42 @@ class QuestEngine {
     this.progress = progress; // { quests: { key: { name, com, complete, journal, dialogue } } }
     this.guides = guides; // { key: guide }
     this.state = { quests: {}, bank: null };
+    this.raw = null; // the live varps ({ id: value }), not saved
+  }
+
+  /** The variable that holds a quest's stage ({ id, lo, hi }): the guide's, else progress.json's. */
+  variable(key) {
+    const g = this.guides[key];
+    if (g && g.live) return g.live;
+    const p = this.progress.quests[key];
+    return (p && p.live) || null;
+  }
+
+  /** A variable's value from the live varps ({ id, lo, hi }: its bits), or undefined. */
+  value(v) {
+    if (!v || !this.raw || this.raw[v.id] === undefined) return undefined;
+    const raw = this.raw[v.id] | 0;
+    const bits = v.hi - v.lo + 1;
+    return bits >= 32 ? raw : (raw >>> v.lo) & ((1 << bits) - 1);
+  }
+
+  /** Every varp id the guides read: each quest's variable and the guides' other variables. */
+  liveIds() {
+    const ids = new Set();
+    for (const key of new Set([...Object.keys(this.progress.quests), ...Object.keys(this.guides)])) {
+      const v = this.variable(key);
+      if (v) ids.add(v.id);
+      const g = this.guides[key];
+      for (const x of Object.values((g && g.vars) || {})) if (x) ids.add(x.id);
+    }
+    return [...ids].sort((a, b) => a - b);
   }
 
   load(saved) {
     this.state = saved && typeof saved === 'object' ? { quests: saved.quests || {}, bank: saved.bank || null } : { quests: {}, bank: null };
+    // (live is for this login: until the server's values come again, the game's own signs count)
+    for (const q of Object.values(this.state.quests)) if (q) delete q.live;
+    this.raw = null;
   }
 
   save() {
@@ -41,8 +80,20 @@ class QuestEngine {
   }
 
   completeStage(key) {
+    const g = this.guides[key];
+    if (g && Number.isFinite(g.complete)) return g.complete;
     const p = this.progress.quests[key];
     return p && Number.isFinite(p.complete) ? p.complete : COMPLETE;
+  }
+
+  /** Done by the quest's variable, or by the guide's done rule (a quest with two ways through,
+   * each with its own variable: Shield of Arrav). */
+  isDone(key) {
+    const q = this.state.quests[key];
+    if (!q) return false;
+    if (q.stage >= this.completeStage(key)) return true;
+    const g = this.guides[key];
+    return !!(g && g.done && q.live && this.raw && this.check(key, g.done, { inv: {}, worn: {}, pos: null, npcs: new Set() }));
   }
 
   /** The first stage after "not started" (Romeo & Juliet counts in tens). */
@@ -58,7 +109,7 @@ class QuestEngine {
   status(key) {
     const q = this.state.quests[key];
     if (!q) return 'unknown';
-    if (q.stage >= this.completeStage(key)) return 'done';
+    if (this.isDone(key)) return 'done';
     return q.stage > 0 ? 'started' : q.listed ? 'not started' : 'unknown';
   }
 
@@ -73,6 +124,10 @@ class QuestEngine {
       const before = `${q.stage}|${q.sure}`;
       q.listed = true;
       const done = this.completeStage(key);
+      // EASCape: the server's live value is the real stage; the list's colour mustn't move it
+      // (Shield of Arrav's list goes by both gangs, the live value by the Black Arm Gang's only,
+      // so they flipped back and forth and kept auto starting the guide)
+      if (q.live) continue;
       if (colour === 'red') {
         if (q.stage !== 0) q.flags = {};
         q.stage = 0;
@@ -81,12 +136,7 @@ class QuestEngine {
         q.stage = Math.max(q.stage, done);
         q.sure = true;
       } else if (colour === 'yellow') {
-        // EASCape: the server's live value is the real stage; a yellow entry mustn't move it
-        // (Shield of Arrav's list goes by both gangs, the live value by the Black Arm Gang's only,
-        // so they flipped back and forth and kept auto starting the guide)
-        if (q.live) {
-          // keep the live stage
-        } else if (q.stage <= 0 || q.stage >= done) {
+        if (q.stage <= 0 || q.stage >= done) {
           q.stage = this.firstStage(key);
           q.sure = false; // somewhere in the quest: the journal will tell
         }
@@ -129,6 +179,8 @@ class QuestEngine {
     const { key, b } = best;
     const q = this.quest(key);
     const g = this.guides[key];
+    // EASCape: while the stage comes live, the journal only gives its flags (above)
+    if (q.live) return { quest: key, stage: q.stage };
     let stage;
     if (g && g.journalCount) {
       const m = new RegExp(g.journalCount.re).exec(shown);
@@ -164,6 +216,7 @@ class QuestEngine {
       for (const [t, stage] of Object.entries(p.dialogue || {})) {
         if (!shown.includes(` ${t} `)) continue;
         const q = this.quest(key);
+        if (q.live) continue; // EASCape: the server's value is the stage
         if (stage > q.stage || (!q.sure && stage === q.stage)) {
           q.stage = stage;
           q.sure = true;
@@ -182,13 +235,15 @@ class QuestEngine {
     return changed;
   }
 
-  /** EASCape: each quest's variable straight from the server ({ key: value }, ::appquests).
-   * It is the quest's real stage, so it wins over the quest list, journal and conversations.
-   * Returns the quests whose stage moved. */
-  live(values) {
+  /** EASCape: the varps the server sends live ({ id: value }, ::appquests). Each quest's own
+   * variable is its real stage, so it wins over the quest list, journal and conversations; the
+   * rest are for the guides' var: rules. Returns the quests whose stage moved. */
+  live(raw) {
+    this.raw = { ...(this.raw || {}), ...raw };
     const changed = [];
-    for (const [key, value] of Object.entries(values)) {
-      if (!this.progress.quests[key] || !Number.isFinite(value)) continue;
+    for (const key of new Set([...Object.keys(this.progress.quests), ...Object.keys(this.guides)])) {
+      const value = this.value(this.variable(key));
+      if (!Number.isFinite(value)) continue;
       const q = this.quest(key);
       if (q.stage !== value) {
         if (value < q.stage || value === 0) q.flags = {};
@@ -263,11 +318,34 @@ class QuestEngine {
     }
     if (cond.wear) return g.items[cond.wear].ids.some((id) => have.worn[id]);
     if (cond.in) {
-      const [x1, z1, x2, z2, level] = g.zones[cond.in];
+      // (a 6th number: the zone takes in the levels from the 5th to it)
+      const [x1, z1, x2, z2, level, top = level] = g.zones[cond.in];
       const p = have.pos;
-      return !!p && p.level === level && p.x >= Math.min(x1, x2) && p.x <= Math.max(x1, x2) && p.z >= Math.min(z1, z2) && p.z <= Math.max(z1, z2);
+      return !!p && p.level >= level && p.level <= top &&p.x >= Math.min(x1, x2) && p.x <= Math.max(x1, x2) && p.z >= Math.min(z1, z2) && p.z <= Math.max(z1, z2);
     }
-    if (cond.seen) return !!(q.flags && q.flags[cond.seen]);
+    if (cond.seen) {
+      // EASCape: a flag the game keeps in the quest's variables is read from them while they come
+      // live from the server; the chat text only counts without them, or for the part no variable
+      // holds (text: true). Text flags are saved per account, so they last over relogs.
+      const f = g.flags && g.flags[cond.seen];
+      if (f && f.var && q.live && this.raw) {
+        if (this.check(key, f.var, have)) return true;
+        if (!f.text) return false;
+      }
+      return !!(q.flags && q.flags[cond.seen]);
+    }
+    if (cond.var) {
+      // one of the quest's other variables, live from the server (unknown without it: not met)
+      const v = this.value(g.vars && g.vars[cond.var]);
+      if (v === undefined) return false;
+      if (cond.bit !== undefined) return ((v >>> cond.bit) & 1) === 1;
+      let x = v;
+      if (cond.count) {
+        x = 0;
+        for (let b = v >>> 0; b; b >>>= 1) x += b & 1;
+      }
+      return { '>=': x >= cond.n, '<=': x <= cond.n, '=': x === cond.n, '<': x < cond.n, '>': x > cond.n }[cond.op];
+    }
     if (cond.npc) return cond.npc.some((id) => have.npcs && have.npcs.has(id));
     if (cond.level !== undefined) return !!have.pos && have.pos.level === cond.level;
     if (cond.stage) {
@@ -285,7 +363,7 @@ class QuestEngine {
     const g = this.guides[key];
     if (!g) return null;
     const q = this.quest(key);
-    if (q.stage >= this.completeStage(key)) return { done: true, stage: q.stage, sure: q.sure };
+    if (this.isDone(key)) return { done: true, stage: q.stage, sure: q.sure };
     // Nothing known yet (the quest list hasn't been read): don't guess "not started".
     if (!q.listed && !q.sure && q.stage === 0) return { waiting: true, stage: 0, sure: false };
     if (q.pinned && g.steps[q.pinned] && q.pinnedStage === q.stage) return { id: q.pinned, step: g.steps[q.pinned], stage: q.stage, sure: q.sure, pinned: true };

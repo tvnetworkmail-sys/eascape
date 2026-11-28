@@ -134,6 +134,65 @@ const locSize = new Map();
   }
 })(path.join(root, 'scripts'));
 
+// EASCape: each guide's quest variable, live from the server (::appquests; game.js / page.js):
+// the varp ids (content/pack/varp.pack, the server's ids), the varbits' bits (.varbit), the
+// constants (^name) and the variable and "complete" value each quest list line is coloured from
+// (general/scripts/quests.rs2). (From 2007RS's build, app2/tools/quests/build-guides.js.)
+const varpIds = new Map();
+for (const l of fs.readFileSync(path.join(root, 'pack', 'varp.pack'), 'utf8').split('\n')) {
+  const m = /^(\d+)=(\S+)/.exec(l.trim());
+  if (m) varpIds.set(m[2], +m[1]);
+}
+const constants = new Map();
+const varbits = new Map();
+(function scan(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) scan(p);
+    else if (p.endsWith('.constant')) {
+      for (const raw of fs.readFileSync(p, 'utf8').split('\n')) {
+        const m = /^\^(\w+)\s*=\s*(-?\d+)\s*(?:\/\/.*)?$/.exec(raw.trim());
+        if (m) constants.set(m[1], +m[2]);
+      }
+    } else if (p.endsWith('.varbit')) {
+      let cur = null;
+      for (const raw of fs.readFileSync(p, 'utf8').split('\n')) {
+        const t = raw.trim();
+        const m = /^\[(\w+)\]$/.exec(t);
+        if (m) varbits.set((cur = m[1]), {});
+        else if (cur && t.includes('=')) varbits.get(cur)[t.slice(0, t.indexOf('='))] = t.slice(t.indexOf('=') + 1);
+      }
+    }
+  }
+})(path.join(root, 'scripts'));
+/** A varp or varbit by name, or bits of a varp ("name:lo:hi"): { id, lo, hi }. */
+function variable(name) {
+  // (bits of a varp: name:lo:hi, as numbers or constants)
+  const bits = /^(\w+):(\^?\w+):(\^?\w+)$/.exec(name);
+  if (bits) {
+    const v = variable(bits[1]);
+    const n = (t) => (/^\d+$/.test(t) ? +t : constants.get(t.replace(/^\^/, '')));
+    const lo = n(bits[2]);
+    const hi = n(bits[3]);
+    return v && v.lo === 0 && v.hi === 31 && Number.isInteger(lo) && Number.isInteger(hi) ? { id: v.id, lo, hi } : null;
+  }
+  if (varpIds.has(name)) return { id: varpIds.get(name), lo: 0, hi: 31 };
+  const b = varbits.get(name);
+  if (b && varpIds.has(b.basevar)) return { id: varpIds.get(b.basevar), lo: +b.startbit, hi: +b.endbit };
+  return null;
+}
+/** A number, or a constant (^name). */
+function num(q, t) {
+  if (/^-?\d+$/.test(t)) return +t;
+  const c = constants.get(String(t).replace(/^\^/, ''));
+  if (c === undefined) fail(q, `no constant ${t}`);
+  return c === undefined ? NaN : c;
+}
+const listVar = new Map(); // quest -> { varp, complete } (the quest list line's colour)
+for (const m of fs.readFileSync(path.join(root, 'scripts', 'general', 'scripts', 'quests.rs2'), 'utf8').matchAll(/send_quest_progress_colour\(questlist:(\w+),\s*%(\w+),\s*\^(\w+)\)/g)) {
+  if (!listVar.has(m[1])) listVar.set(m[1], { varp: m[2], complete: constants.get(m[3]) });
+}
+
 const errors = [];
 const fail = (q, msg) => errors.push(`${q}: ${msg}`);
 
@@ -190,8 +249,19 @@ function parseCond(q, src, guide) {
       c = { npc: resolve(q, 'npc', m[1]) };
     } else if ((m = /^level:(\d)$/.exec(t))) {
       c = { level: +m[1] };
-    } else if ((m = /^stage(>=|<=|=|<|>)(\d+)$/.exec(t))) {
-      c = { stage: m[1], n: +m[2] };
+    } else if ((m = /^stage(>=|<=|=|<|>)(\^?\w+)$/.exec(t))) {
+      c = { stage: m[1], n: num(q, m[2]) };
+    } else if ((m = /^var:(\w+)(>=|<=|=|<|>)(\^?\w+)$/.exec(t))) {
+      // EASCape: one of the quest's other variables (the guide's vars), live from the server
+      if (!guide.vars || !guide.vars[m[1]]) fail(q, `condition uses unknown variable ${m[1]}`);
+      c = { var: m[1], op: m[2], n: num(q, m[3]) };
+    } else if ((m = /^count:(\w+)(>=|<=|=|<|>)(\^?\w+)$/.exec(t))) {
+      // how many of the variable's bits are set
+      if (!guide.vars || !guide.vars[m[1]]) fail(q, `condition uses unknown variable ${m[1]}`);
+      c = { var: m[1], count: true, op: m[2], n: num(q, m[3]) };
+    } else if ((m = /^bit:(\w+):(\^?\w+)$/.exec(t))) {
+      if (!guide.vars || !guide.vars[m[1]]) fail(q, `condition uses unknown variable ${m[1]}`);
+      c = { var: m[1], bit: num(q, m[2]) };
     } else {
       fail(q, `bad condition "${t}"`);
       c = {};
@@ -226,6 +296,25 @@ function build(file) {
     journalCount: g.journalCount,
     journal: g.journal ? g.journal.map((j) => ({ lo: j.lo, hi: j.hi === undefined ? j.lo : j.hi, texts: j.texts.map(norm) })) : undefined,
   };
+  // EASCape: the quest's own variable (the guide's varp, else the one progress.json found from
+  // its journal, else the one its quest list line is coloured from) and the value it has when
+  // done; the guide's other variables (vars: { key: name })
+  const lv = listVar.get(q);
+  const vname = g.varp || (p && p.varp) || (lv && lv.varp);
+  out.live = vname ? variable(vname) : null;
+  if (!out.live) fail(q, vname ? `no varp or varbit called ${vname}` : 'no quest variable: give the guide a varp');
+  const done = g.complete !== undefined ? num(q, g.complete) : p && Number.isFinite(p.complete) ? p.complete : lv && lv.varp === vname ? lv.complete : undefined;
+  if (!Number.isFinite(done)) fail(q, 'no "complete" value: give the guide one');
+  out.complete = done;
+  // done: a rule that also means done (a quest with two variables, one per way through)
+  if (g.done) out.done = parseCond(q, g.done, g);
+  if (g.vars) {
+    out.vars = {};
+    for (const [k, n] of Object.entries(g.vars)) {
+      out.vars[k] = variable(n);
+      if (!out.vars[k]) fail(q, `vars.${k}: no varp or varbit called ${n}`);
+    }
+  }
   for (const [k, it] of Object.entries(g.items || {})) {
     const objs = [].concat(it.obj || []);
     for (const c of [].concat(it.category || [])) {
@@ -239,7 +328,8 @@ function build(file) {
     const st = { text: s.text, items: s.items || [], options: s.options || [], note: s.note };
     for (const k of st.items) if (!out.items[k]) fail(q, `step ${id} needs undefined item ${k}`);
     for (const o of st.options) if (!said.has(norm(o))) fail(q, `step ${id}: the game never offers the option "${o}"`);
-    if (!s.at && !s.npc && !s.loc && !s.obj) fail(q, `step ${id} has no position`);
+    // (anywhere: a step done wherever you are, such as using one item on another: no place, no route)
+    if (!s.at && !s.npc && !s.loc && !s.obj && !s.anywhere) fail(q, `step ${id} has no position`);
     let at = s.at;
     if (s.npc) {
       st.npc = resolve(q, 'npc', s.npc);
@@ -270,7 +360,8 @@ function build(file) {
     out.steps[id] = st;
   }
   for (const [range, rules] of Object.entries(g.stages)) {
-    const [lo, hi] = range.includes('-') ? range.split('-').map(Number) : [+range, +range];
+    // "N", "N-M", "^const" or "^a-^b"
+    const [lo, hi] = range.includes('-') ? range.split('-').map((t) => num(q, t.trim())) : [num(q, range), num(q, range)];
     const rs = rules.map(([cond, step]) => {
       if (!out.steps[step]) fail(q, `stage ${range} uses unknown step ${step}`);
       return { if: parseCond(q, cond, g), step };
@@ -280,6 +371,14 @@ function build(file) {
   for (const sec of out.sections) for (const s of sec.steps) if (!out.steps[s]) fail(q, `section ${sec.title} lists unknown step ${s}`);
   for (const [k, fl] of Object.entries(out.flags)) {
     out.flags[k] = { on: [].concat(fl.on || []).map(norm), off: [].concat(fl.off || []).map(norm) };
+    // EASCape: where the game keeps what the flag stands for, the rule that reads it from the
+    // quest's variables (var: 'var:x>=^c & bit:y:3'), live from the server: it wins over the chat
+    // text. text: true keeps the chat text too, for the part no variable holds.
+    if (fl.var) {
+      out.flags[k].var = parseCond(q, fl.var, g);
+      if (fl.text) out.flags[k].text = true;
+      if (/seen:/.test(fl.var)) fail(q, `flag ${k}: its var rule can't use seen:`);
+    }
     for (const t of [...out.flags[k].on, ...out.flags[k].off]) if (!saidText.includes(t)) fail(q, `flag ${k}: the game never says "${t}"`);
   }
   return out;
