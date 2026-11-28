@@ -150,7 +150,10 @@ export default class FontType {
                     }
                     splitIndex = i;
                 } else if (str[i] === '|') {
-                    splitIndex = i;
+                    // EASCape: only when the words before it fit; otherwise wrap at the last space
+                    // that did (a long line just before a '|' was running off the page: the
+                    // Recruitment Drive notes)
+                    if (splitIndex === str.length || this.stringWidth(str.substring(0, i)) <= maxWidth) splitIndex = i;
                     break;
                 }
             }
