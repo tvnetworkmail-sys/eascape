@@ -2,9 +2,21 @@
 // Seems to be 20-40 ticks
 
 [ai_timer,sheepsheered]
+if (map_clock < 60) {
+    // EASCape: every sheep spawns at once when the server starts, so their first timer goes off
+    // on the same tick and they all baa together; spread the first one out instead
+    npc_settimer(add(1, random(40)));
+    return;
+}
 npc_settimer(add(20, random(20)));
 npc_say("Baa!");
 
 [ai_timer,sheepunsheered]
+if (map_clock < 60) {
+    // EASCape: every sheep spawns at once when the server starts, so their first timer goes off
+    // on the same tick and they all baa together; spread the first one out instead
+    npc_settimer(add(1, random(40)));
+    return;
+}
 npc_settimer(add(20, random(20)));
 npc_say("Baa!");
