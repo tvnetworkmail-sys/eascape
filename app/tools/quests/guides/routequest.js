@@ -26,7 +26,7 @@ module.exports = {
   skills: ['Nature Spirit completed', '25 Agility', 'Able to defeat a level 97 skeleton hellhound'],
   zones: { hideout: [3456, 9792, 3519, 9855, 0] },
   steps: {
-    start: { text: "Talk to Vanstrom Klause in the 'Hair of the Dog' tavern in Canifis, and agree to take the Myreque their weapons.", npc: 'route_vanstrom_klause_sitting', at: [3503, 3477, 0] },
+    start: { text: "Talk to Vanstrom Klause in the 'Hair of the Dog' tavern in Canifis, and agree to take the Myreque their weapons.", npc: 'route_vanstrom_klause_sitting', at: [3503, 3477, 0], options: ["Yes, I'll do it!"] },
     cyreg: { text: "With the steel weapons, talk to Cyreg Paddlehorn, the boatman by the swamp south of Canifis, and talk him round to taking you to the Myreque.", npc: 'route_cyreg_paddlehorn', at: [3522, 3284, 0], items: ['longsword', 'swords', 'dagger', 'mace', 'warhammer'], options: ['Well, I guess they\'ll just die without weapons.', 'Resourceful enough to get their own steel weapons?', 'If you don\'t tell me, their deaths are on your head!', 'What kind of a man are you to say that you don\'t care?'] },
     planks: { text: 'Give Cyreg three planks to mend his boat.', npc: 'route_cyreg_paddlehorn', at: [3522, 3284, 0], items: ['planks'], options: ['Give wooden planks to Cyreg.'] },
     boat: { text: 'Talk to Cyreg again and pay him to row you to the Hollows.', npc: 'route_cyreg_paddlehorn', at: [3522, 3284, 0], items: ['coins'], options: ["Yes, I'll pay ten gold."] },

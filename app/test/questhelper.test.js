@@ -621,6 +621,21 @@ function quest(key, ...constFiles) {
   tt.bit('traps', 0);
   assert.strictEqual(tt.step(), 'stairs');
 }
+{
+  // Options that lead to the stage being set are on their steps (and none sit on items, where the
+  // helper never reads them): Legends' Quest's Gujuo, Romeo, Caleb, Vanstrom, Clivet
+  assert.ok(guides.legends.steps.bullroarer.options.includes('I will release Ungadulu...'));
+  assert.ok(guides.legends.steps.gujuo.options.includes('Where is the pool of sacred water?'));
+  assert.ok(guides.romeojuliet.steps.romeo.options.includes('Yes, I will tell her.'));
+  assert.ok(guides.crest.steps.calebWhere.options.includes('Uh... what happened to the rest of it?'));
+  assert.ok(guides.routequest.steps.start.options.includes("Yes, I'll do it!"));
+  assert.ok(guides.hazeelcult.steps.cave.options.includes('What do you mean?'));
+  const srcDir = path.join(__dirname, '..', 'tools', 'quests', 'guides');
+  for (const f of fs.readdirSync(srcDir).filter((x) => x.endsWith('.js'))) {
+    const src = require(path.join(srcDir, f));
+    for (const [k, it] of Object.entries(src.items || {})) assert.ok(!it.options, `${f} item ${k}: options on an item`);
+  }
+}
 console.log('guides against their scripts: ok');
 
 // ---- routes
