@@ -30,6 +30,11 @@ module.exports = {
     hops: { on: ['You give him the vial of sulphuric broline.'], var: 'bit:errand:^hops_given' },
     chancy: { on: ['You give him the vial of liquid honey.'], var: 'bit:errand:^chancy_given' },
     devinci: { on: ['You give him the vial of ethenea.'], var: 'bit:errand:^devinci_given' },
+    // EASCape: collecting a vial back in Varrock clears its _given bit (hops.rs2, chancy.rs2,
+    // devinci.rs2), so the collect message marks it as done instead
+    hopsBack: { on: ['He gives you the vial of sulphuric broline.'] },
+    chancyBack: { on: ['He gives you the vial of liquid honey.'] },
+    devinciBack: { on: ['He gives you the vial of ethenea.'] },
   },
   zones: {
     west: [2500, 3260, 2556, 3340, 0],
@@ -92,9 +97,9 @@ module.exports = {
     ],
     10: [[null, 'chemist']],
     12: [
-      ['have:broline & !seen:hops', 'hops'],
-      ['have:honey & !seen:chancy', 'chancy'],
-      ['have:ethenea & !seen:devinci', 'devinci'],
+      ['have:broline & !seen:hops & !seen:hopsBack', 'hops'],
+      ['have:honey & !seen:chancy & !seen:chancyBack', 'chancy'],
+      ['have:ethenea & !seen:devinci & !seen:devinciBack', 'devinci'],
       ['!have:broline', 'hops2'],
       ['!have:honey', 'chancy2'],
       ['!have:ethenea', 'devinci2'],
