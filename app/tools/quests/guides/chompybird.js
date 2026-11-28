@@ -5,6 +5,9 @@
 // seasoning at random when you ask, and Rantz picks potato or onion.
 module.exports = {
   quest: 'chompybird',
+  // ours: Bugs's and Fycie's seasonings, once asked (bugs.rs2, fycie.rs2: bits 2-3 and 4-5 of
+  // %chompybird_kills, 0 until asked)
+  vars: { bugs: 'chompybird_kills:^chompybird_varbit_bugs_flavour_start:^chompybird_varbit_bugs_flavour_end', fycie: 'chompybird_kills:^chompybird_varbit_fycie_flavour_start:^chompybird_varbit_fycie_flavour_end' },
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to Rantz the ogre, east of the ogre city by the cave north of the swamp pool in Feldip Hills.',
@@ -40,7 +43,7 @@ module.exports = {
     drop: { text: 'Drop the bloated toad in the clearing south of Rantz that he showed you.', at: [2636, 2966, 0], items: ['toad'] },
     watch: { text: 'Watch Rantz try to shoot the chompy bird.', npc: 'rantz', at: [2630, 2981, 0] },
     haveGo: { text: 'Talk to Rantz and ask to have a go.', npc: 'rantz', at: [2630, 2981, 0], options: ['Come on, let me have a go...', "I'm actually quite strong... please let me try."] },
-    kill: { text: 'With the ogre bow and ogre arrows, drop a bloated toad in the clearing and shoot the chompy bird that comes for it; pluck it.', at: [2636, 2966, 0], items: ['bow', 'moreArrows', 'toad'] },
+    kill: { text: 'With the ogre bow and ogre arrows, drop a bloated toad in the clearing and shoot the chompy bird that comes for it; pluck it. (Fill the bellows again at the swamp bubbles for more toads.)', at: [2636, 2966, 0], items: ['bow', 'moreArrows', 'toad'] },
     showChompy: { text: 'Show the raw chompy to Rantz.', npc: 'rantz', at: [2630, 2981, 0], items: ['chompy'] },
     flavours: { text: 'Ask Bugs and Fycie in the cave what they want on their chompy (Rantz told you his).', npc: ['bugs', 'fycie'], at: [2645, 9392, 0] },
     cook: { text: 'Cook the chompy on the spit roast by Rantz with the three seasonings.', loc: 'multi_chompybird_spitroast_entity', at: [2630, 2990, 0], items: ['chompy', 'seasoning'] },
@@ -49,7 +52,7 @@ module.exports = {
   stages: {
     0: [[null, 'start']],
     5: [
-      ['have:arrows', 'giveArrows'],
+      ['have:arrows:6', 'giveArrows'],
       [null, 'arrows'],
     ],
     10: [[null, 'askToads']],
@@ -64,7 +67,7 @@ module.exports = {
     45: [[null, 'kill']],
     50: [[null, 'showChompy']],
     55: [
-      ['in:cave', 'flavours'],
+      ['var:bugs=0 | var:fycie=0', 'flavours'],
       [null, 'cook'],
     ],
     60: [[null, 'finish']],

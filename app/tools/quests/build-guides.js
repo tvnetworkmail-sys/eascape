@@ -259,6 +259,10 @@ function parseCond(q, src, guide) {
       // how many of the variable's bits are set
       if (!guide.vars || !guide.vars[m[1]]) fail(q, `condition uses unknown variable ${m[1]}`);
       c = { var: m[1], count: true, op: m[2], n: num(q, m[3]) };
+    } else if ((m = /^same:(\w+):(\w+)$/.exec(t))) {
+      // EASCape: two of the quest's other variables hold the same value
+      for (const k of [m[1], m[2]]) if (!guide.vars || !guide.vars[k]) fail(q, `condition uses unknown variable ${k}`);
+      c = { same: [m[1], m[2]] };
     } else if ((m = /^bit:(\w+):(\^?\w+)$/.exec(t))) {
       if (!guide.vars || !guide.vars[m[1]]) fail(q, `condition uses unknown variable ${m[1]}`);
       c = { var: m[1], bit: num(q, m[2]) };

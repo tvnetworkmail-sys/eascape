@@ -65,6 +65,14 @@ module.exports = {
     devinci2: { text: 'Collect the ethenea from Da Vinci by the Varrock pub.', npc: 'artist2', at: [3274, 3390, 0] },
     priest: { text: 'Buy a priest gown top and bottom from Thessalia in Varrock and wear them.', npc: 'thessalia', at: [3204, 3417, 0] },
     guidor: { text: 'Wearing the priest gown, go into Guidor\'s bedroom in east Varrock and talk to him.', npc: 'guidor', at: [3285, 3381, 0], items: ['priestGown', 'priestRobe', 'sample', 'paper', 'ethenea', 'honey', 'broline'], options: ["I've come to ask your assistance in stopping a plague.", "I've been sent by your old pupil Elena."] },
+    // ours: Elena hands out whatever is missing (elena.rs2, stages 10 and 12); the guard at Varrock's
+    // east gate takes any vial you carry through (east_gate.rs2), and a courier given the wrong vial
+    // drinks it (hops.rs2, chancy.rs2, devinci.rs2)
+    lost: { text: "Ask Elena for new vials (and a new plague sample if you lost it). Don't carry vials through Varrock's east gate: the guard takes them.", npc: 'elena2', at: [2592, 3336, 0], options: ["I'm afraid I've lost some of the stuff that you gave me..."] },
+    paper: { text: 'Ask the chemist in Rimmington for more touch paper.', npc: 'chemist', at: [2934, 3210, 0] },
+    hopsWrong: { text: 'Hops drank the vial you gave him. Talk to him in the Varrock pub so he will carry another.', npc: 'drunk2', at: [3268, 3389, 0] },
+    chancyWrong: { text: 'Chancy sold the vial you gave him. Talk to him in the Varrock pub so he will carry another.', npc: 'gambler2', at: [3270, 3391, 0] },
+    devinciWrong: { text: 'Da Vinci painted with the vial you gave him. Talk to him by the Varrock pub so he will carry another.', npc: 'artist2', at: [3274, 3390, 0] },
     elena2: { text: "Tell Elena Guidor's findings.", npc: 'elena2', at: [2592, 3336, 0] },
     lathas: { text: 'Talk to King Lathas upstairs in Ardougne castle.', npc: 'kinglathas', at: [2578, 3293, 1], options: ["I don't understand..."] },
   },
@@ -95,14 +103,24 @@ module.exports = {
       ['in:west', 'kilron'],
       [null, 'elena'],
     ],
-    10: [[null, 'chemist']],
+    10: [
+      ['!have:sample', 'lost'],
+      [null, 'chemist'],
+    ],
+    // ours: each vial goes by its courier's bits (a courier given the wrong vial has his _given bit
+    // set too, and the vial is gone), not by what you carry alone
     12: [
       ['have:broline & !seen:hops & !seen:hopsBack', 'hops'],
       ['have:honey & !seen:chancy & !seen:chancyBack', 'chancy'],
       ['have:ethenea & !seen:devinci & !seen:devinciBack', 'devinci'],
-      ['!have:broline', 'hops2'],
-      ['!have:honey', 'chancy2'],
-      ['!have:ethenea', 'devinci2'],
+      ['!have:sample | !have:broline & !bit:errand:^hops_correct | !have:honey & !bit:errand:^chancy_correct | !have:ethenea & !bit:errand:^devinci_correct', 'lost'],
+      ['bit:errand:^hops_wrong', 'hopsWrong'],
+      ['bit:errand:^chancy_wrong', 'chancyWrong'],
+      ['bit:errand:^devinci_wrong', 'devinciWrong'],
+      ['bit:errand:^hops_correct', 'hops2'],
+      ['bit:errand:^chancy_correct', 'chancy2'],
+      ['bit:errand:^devinci_correct', 'devinci2'],
+      ['!have:paper', 'paper'],
       ['!have:priestGown | !have:priestRobe', 'priest'],
       [null, 'guidor'],
     ],
@@ -113,7 +131,7 @@ module.exports = {
     { title: 'Starting off', steps: ['start', 'jerico'] },
     { title: 'Over the wall', steps: ['birdfeed', 'pigeons', 'feed', 'release', 'omart'] },
     { title: 'The distillator', steps: ['apple', 'stew', 'gown', 'enter', 'mourner', 'crate', 'kilron', 'elena'] },
-    { title: 'To Varrock', steps: ['chemist', 'hops', 'chancy', 'devinci', 'hops2', 'chancy2', 'devinci2', 'priest', 'guidor'], items: ['priestGown', 'priestRobe'] },
+    { title: 'To Varrock', steps: ['chemist', 'hops', 'chancy', 'devinci', 'lost', 'hopsWrong', 'chancyWrong', 'devinciWrong', 'hops2', 'chancy2', 'devinci2', 'paper', 'priest', 'guidor'], items: ['priestGown', 'priestRobe'] },
     { title: 'Finishing up', steps: ['elena2', 'lathas'] },
   ],
   rewards: ['3 Quest Points', '1,250 Thieving experience', 'Full access to West Ardougne', 'Use of the combat training camp'],

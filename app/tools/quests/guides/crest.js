@@ -15,6 +15,8 @@ module.exports = {
     necklaceMould: { name: 'Necklace mould', obj: 'necklace_mould' },
     perfectOre: { name: 'Perfect gold ore', obj: 'perfect_gold_ore', qty: 2 },
     perfectBar: { name: 'Perfect gold bar', obj: 'perfect_gold_bar', qty: 2 },
+    // ours: the perfect gold at any point on its way to Avan, two of it in all
+    gold: { name: 'Perfect gold (ore, bar or jewellery)', obj: ['perfect_gold_ore', 'perfect_gold_bar', 'perfect_ruby_ring', 'perfect_ruby_necklace'], qty: 2 },
     jewellery: { name: 'Perfect ruby ring and necklace', obj: ['perfect_ruby_ring', 'perfect_ruby_necklace'], qty: 2 },
     antipoison: { name: 'Antipoison', obj: ['4doseantipoison', '3doseantipoison', '2doseantipoison', '1doseantipoison'] },
     runes: { name: 'Runes for Wind, Water, Earth and Fire Blast', obj: ['airrune', 'waterrune', 'earthrune', 'firerune', 'deathrune'], qty: 5 },
@@ -51,7 +53,7 @@ module.exports = {
     6: [[null, 'boot']],
     7: [
       ['have:jewellery:2', 'avanGive'],
-      ['have:perfectOre | have:perfectBar', 'smelt'],
+      ['have:gold:2', 'smelt'],
       [null, 'mine'],
     ],
     8: [[null, 'johnathon']],

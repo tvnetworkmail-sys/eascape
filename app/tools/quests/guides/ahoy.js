@@ -5,7 +5,10 @@
 // game has said. The flag colours are random for each player: look at the ghost ship's mast.
 module.exports = {
   quest: 'ahoy',
-  vars: { robes: 'ahoy_given_robes', book: 'ahoy_given_book', manual: 'ahoy_given_manual', bow: 'ahoy_subquest_bow', sigs: 'ahoy_signaturecounter', boat: 'ahoy_subquest_toyboat' },
+  vars: { robes: 'ahoy_given_robes', book: 'ahoy_given_book', manual: 'ahoy_given_manual', bow: 'ahoy_subquest_bow', sigs: 'ahoy_signaturecounter', boat: 'ahoy_subquest_toyboat',
+    // ours: the temple door the bone key unlocks (it takes the key), and the toy boat's flag against
+    // the ghost ship's (ahoy_world.rs2, ahoy_npcs.rs2's ahoy_correct_boat)
+    door: 'ahoy_templedoor_unlocked', mastTop: 'ahoy_mast_top', mastSkull: 'ahoy_mast_skull', mastBottom: 'ahoy_mast_bottom', toyTop: 'ahoy_toy_top', toySkull: 'ahoy_toy_skull', toyBottom: 'ahoy_toy_bottom' },
   name: 'Ghosts Ahoy',
   members: true,
   difficulty: 'Intermediate',
@@ -85,7 +88,7 @@ module.exports = {
     ],
     4: [
       ['seen:robesGot & seen:manualGot & seen:bookGot', 'giveItems'],
-      ['!seen:robesGot & have:boneKey', 'coffin'],
+      ['!seen:robesGot & have:boneKey | !seen:robesGot & var:door=1', 'coffin'],
       ['!seen:robesGot & seen:burned', 'burn'],
       ['!seen:robesGot & have:petition & seen:tenSigs', 'burn'],
       ['!seen:robesGot & have:petition & have:green', 'signatures'],
@@ -98,6 +101,7 @@ module.exports = {
       ['have:map', 'dig'],
       ['seen:chest', 'scraps'],
       ['have:chestKey', 'unlock'],
+      ['have:repaired & same:mastTop:toyTop & same:mastSkull:toySkull & same:mastBottom:toyBottom', 'oldman'],
       ['have:repaired', 'mast'],
       ['have:boat', 'repair'],
       [null, 'toyBoat'],

@@ -52,7 +52,7 @@ module.exports = {
     0: [
       ['var:blackarm=^blackarmgang_started', 'katrine'],
       ['var:blackarm=^blackarmgang_spoken_katrine & have:crossbow:2', 'crossbows'],
-      ['var:blackarm=^blackarmgang_spoken_katrine & in:storeroom', 'upstairs'],
+      ['var:blackarm=^blackarmgang_spoken_katrine & in:storeroom | var:blackarm=^blackarmgang_spoken_katrine & in:storeTop', 'upstairs'],
       ['var:blackarm=^blackarmgang_spoken_katrine', 'storeroom'],
       ['var:blackarm=^blackarmgang_joined & have:certificate', 'king'],
       ['var:blackarm=^blackarmgang_joined & have:phoenixHalf & have:blackarmHalf', 'curator'],
@@ -76,6 +76,8 @@ module.exports = {
   zones: {
     hideout: [3226, 9750, 3260, 9790, 0],
     storeroom: [3247, 3381, 3253, 3386, 0],
+    // ours: upstairs the store is bigger (the crossbows lie at 3243-3245, 3383-3385)
+    storeTop: [3240, 3380, 3253, 3388, 1],
   },
   sections: [
     { title: 'The Phoenix Gang', steps: ['start', 'book', 'reldo', 'baraek', 'down', 'straven', 'jonny', 'report', 'chest'], items: ['coins'] },

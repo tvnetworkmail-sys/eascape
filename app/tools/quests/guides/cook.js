@@ -3,7 +3,8 @@
 // changed for 2004: the Cook takes all three ingredients at once.
 module.exports = {
   quest: 'cook',
-  vars: { flour: 'flour' },
+  // ours: %hopper_full, grain in the hopper not yet ground (windmills.rs2)
+  vars: { flour: 'flour', hopper: 'hopper_full' },
   difficulty: 'Novice',
   start: "Talk to the Cook in Lumbridge Castle's kitchen.",
   items: {
@@ -22,6 +23,8 @@ module.exports = {
     millTop: [3162, 3302, 3171, 3311, 2],
   },
   flags: {
+    // ours: grain in the hopper, not yet ground (the chat says so without the server)
+    grainIn: { on: ['You put the grain in the hopper.'], off: ['The grain slides down the chute'], var: 'var:hopper=1' },
     hopper: { on: ['The grain slides down the chute'], off: ['You fill a pot with the last of the flour in the bin'], var: 'var:flour>=1' },
   },
   steps: {
@@ -51,10 +54,10 @@ module.exports = {
       ['!have:flour & seen:hopper & in:millTop', 'climbDown'],
       ['!have:flour & seen:hopper & in:millMiddle', 'climbDownMiddle'],
       ['!have:flour & seen:hopper', 'collectFlour'],
+      ['!have:flour & seen:grainIn & in:millTop', 'operate'],
       ['!have:flour & have:grain & in:millTop', 'fillHopper'],
-      ['!have:flour & in:millTop', 'operate'],
-      ['!have:flour & have:grain & in:millMiddle', 'climbUpMiddle'],
-      ['!have:flour & have:grain', 'climbUp'],
+      ['!have:flour & have:grain & in:millMiddle | !have:flour & seen:grainIn & in:millMiddle', 'climbUpMiddle'],
+      ['!have:flour & have:grain | !have:flour & seen:grainIn', 'climbUp'],
       ['!have:flour', 'getWheat'],
       ['!have:milk', 'milkCow'],
       [null, 'finish'],

@@ -47,6 +47,7 @@ assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1 })).id, 'getEgg', '
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1 })).id, 'getWheat');
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1, 1947: 1 })).id, 'climbUp');
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1, 1947: 1 }, { x: 3165, z: 3306, level: 2 })).id, 'fillHopper');
+e.message('You put the grain in the hopper.'); // the hopper filled (2006RS guide: %hopper_full, or this message)
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1 }, { x: 3165, z: 3306, level: 2 })).id, 'operate');
 e.message('You operate the hopper. The grain slides down the chute.');
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1 }, { x: 3165, z: 3306, level: 2 })).id, 'climbDown', 'flag from a game message');

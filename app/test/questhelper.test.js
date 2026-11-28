@@ -61,6 +61,8 @@ assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1 })).id, 'getEgg', '
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1 })).id, 'getWheat');
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1, 1947: 1 })).id, 'climbUp');
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1, 1947: 1 }, { x: 3165, z: 3306, level: 2 })).id, 'fillHopper');
+assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1 }, { x: 3165, z: 3306, level: 2 })).id, 'getWheat', 'no grain in the hopper: wheat first');
+e.message('You put the grain in the hopper.');
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1 }, { x: 3165, z: 3306, level: 2 })).id, 'operate');
 e.message('You operate the hopper. The grain slides down the chute.');
 assert.strictEqual(e.current('cook', have({ 1925: 1, 1931: 1, 1944: 1 }, { x: 3165, z: 3306, level: 2 })).id, 'climbDown', 'flag from a game message');
@@ -343,9 +345,15 @@ const inv = (...pairs) => {
   lv.live(vp.raw());
   const top = { x: 3165, z: 3306, level: 2 };
   const carry = inv([1925], [1931], [1944]);
+  assert.strictEqual(lv.current('cook', have(carry, top)).id, 'getWheat', 'nothing in the hopper (%hopper_full 0): wheat');
+  // the grain in the hopper (%hopper_full, windmills.rs2): pull the controls, wherever you are
+  vp.set(g.vars.hopper, 1);
+  lv.live(vp.raw());
   assert.strictEqual(lv.current('cook', have(carry, top)).id, 'operate');
+  assert.strictEqual(lv.current('cook', have(carry)).id, 'climbUp', 'gone downstairs with the grain in the hopper: back up, not more wheat');
   lv.message('You operate the hopper. The grain slides down the chute.');
   assert.strictEqual(lv.current('cook', have(carry, top)).id, 'operate', 'the server says the bin is still empty');
+  vp.set(g.vars.hopper, 0);
   vp.set(g.vars.flour, 1);
   lv.live(vp.raw());
   assert.strictEqual(lv.current('cook', have(carry, top)).id, 'climbDown', 'flour in the bin: on');
@@ -420,6 +428,82 @@ const inv = (...pairs) => {
   assert.strictEqual(new Set(asked).size, asked.length, 'each once');
 }
 console.log('quest engine, live values: ok');
+
+// ---- The guides checked against their quests' scripts (28 Nov 2026): each problem class played
+// through the engine with the values the scripts really set.
+/** A quest played on the live values: q.set(var, n), q.bit(var, b) / q.clear(var, b), q.step(inv). */
+function quest(key, ...constFiles) {
+  const g = guides[key];
+  const C = constantsOf(...constFiles);
+  const lv = new QuestEngine({ progress, guides });
+  const vp = new Varps();
+  const q = {
+    g, C, lv, vp,
+    v: (name) => (name === 'stage' ? g.live : g.vars[name]),
+    set(name, n) { vp.set(q.v(name), typeof n === 'string' ? C[n] : n); lv.live(vp.raw()); return q; },
+    bit(name, b) { vp.setbit(q.v(name), typeof b === 'string' ? C[b] : b); lv.live(vp.raw()); return q; },
+    clear(name, b) { const v = q.v(name); vp.v[v.id] = (vp.v[v.id] | 0) & ~(1 << (v.lo + (typeof b === 'string' ? C[b] : b))); lv.live(vp.raw()); return q; },
+    /** items: [itemKey | [itemKey, n]]; pos, worn: as have() */
+    step(items = [], pos, worn = {}) {
+      const o = {};
+      for (const it of items) { const [k, n] = [].concat(it); o[ids(key, k)[0]] = (o[ids(key, k)[0]] || 0) + (n || 1); }
+      const c = lv.current(key, have(o, pos, worn));
+      return c.done ? 'done' : c.id;
+    },
+  };
+  for (const v of Object.values(g.vars || {})) vp.set(v, 0);
+  vp.set(g.live, 0);
+  lv.live(vp.raw());
+  return q;
+}
+
+{
+  // Biohazard: a courier given the wrong vial has his _given bit set and the vial is gone; collecting
+  // clears the bits (hops.rs2, chancy.rs2, devinci.rs2). Elena hands out what's missing (elena.rs2).
+  const q = quest('biohazard', 'quests/quest_biohazard/configs/quest_biohazard.constant');
+  q.set('stage', 'biohazard_spoken_chemist');
+  const all = ['sample', 'paper', 'broline', 'honey', 'ethenea'];
+  assert.strictEqual(q.step(all), 'hops');
+  // the honey to Hops by mistake: it's gone, Hops takes nothing more till he's seen in Varrock
+  q.bit('errand', 'hops_given').bit('errand', 'hops_wrong');
+  assert.strictEqual(q.step(['sample', 'paper', 'broline', 'ethenea']), 'devinci', 'Da Vinci still free');
+  q.bit('errand', 'devinci_given').bit('errand', 'devinci_correct');
+  assert.strictEqual(q.step(['sample', 'paper', 'broline']), 'lost', 'the honey is gone: Elena, not "collect it from Chancy"');
+  assert.strictEqual(q.step(['sample', 'paper', 'broline', 'honey']), 'chancy', 'a new honey: to Chancy');
+  q.bit('errand', 'chancy_given').bit('errand', 'chancy_correct');
+  assert.strictEqual(q.step(['sample', 'paper', 'broline']), 'hopsWrong', 'Hops must be freed in Varrock');
+  q.clear('errand', 'hops_given').clear('errand', 'hops_wrong');
+  assert.strictEqual(q.step(['sample', 'paper', 'broline']), 'hops', 'then he takes the broline');
+  q.bit('errand', 'hops_given').bit('errand', 'hops_correct');
+  assert.strictEqual(q.step(['sample', 'paper']), 'hops2');
+  // collecting clears the bits, the vial back in the pack: on to the next courier, not back
+  q.lv.message('He gives you the vial of sulphuric broline.');
+  q.clear('errand', 'hops_given').clear('errand', 'hops_correct');
+  assert.strictEqual(q.step(['sample', 'paper', 'broline']), 'chancy2');
+  q.lv.message('He gives you the vial of liquid honey.');
+  q.clear('errand', 'chancy_given').clear('errand', 'chancy_correct');
+  q.lv.message('He gives you the vial of ethenea.');
+  q.clear('errand', 'devinci_given').clear('errand', 'devinci_correct');
+  assert.strictEqual(q.step(all), 'priest');
+  assert.strictEqual(q.step(['sample', 'paper', 'broline', 'honey']), 'lost', 'a vial the gate guard took: Elena again');
+  assert.strictEqual(q.step(['sample', 'broline', 'honey', 'ethenea']), 'paper');
+}
+{
+  // Ghosts Ahoy: the bone key is used up on the temple door (%ahoy_templedoor_unlocked), and the toy
+  // boat goes to the old man once its flag matches the mast's (same:, ahoy_correct_boat)
+  const q = quest('ahoy', 'quests/quest_ahoy/configs/ahoy.constant');
+  q.set('stage', 4).set('sigs', 'ahoy_petition_burned');
+  assert.strictEqual(q.step(['boneKey']), 'coffin');
+  q.set('door', 1);
+  assert.strictEqual(q.step(), 'coffin', 'the key is gone into the door: still the coffin, not "give Necrovarus the petition"');
+  q.set('robes', 1).set('manual', 1).set('boat', 1).set('mastTop', 3).set('mastSkull', 5).set('mastBottom', 1);
+  assert.strictEqual(q.step(['repaired']), 'mast', 'the flag still white');
+  q.set('toyTop', 3).set('toySkull', 5);
+  assert.strictEqual(q.step(['repaired']), 'mast', 'two of three dyed');
+  q.set('toyBottom', 1);
+  assert.strictEqual(q.step(['repaired']), 'oldman', 'dyed like the mast: show the old man');
+}
+console.log('guides against their scripts: ok');
 
 // ---- routes
 const t0 = Date.now();
