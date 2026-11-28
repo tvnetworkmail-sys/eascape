@@ -124,6 +124,233 @@ e2.load(saved);
 assert.strictEqual(e2.quest('sheep').stage, 6);
 console.log('quest engine: ok');
 
+// ---- EASCape: live quest variables (::appquests). The server's values are played through the
+// engine as the quest scripts set them (content/scripts), and the step must follow them: on as
+// soon as a step is done, never back.
+const content = path.join(__dirname, '..', '..', 'content', 'scripts');
+/** A quest's constants (^name = N) from its .constant files. */
+function constantsOf(...files) {
+  const out = {};
+  for (const f of files) {
+    for (const l of fs.readFileSync(path.join(content, f), 'utf8').split('\n')) {
+      const m = /^\^(\w+)\s*=\s*(-?\d+)/.exec(l.trim());
+      if (m) out[m[1]] = +m[2];
+    }
+  }
+  return out;
+}
+/** Live varps as the server holds them: set a variable's bits ({ id, lo, hi }) to a value. */
+class Varps {
+  constructor() {
+    this.v = {};
+  }
+  set(v, value) {
+    assert.ok(Number.isInteger(value), `a value for varp ${v.id}`);
+    const bits = v.hi - v.lo + 1;
+    const mask = bits >= 32 ? -1 : ((1 << bits) - 1) << v.lo;
+    this.v[v.id] = ((this.v[v.id] | 0) & ~mask) | ((value << v.lo) & mask);
+    return this;
+  }
+  setbit(v, bit) {
+    this.v[v.id] = (this.v[v.id] | 0) | (1 << (v.lo + bit));
+    return this;
+  }
+  raw() {
+    return { ...this.v };
+  }
+}
+const ids = (key, item) => guides[key].items[item].ids;
+const inv = (...pairs) => {
+  const o = {};
+  for (const [id, n] of pairs) o[id] = (o[id] || 0) + (n || 1);
+  return o;
+};
+
+{
+  // Clock Tower: %cogquest bits 0-3 count the cogs placed, in any order (quest_cog.rs2); which
+  // cogs are placed is %cog_bits; bit 4 of %cogquest is the rats' poisoned food.
+  const C = constantsOf('quests/quest_cog/configs/quest_cog.constant', 'general/configs/quest.constant');
+  const g = guides.cog;
+  assert.deepStrictEqual(g.live, { id: 10, lo: 0, hi: 3 }, 'Clock Tower follows bits 0-3 of %cogquest');
+  assert.strictEqual(g.complete, C.quest_cog_complete);
+  const lv = new QuestEngine({ progress, guides });
+  const vp = new Varps();
+  const cogs = g.vars.cogs;
+  const main = g.vars.main;
+  const black = ids('cog', 'black')[0];
+  const blue = ids('cog', 'blue')[0];
+  const red = ids('cog', 'red')[0];
+  const white = ids('cog', 'white')[0];
+  const poison = ids('cog', 'poison')[0];
+  const seen = [];
+  const step = (inventory) => {
+    const c = lv.current('cog', have(inventory || {}));
+    seen.push(c.done ? 'done' : c.id);
+    return c.done ? 'done' : c.id;
+  };
+  const live = () => lv.live(vp.raw());
+  vp.set(g.live, 0).set(cogs, 0); // (the server sends every variable asked for, 0s too)
+  live();
+  assert.strictEqual(step(), 'start', 'not started');
+  // Brother Kojo: ~cog_update_main_quest_step(^quest_cog_tasked_with_placing_cogs)
+  vp.set(g.live, C.quest_cog_tasked_with_placing_cogs);
+  assert.deepStrictEqual(live(), ['cog'], 'the live value moves the quest');
+  assert.strictEqual(lv.status('cog'), 'started');
+  assert.strictEqual(step(), 'getBlack');
+  // the bucket of water on the black cog: %cog_bits bit ^quest_cog_cooled; then picked up
+  vp.setbit(cogs, C.quest_cog_cooled);
+  live();
+  assert.strictEqual(step(), 'getBlack', 'cooled, not picked up yet');
+  assert.strictEqual(step(inv([black])), 'placeBlack');
+  // the black cog on its spindle: its bit, the count +1, the cog taken (quest_cog_spindles.rs2)
+  vp.setbit(cogs, C.quest_cog_black).set(g.live, 2);
+  live();
+  assert.strictEqual(step(), 'getBlue', 'placed: on to the next cog, not back to the black one');
+  // the red cog first (any order)
+  assert.strictEqual(step(inv([red])), 'placeRed');
+  vp.setbit(cogs, C.quest_cog_red).set(g.live, 3);
+  live();
+  assert.strictEqual(step(), 'getBlue');
+  assert.strictEqual(step(inv([black], [red])), 'getBlue', 'a spare cog of one already placed is not asked for again');
+  vp.setbit(cogs, C.quest_cog_blue).set(g.live, 4);
+  live();
+  assert.strictEqual(step(), 'getPoison');
+  assert.strictEqual(step(inv([poison])), 'trough');
+  // the poison in the trough: bit ^quest_cog_rat_door_bit of %cogquest, the poison taken; the
+  // stage (bits 0-3) stays 4
+  vp.setbit(main, C.quest_cog_rat_door_bit);
+  assert.deepStrictEqual(live(), [], 'the rat door bit is not a stage');
+  assert.strictEqual(lv.quest('cog').stage, 4);
+  assert.strictEqual(step(), 'getWhite', 'poisoned: the white cog, not more poison');
+  assert.strictEqual(step(inv([white])), 'placeWhite');
+  vp.setbit(cogs, C.quest_cog_white).set(g.live, C.quest_cog_no_remaining_cogs);
+  live();
+  assert.strictEqual(step(), 'finish');
+  // the quest list or the journal can't move a live stage
+  lv.questList({ cog: 'yellow' });
+  lv.journal(['I spoke to Brother Kojo at the Clock Tower South of', 'Argougne and agreed to help him repair the clock.', 'To repair the clock I need to find the four coloured cogs', 'and place them on the four correctly coloured spindles.']);
+  assert.strictEqual(lv.quest('cog').stage, C.quest_cog_no_remaining_cogs, 'journal and list leave the live stage alone');
+  vp.set(g.live, C.quest_cog_complete);
+  live();
+  assert.strictEqual(step(), 'done');
+  assert.strictEqual(lv.status('cog'), 'done');
+  // the steps only ever moved on through the guide (the cogs in the order played)
+  assert.deepStrictEqual(seen.filter((s, i) => s !== seen[i - 1]), ['start', 'getBlack', 'placeBlack', 'getBlue', 'placeRed', 'getBlue', 'getPoison', 'trough', 'getWhite', 'placeWhite', 'finish', 'done']);
+  // without the server (an older one), the journal's lines still tell which cogs are placed
+  const old = new QuestEngine({ progress, guides });
+  old.questList({ cog: 'yellow' });
+  old.journal(['I spoke to Brother Kojo at the Clock Tower South of', 'Argougne and agreed to help him repair the clock.', 'To repair the clock I need to find the four coloured cogs', 'and place them on the four correctly coloured spindles.',
+    "I haven't placed the Blue Cog on its spindle yet", 'I have successfully placed the Black Cog on its spindle', "I haven't placed the White Cog on its spindle yet", "I haven't placed the Red Cog on its spindle yet"]);
+  assert.strictEqual(old.current('cog', have()).id, 'getBlue', 'journal flags without the server');
+}
+
+{
+  // Goblin Diplomacy: 5 (the brown armour given) has its step until the quest completes
+  const C = constantsOf('quests/quest_gobdip/configs/quest_gobdip.constant');
+  const lv = new QuestEngine({ progress, guides });
+  const vp = new Varps();
+  for (const [stage, want] of [[C.gobdip_not_started, 'start'], [C.gobdip_gave_blue, null], [C.gobdip_gave_brown, null]]) {
+    vp.set(guides.gobdip.live, stage);
+    lv.live(vp.raw());
+    const c = lv.current('gobdip', have());
+    assert.ok(c.id, `gobdip ${stage}: a step (${JSON.stringify(c)})`);
+    if (want) assert.strictEqual(c.id, want);
+  }
+}
+
+{
+  // Shield of Arrav: two ways through; the guide follows %phoenixgang, and a finished Black Arm
+  // Gang (%blackarmgang) counts as done too
+  const C = constantsOf('quests/quest_blackarmgang/configs/quest_blackarmgang.constant', 'general/configs/quest.constant');
+  const g = guides.blackarmgang;
+  const lv = new QuestEngine({ progress, guides });
+  const vp = new Varps();
+  vp.set(g.live, 0).set(g.vars.blackarm, C.blackarmgang_started);
+  lv.live(vp.raw());
+  assert.strictEqual(lv.current('blackarmgang', have()).id, 'katrine', 'the Black Arm Gang way');
+  vp.set(g.vars.blackarm, C.blackarmgang_complete);
+  lv.live(vp.raw());
+  assert.ok(lv.current('blackarmgang', have()).done, 'done by the Black Arm Gang');
+  assert.strictEqual(lv.status('blackarmgang'), 'done');
+}
+
+{
+  // Dwarf Cannon: each railing mended is a bit of %mcannonmulti (railings.rs2: bits 5-10); the
+  // next one is asked for, never one already mended
+  const g = guides.mcannon;
+  const C = constantsOf('quests/quest_mcannon/configs/quest_mcannon.constant');
+  const lv = new QuestEngine({ progress, guides });
+  const vp = new Varps().set(g.live, C.mcannon_tasked_with_fixing_railings);
+  const order = [];
+  for (let bit = 5; bit <= 10; bit++) {
+    lv.live(vp.raw());
+    order.push(lv.current('mcannon', have(inv([ids('mcannon', 'railing')[0], 6], [ids('mcannon', 'hammer')[0]]))).id);
+    vp.setbit(g.vars.multi, bit);
+  }
+  assert.deepStrictEqual(order, ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']);
+}
+
+{
+  // Cook's Assistant: the flour in the bin is %flour, live; the hopper's message only counts
+  // without the server
+  const g = guides.cook;
+  const lv = new QuestEngine({ progress, guides });
+  const vp = new Varps().set(g.live, 1);
+  lv.live(vp.raw());
+  const top = { x: 3165, z: 3306, level: 2 };
+  const carry = inv([1925], [1931], [1944]);
+  assert.strictEqual(lv.current('cook', have(carry, top)).id, 'operate');
+  lv.message('You operate the hopper. The grain slides down the chute.');
+  assert.strictEqual(lv.current('cook', have(carry, top)).id, 'operate', 'the server says the bin is still empty');
+  vp.set(g.vars.flour, 1);
+  lv.live(vp.raw());
+  assert.strictEqual(lv.current('cook', have(carry, top)).id, 'climbDown', 'flour in the bin: on');
+}
+
+{
+  // Every guide: each stage table always picks a step (no "no step for where you are"), and
+  // nothing but the server moves a live stage: not the quest list, the journal or conversations.
+  for (const [key, g] of Object.entries(guides)) {
+    assert.ok(g.live && Number.isInteger(g.live.id), `${key}: has a live quest variable`);
+    assert.ok(Number.isFinite(g.complete), `${key}: has a "complete" value`);
+    for (const t of g.stages) {
+      if (t.lo >= g.complete) continue;
+      assert.ok(t.rules.some((r) => r.if === null), `${key} ${t.lo}-${t.hi}: a last rule with no condition`);
+      const lv = new QuestEngine({ progress, guides });
+      lv.live(new Varps().set(g.live, t.lo).raw());
+      const c = lv.current(key, have());
+      assert.ok(c.id || c.done, `${key} at ${t.lo}: a step (${JSON.stringify(c)})`);
+      const p = progress.quests[key];
+      lv.questList({ [key]: 'red' });
+      lv.questList({ [key]: 'yellow' });
+      lv.questList({ [key]: 'green' });
+      for (const b of (g.journal || (p && p.journal) || []).slice(0, 6)) lv.journal(b.texts);
+      for (const t2 of Object.keys((p && p.dialogue) || {}).slice(0, 20)) lv.dialogue(t2);
+      assert.strictEqual(lv.quest(key).stage, t.lo, `${key} at ${t.lo}: only the server moves a live stage`);
+    }
+  }
+}
+
+{
+  // A live value going down (the quest reset on the server) is followed too: the server is right
+  const lv = new QuestEngine({ progress, guides });
+  const vp = new Varps().set(guides.cook.live, 1);
+  lv.live(vp.raw());
+  vp.set(guides.cook.live, 0);
+  assert.deepStrictEqual(lv.live(vp.raw()), ['cook']);
+  assert.strictEqual(lv.current('cook', have()).id, 'start');
+  // a new login: the saved stages stand until the server's values come again (the game's own
+  // signs count meanwhile)
+  const saved2 = JSON.parse(JSON.stringify(lv.save()));
+  const re = new QuestEngine({ progress, guides });
+  re.load(saved2);
+  assert.ok(!re.quest('cook').live, 'live is for one login');
+  const asked = re.liveIds();
+  assert.ok(asked.includes(guides.cog.live.id) && asked.includes(guides.cog.vars.cogs.id), 'asks for the quest variables and the guides\' other variables');
+  assert.strictEqual(new Set(asked).size, asked.length, 'each once');
+}
+console.log('quest engine, live values: ok');
+
 // ---- routes
 const t0 = Date.now();
 const w = load(dir);
@@ -245,6 +472,30 @@ client.ctype = [0, 0, 0, 0];
 frame();
 input = posted.filter((m) => m.type === 'questhelper-input').pop();
 assert.deepStrictEqual([...input.data.messages], ['You operate the hopper. The grain slides down the chute.']);
+// EASCape: the quest variables, live: asked for with ::appquests (a few ids per line), and read
+// only once the server's answer has come (until then the client's copies are 0, which would put
+// every quest back to the start)
+const cmds = [];
+ll.setApi({ command: (t) => { cmds.push(t); return true; } });
+ll.configure({ fields: { ...ll.fields, varps: 'vp' }, features: {} });
+client.vp = new Int32Array(2000);
+const liveIds = new QuestEngine({ progress, guides }).liveIds();
+cmd({ type: 'plugin-config', id: 'questhelper', enabled: true, config: { ...config, live: liveIds } });
+ll.loggedIn = false;
+frame();
+ll.loggedIn = true;
+for (let i = 0; i < 8; i++) frame();
+assert.ok(cmds.length >= 2 && /^appquests \d/.test(cmds[0]) && cmds.slice(1).every((c) => /^appquests \+\d/.test(c)), `asked in lines: ${cmds.join(' / ')}`);
+assert.ok(cmds.every((c) => c.length <= 78), 'each line fits a chat line');
+assert.deepStrictEqual(cmds.flatMap((c) => c.split(' ')[1].replace('+', '').split(',')).map(Number), liveIds, 'every id asked for once');
+input = posted.filter((m) => m.type === 'questhelper-input').pop();
+assert.ok(!input.data.varps, 'no values before the answer');
+client.vp[guides.cog.live.id] = 2; // the answer: Clock Tower at 2
+frame();
+input = posted.filter((m) => m.type === 'questhelper-input').pop();
+assert.strictEqual(input.data.varps[guides.cog.live.id], 2, 'read once the answer came');
+assert.strictEqual(input.data.varps[guides.cog.vars.cogs.id], 0);
+assert.strictEqual(Object.keys(input.data.varps).length, liveIds.length);
 // no step: arrow removed
 cmd({ type: 'plugin-config', id: 'questhelper', enabled: true, config: { ...config, step: null } });
 frame();
