@@ -39,7 +39,7 @@ module.exports = {
     glider: { text: 'Ask the glider pilot at the top of the Grand Tree to take you to Karamja.', npc: 'pilot_grand_tree', at: [2464, 3501, 3], options: ['Take me to Karamja please!'] },
     shipyard: { text: 'Go to the shipyard east of the landing site and talk your way past the worker at the gate (password Ka Lu Min).', npc: 'grandtree_shipyardguard', at: [2944, 3040, 0], options: ['Glough sent me.', 'Ka.', 'Lu.', 'Min.'] },
     foreman: { text: 'Talk to the foreman inside the shipyard and answer his questions.', npc: 'grandtree_foreman', at: [2999, 3043, 0], options: ['Sadly his wife is no longer with us!', 'He loves worm holes.', 'Anita.'] },
-    femi: { text: 'No path leads out of the shipyard, so teleport out and go back to the Stronghold. The guards won\'t let you in: talk to Femi by the gate to be smuggled in.', npc: 'grandtree_femi', at: [2459, 3382, 0] },
+    femi: { text: 'No path leads out of the shipyard, so teleport out and go back to the Stronghold. The guards won\'t let you in: talk to Femi by the gate to be smuggled in (it costs 1,000 coins if you didn\'t help her with the barrel).', npc: 'grandtree_femi', at: [2459, 3382, 0], options: ["OK then, I'll pay."] },
     charlie2: { text: 'Talk to Charlie at the top of the Grand Tree.', npc: 'grandtree_charlie', at: [2464, 3495, 3], spawned: true },
     anita: { text: "Talk to Anita, Glough's girlfriend, in her tree house in the north-west of the Stronghold, for Glough's key.", npc: 'grandtree_anita', at: [2390, 3514, 1] },
     chest: { text: "Use the key on the chest in Glough's house for the invasion plans.", loc: 'grandtree_chestclosed', at: [2482, 3462, 1], items: ['key'] },

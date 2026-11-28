@@ -14,7 +14,7 @@ module.exports = {
   steps: {
     goUp: { text: "Climb the staircase in the Wizards' Tower.", loc: 'spiralstairs', at: [3103, 3159, 0] },
     goUp2: { text: 'Climb up the staircase again to the top floor.', loc: 'spiralstairsmiddle', at: [3103, 3159, 1], options: ['Climb up'] },
-    start: { text: 'Talk to Wizard Mizgog to start the quest.', npc: 'wizard_mizgog', at: [3103, 3163, 2], options: ['Give me a quest please.'] },
+    start: { text: 'Talk to Wizard Mizgog to start the quest.', npc: 'wizard_mizgog', at: [3103, 3163, 2], options: ['Give me a quest!', 'Give me a quest please.'] },
     beads: { text: 'Collect one of each bead. Imps drop them; they are all over the land.', npc: 'imp', at: [3103, 3163, 0], keepAt: true, spawned: true, items: ['black', 'white', 'red', 'yellow'] },
     finish: { text: 'Bring the four beads to Wizard Mizgog.', npc: 'wizard_mizgog', at: [3103, 3163, 2], items: ['black', 'white', 'red', 'yellow'] },
   },

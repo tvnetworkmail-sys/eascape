@@ -34,6 +34,7 @@ module.exports = {
     razmire2: { text: 'Show the five Loar remains to Razmire.', npc: 'razmire_keelgan_afflicted', at: [3489, 3296, 0], items: ['remains', 'serum'] },
     ulsquire: { text: 'Use the serum on Ulsquire Shauncy and show him the remains; ask him about the temple.', npc: 'ulsquire_shauncy_afflicted', at: [3496, 3289, 0], items: ['remains', 'serum'], options: ['What can you tell me about that temple?'] },
     temple: { text: "Repair the walls of Flamtaer temple north-east of Mort'ton with a hammer: each repair takes a plank, a limestone brick and five swamp paste. Keep going until every wall stands.", loc: 'templefire_altar_nofire_broken', at: [3506, 3316, 0], items: ['hammer', 'planks', 'bricks', 'paste'] },
+    getOil: { text: 'Use the serum on Ulsquire Shauncy and ask him what to do when the temple is built: he gives you olive oil (Razmire sells it too).', npc: 'ulsquire_shauncy_afflicted', at: [3496, 3289, 0], items: ['serum'], options: ['What should I do when the temple is built?'] },
     oil: { text: 'Use the olive oil on the fire altar in the middle of the temple to make sacred oil.', loc: 'templefire_altar_nofire_broken', at: [3506, 3316, 0], items: ['oil'] },
     pyreLogs: { text: 'Use the sacred oil on some logs to make pyre logs.', at: [3506, 3316, 0], items: ['sacredOil', 'logs'] },
     pyre: { text: "Put the pyre logs on a funeral pyre west of Mort'ton, then the Loar remains, and light it.", loc: 'pyre_stand', at: [3461, 3282, 0], items: ['pyreLogs', 'remains', 'tinderbox'] },
@@ -47,7 +48,10 @@ module.exports = {
     40: [[null, 'razmire2']],
     '45-47': [[null, 'ulsquire']],
     '50-55': [[null, 'temple']],
-    60: [[null, 'oil']],
+    60: [
+      ['!have:oil', 'getOil'],
+      [null, 'oil'],
+    ],
     65: [[null, 'pyreLogs']],
     '70-75': [[null, 'pyre']],
     80: [[null, 'finish']],
@@ -55,7 +59,7 @@ module.exports = {
   sections: [
     { title: 'Serum 207', steps: ['diary', 'serum', 'razmire'], items: ['ashes'] },
     { title: 'The Shades', steps: ['shades', 'razmire2', 'ulsquire'] },
-    { title: 'Flamtaer temple', steps: ['temple', 'oil', 'pyreLogs', 'pyre', 'finish'], items: ['hammer', 'logs', 'tinderbox'] },
+    { title: 'Flamtaer temple', steps: ['temple', 'getOil', 'oil', 'pyreLogs', 'pyre', 'finish'], items: ['hammer', 'logs', 'tinderbox'] },
   ],
   rewards: ['3 Quest Points', '2,000 Crafting experience', '2,000 Herblore experience', 'Access to Flamtaer temple'],
 };

@@ -25,7 +25,7 @@ module.exports = {
     generals: { text: 'Talk to General Wartface or General Bentnoze in the Goblin Village north of Falador.', npc: ['general_wartface', 'general_bentnoze'], at: [2957, 3511, 0], options: ['Do you want me to pick an armour colour for you?'] },
     mail: { text: 'Get 3 goblin mail: goblins drop it.', at: [2957, 3505, 0] },
     woad: { text: 'Buy 2 woad leaves from Wyson the gardener in Falador park.', npc: 'wyson', at: [3027, 3379, 0], items: ['coins'], options: ["I'm looking for woad leaves.", 'How about 20 coins?'] },
-    dyes: { text: 'Ask Aggie in Draynor Village for red dye (3 redberries), yellow dye (2 onions) and blue dye (2 woad leaves); 5 coins each.', npc: 'aggie', at: [3086, 3259, 0], items: ['redberries', 'onion', 'woad', 'coins'], options: ['Can you make dyes for me please?'] },
+    dyes: { text: 'Ask Aggie in Draynor Village for red dye (3 redberries), yellow dye (2 onions) and blue dye (2 woad leaves); 5 coins each.', npc: 'aggie', at: [3086, 3259, 0], items: ['redberries', 'onion', 'woad', 'coins'], options: ['Can you make dyes for me please?', 'Okay, make me some red dye please.', 'Okay, make me some yellow dye please.', 'Okay, make me some blue dye please.'] },
     orangeDye: { text: 'Use the red dye on the yellow dye to make orange dye.', at: [3086, 3259, 0], items: ['reddye', 'yellowdye'] },
     dyeOrange: { text: 'Use the orange dye on a goblin mail.', at: [3086, 3259, 0], items: ['orangedye', 'brown'] },
     dyeBlue: { text: 'Use the blue dye on a goblin mail.', at: [3086, 3259, 0], items: ['bluedye', 'brown'] },

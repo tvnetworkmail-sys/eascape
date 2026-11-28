@@ -32,7 +32,7 @@ module.exports = {
     married: { on: ['You give Princess Astrid the ring.', 'You give Prince Brand the ring.', 'The Princess agreed to marry me.', 'The Prince agreed to marry me.'], var: 'var:affection>=^misc_affection_complete | var:accepted=1' },
   },
   steps: {
-    start: { text: 'Take the longship from the Rellekka docks to Miscellania and talk to King Vargas upstairs in the castle; offer to rule in his stead.', npc: 'misc_king_vargas', at: [2501, 3859, 1] },
+    start: { text: 'Take the longship from the Rellekka docks to Miscellania and talk to King Vargas upstairs in the castle; offer to rule in his stead.', npc: 'misc_king_vargas', at: [2501, 3859, 1], options: ['If I may be so bold...'] },
     sigrid: { text: 'Talk to Queen Sigrid upstairs in Etceteria castle, east across the bridge.', npc: 'misc_queen_sigrid', at: [2612, 3877, 1] },
     vargas2: { text: 'Tell King Vargas what Queen Sigrid wants.', npc: 'misc_king_vargas', at: [2501, 3859, 1] },
     sigrid2: { text: 'Tell Queen Sigrid about the anthem.', npc: 'misc_queen_sigrid', at: [2612, 3877, 1] },

@@ -20,7 +20,7 @@ module.exports = {
     tower: { text: "Climb down the ladder into the Wizards' Tower basement, south of Draynor.", loc: 'wizards_tower_laddertop', at: [3104, 3162, 0] },
     giveTalisman: { text: 'Give the air talisman to Sedridor, the head wizard, in the basement.', npc: 'head_wizard', at: [3103, 9571, 0], items: ['talisman'], options: ["I'm looking for the head wizard.", 'Ok, here you are.'] },
     getPackage: { text: 'Talk to Sedridor again and agree to take his research package to Aubury.', npc: 'head_wizard', at: [3103, 9571, 0], options: ['Yes, certainly.'] },
-    aubury: { text: "Bring the research package to Aubury in his rune shop in south-east Varrock.", npc: 'aubury', at: [3253, 3402, 0], items: ['package'] },
+    aubury: { text: "Bring the research package to Aubury in his rune shop in south-east Varrock.", npc: 'aubury', at: [3253, 3402, 0], items: ['package'], options: ['I have been sent here with a package for you.'] },
     auburyAgain: { text: 'Talk to Aubury again for his research notes.', npc: 'aubury', at: [3253, 3402, 0] },
     giveNotes: { text: 'Bring the research notes to Sedridor in the Wizards\' Tower basement.', npc: 'head_wizard', at: [3103, 9571, 0], items: ['notes'] },
   },
