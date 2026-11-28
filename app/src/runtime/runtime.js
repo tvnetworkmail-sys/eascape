@@ -345,6 +345,9 @@
         const loggedIn = !!this.client && (typeof flag === 'boolean' ? flag && now - this.lastTick < LOGOUT_AFTER_MS : now - this.lastTick < LOGOUT_AFTER_MS);
         if (loggedIn !== this.loggedIn) {
           this.loggedIn = loggedIn;
+          // EASCape: counts the logins on this page, so page plugins (which only run while the game
+          // is drawn, never on the login screen) can tell a new login from the same one
+          if (loggedIn) this.logins = (this.logins | 0) + 1;
           this.lastStats = null;
           post('login-state', loggedIn);
           if (loggedIn) this.saveLogin();
@@ -2194,6 +2197,11 @@
       } else if (cmd.type === 'watch-entities') {
         this.watchEntities = !!cmd.on;
         this.lastEntities = null;
+      } else if (cmd.type === 'resend-state') {
+        // EASCape: a plugin that has just started (switched on while you play) asks for where you
+        // are and what you carry: they're only posted when they change, so it would wait for that
+        this.lastPlayer = null;
+        this.lastItems = null;
       } else if (cmd.type === 'reply-last') {
         this.replyLast();
       } else if (cmd.type === 'close-interface') {

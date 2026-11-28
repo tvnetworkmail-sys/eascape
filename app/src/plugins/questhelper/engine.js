@@ -384,7 +384,25 @@ class QuestEngine {
     if (this.isDone(key)) return { done: true, stage: q.stage, sure: q.sure };
     // Nothing known yet (the quest list hasn't been read): don't guess "not started".
     if (!q.listed && !q.sure && q.stage === 0) return { waiting: true, stage: 0, sure: false };
-    if (q.pinned && g.steps[q.pinned] && q.pinnedStage === q.stage) return { id: q.pinned, step: g.steps[q.pinned], stage: q.stage, sure: q.sure, pinned: true };
+    const auto = this.ruleStep(key, have);
+    // EASCape: "I'm on this step" holds only while the guide itself would still show the step it
+    // showed when you pinned: once the step it works out moves on (you picked up the item, went
+    // over the wall) or the stage does, the guide follows the quest again. (A pin that stayed for
+    // the whole stage kept the helper on a step you'd done; pins saved before this take the step
+    // the guide works out now as theirs.)
+    if (q.pinned) {
+      if (q.pinnedFrom === undefined) q.pinnedFrom = auto.id || null;
+      if (g.steps[q.pinned] && q.pinnedStage === q.stage && (auto.id || null) === q.pinnedFrom) return { id: q.pinned, step: g.steps[q.pinned], stage: q.stage, sure: q.sure, pinned: true };
+      this.pin(key, null);
+      this.pinReleased = true;
+    }
+    return auto;
+  }
+
+  /** The step the guide's rules give for the stage and what you have (no pin). */
+  ruleStep(key, have) {
+    const g = this.guides[key];
+    const q = this.quest(key);
     const table = g.stages.find((s) => q.stage >= s.lo && q.stage <= s.hi);
     if (!table) return { unknown: true, stage: q.stage, sure: q.sure };
     for (const r of table.rules) {
@@ -393,11 +411,19 @@ class QuestEngine {
     return { unknown: true, stage: q.stage, sure: q.sure };
   }
 
-  /** "I'm on this step": keep showing it until the stage moves on. */
-  pin(key, stepId) {
+  /** "I'm on this step": keep showing it until the guide's own step or the stage moves on.
+   * have: what you carry, wear and where you are now (as for current()). */
+  pin(key, stepId, have) {
     const q = this.quest(key);
-    q.pinned = stepId || null;
+    if (!stepId) {
+      delete q.pinned;
+      delete q.pinnedStage;
+      delete q.pinnedFrom;
+      return;
+    }
+    q.pinned = stepId;
     q.pinnedStage = q.stage;
+    q.pinnedFrom = have && this.guides[key] ? this.ruleStep(key, have).id || null : undefined;
   }
 
   /** Item list for the sidebar: [{key, name, need, have, bank, tip}]. */
