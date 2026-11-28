@@ -3,6 +3,8 @@
 // doctor_orbon, diseased_sheep, the gate and the furnace) and maps.
 module.exports = {
   quest: 'sheepherder',
+  // ours: each sheep's progress, 3 bits each of %sheepherdervar, 6 = its bones burnt (sheepherder_journal.rs2)
+  vars: { s1: 'sheepherdervar:1:3', s2: 'sheepherdervar:4:6', s3: 'sheepherdervar:7:9', s4: 'sheepherdervar:10:12' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to Councillor Halgrive in East Ardougne.',
@@ -27,6 +29,7 @@ module.exports = {
     0: [[null, 'start']],
     1: [[null, 'orbon']],
     2: [
+      ['var:s1=6 & var:s2=6 & var:s3=6 & var:s4=6', 'finish'],
       ['have:bones', 'burn'],
       ['!have:prod', 'prod'],
       [null, 'sheep'],

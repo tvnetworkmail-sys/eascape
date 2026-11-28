@@ -570,6 +570,43 @@ function quest(key, ...constFiles) {
   f.set('torso', 0).set('arms', 0).set('legs', 0).set('headGiven', 0).set('coffin', 1);
   assert.strictEqual(f.step(), 'down', 'the star amulet in the memorial: down into the caves');
 }
+{
+  // Progress the script keeps in a variable rather than in the pack: Pirate's Treasure's rum in the
+  // banana crate (%crate_rum 1) and the two jobs (%hunt_store_employed), Sheep Herder's burnt sheep
+  // (%sheepherdervar), the Observatory's unlocked gate (%itkeepgatelock, the key used up), the
+  // Digsite students' answers (%itexam_errands)
+  const h = quest('hunt', 'quests/quest_hunt/configs/quest_hunt.constant');
+  const karamja = { x: 2940, z: 3150, level: 0 };
+  h.set('stage', 1);
+  assert.strictEqual(h.step(['rum'], karamja), 'luthas', 'not yet employed on the plantation');
+  h.bit('emp', 0);
+  assert.strictEqual(h.step(['rum'], karamja), 'stash');
+  h.set('crateRum', 1);
+  assert.strictEqual(h.step([], karamja), 'bananas', 'the rum is in the crate: bananas and Luthas, not "buy rum"');
+  h.set('crateRum', 2);
+  assert.strictEqual(h.step(), 'wydin', 'shipped: a job at Wydin\'s first');
+  h.bit('emp', 1);
+  assert.strictEqual(h.step(), 'crate');
+  const sh = quest('sheepherder', 'quests/quest_sheepherder/configs/quest_sheepherder.constant');
+  sh.set('stage', 2).set('s1', 6).set('s2', 6).set('s3', 6);
+  assert.strictEqual(sh.step(['prod']), 'sheep');
+  sh.set('s4', 6);
+  assert.strictEqual(sh.step(['prod']), 'finish', 'all four burnt: back to the councillor');
+  const ob = quest('itgronigen', 'quests/quest_itgronigen/configs/quest_itgronigen.constant');
+  ob.set('stage', 4);
+  assert.strictEqual(ob.step(), 'key');
+  ob.set('gate', 1);
+  assert.strictEqual(ob.step(), 'mould', 'the gate unlocked (the key used up): the sack, not the chests again');
+  const ex = quest('itexam', 'quests/quest_itexam/configs/quest_itexam.constant');
+  ex.set('stage', 3).set('s1', 2).set('s2', 2);
+  assert.strictEqual(ex.step(), 'askS3');
+  ex.set('s3', 2);
+  assert.strictEqual(ex.step(), 'exam2', 'all three answers: the exam');
+  // Murder Mystery: dusting the dagger uses up the flour; then the flypaper, not more flour
+  const mu = quest('murder', 'quests/quest_murder/configs/quest_murder.constant');
+  mu.set('stage', 1);
+  assert.strictEqual(mu.step(['thread', 'dusted']), 'printDagger');
+}
 console.log('guides against their scripts: ok');
 
 // ---- routes

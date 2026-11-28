@@ -3,7 +3,8 @@
 // banana_crate, food_store, pirate_message, dig; wydin) and maps.
 module.exports = {
   quest: 'hunt',
-  vars: { crateRum: 'crate_rum' },
+  // ours: %hunt_store_employed bit 0 Luthas's plantation, bit 1 Wydin's store (luthas.rs2, wydin.rs2)
+  vars: { crateRum: 'crate_rum', emp: 'hunt_store_employed' },
   difficulty: 'Novice',
   start: 'Talk to Redbeard Frank on the docks of Port Sarim.',
   items: {
@@ -27,6 +28,7 @@ module.exports = {
     rum: { text: 'Take the boat from Port Sarim to Karamja and buy a Karamjan rum from Zambo in the bar.', npc: 'zambo', at: [2925, 3143, 0], items: ['coins'] },
     luthas: { text: 'Talk to Luthas at the banana plantation and ask for work.', npc: 'luthas', at: [2939, 3154, 0], options: ['Could you offer me employment on your plantation?'] },
     stash: { text: 'Use the rum on the crate, then pick 10 bananas from the trees and put them in the crate. Then tell Luthas.', loc: 'bananacrate', at: [2943, 3151, 0], items: ['rum'] },
+    bananas: { text: 'Fill the crate with 10 bananas from the trees (your rum is already in it), then tell Luthas the crate is full.', loc: 'bananacrate', at: [2943, 3151, 0] },
     wydin: { text: 'Back in Port Sarim, wear a white apron and ask Wydin for a job, then search the crate in the back room of his store.', npc: 'wydin', at: [3014, 3204, 0], items: ['apron'], options: ['Can I get a job here?'] },
     crate: { text: 'Search the crate in the back of Wydin\'s store for your rum.', loc: 'grocerycrate', at: [3009, 3207, 0], items: ['apron'] },
     frank: { text: 'Give the rum to Redbeard Frank.', npc: 'redbeard_frank', at: [3053, 3250, 0], items: ['rum'] },
@@ -37,8 +39,12 @@ module.exports = {
   stages: {
     0: [[null, 'start']],
     1: [
+      // ours: the rum in the banana crate (%crate_rum 1), not yet shipped: bananas and Luthas
+      ['var:crateRum=1', 'bananas'],
+      ['have:rum & in:karamja & !bit:emp:0', 'luthas'],
       ['have:rum & in:karamja', 'stash'],
       ['have:rum', 'frank'],
+      ['seen:shipped & !bit:emp:1', 'wydin'],
       ['seen:shipped', 'crate'],
       [null, 'rum'],
     ],
@@ -50,7 +56,7 @@ module.exports = {
   },
   sections: [
     { title: 'Starting off', steps: ['start'] },
-    { title: 'The rum', steps: ['rum', 'luthas', 'stash', 'wydin', 'crate', 'frank'], items: ['coins', 'apron'] },
+    { title: 'The rum', steps: ['rum', 'luthas', 'stash', 'bananas', 'wydin', 'crate', 'frank'], items: ['coins', 'apron'] },
     { title: 'The treasure', steps: ['chest', 'read', 'dig'], items: ['spade'] },
   ],
   rewards: ['2 Quest Points', 'One-Eyed Hector\'s treasure: 450 coins, a gold ring and an emerald'],
