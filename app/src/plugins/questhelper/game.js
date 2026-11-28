@@ -8,6 +8,9 @@ const guides = require('./guides.json');
 
 module.exports = function questHelper(ctx) {
   const engine = new QuestEngine({ progress, guides });
+  // EASCape: the varp ids to ask the server for (each quest's variable and the other variables
+  // the guides' rules read), each once
+  const liveIds = engine.liveIds();
   let off = null;
   let account = null;
   let pos = null;
@@ -91,6 +94,10 @@ module.exports = function questHelper(ctx) {
   function onInput(d) {
     if (!d || !account) return;
     let moved = [];
+    // (each quest's stage before this input: the quest list's colour can move a quest a moment
+    // before its live value arrives, in the same input, and that still counts as the server's move)
+    const stageNow = () => Object.fromEntries(Object.entries(engine.state.quests).map(([k, q]) => [k, q.stage]));
+    const before = d.varps ? stageNow() : null;
     if (d.list) moved = moved.concat(engine.questList(d.list));
     if (d.journal && d.journal.lines && d.journal.lines.length) {
       const r = engine.journal(d.journal.lines, have.inv);
@@ -101,9 +108,9 @@ module.exports = function questHelper(ctx) {
     // EASCape: the quest variables the server sends live (last, so they win)
     // (the first values after logging in aren't moves you made: they don't auto start anything)
     let liveMoved = [];
-    if (d.live) {
-      liveMoved = engine.live(d.live);
-      moved = moved.concat(liveMoved);
+    if (d.varps) {
+      moved = moved.concat(engine.live(d.varps));
+      liveMoved = Object.keys(engine.state.quests).filter((k) => engine.state.quests[k].live && engine.state.quests[k].stage !== (before[k] || 0));
       if (!liveSynced) {
         liveSynced = true;
         liveMoved = [];
@@ -231,7 +238,7 @@ module.exports = function questHelper(ctx) {
     const config = {
       listComs: Object.fromEntries(Object.entries(progress.quests).filter(([, q]) => q.com).map(([k, q]) => [k, q.com])),
       journal: progress.journal,
-      live: Object.fromEntries(Object.entries(progress.quests).filter(([, q]) => q.live).map(([k, q]) => [k, q.live])),
+      live: liveIds,
       step: step ? { npc: step.npc, locAt: step.locAt, locSize: step.locSize, obj: step.obj, at: step.at, options: step.options, dig: step.dig } : null,
       route: ctx.config('showRoute') ? pts : null,
       showRoute: !!ctx.config('showRoute'),

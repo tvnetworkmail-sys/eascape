@@ -17,6 +17,8 @@
   let chatTop = null; // the newest chat line we have seen
   let liveAsked = ''; // EASCape: the ::appquests request sent this login (the varp ids)
   let liveSince = 0;
+  let liveBefore = ''; // the client's copies of those varps when they were asked for
+  let liveHere = false; // the server's answer has come
   const command = (text) => !!(ll.api && ll.api.command && ll.api.command(text));
   const RED = 0xff0000;
   const YELLOW = 0xffff00;
@@ -118,11 +120,13 @@
     }
     // EASCape: ask the server to send each quest's variable as it changes (::appquests, app
     // only), then read them from the client: the quest's real stage, live.
-    const live = cfg.live || {};
-    const want = [...new Set(Object.values(live).map((v) => v.id))].sort((a, b) => a - b).join(',');
+    // (cfg.live: the varp ids, each guide's quest variable and the others its rules read)
+    const want = (Array.isArray(cfg.live) ? cfg.live : []).join(',');
+    const vars = f.varps ? c[f.varps] : null;
     if (!ll.loggedIn) {
       liveAsked = '';
       liveSince = 0;
+      liveHere = false;
     } else if (want && liveAsked !== want) {
       if (!liveSince) liveSince = now;
       // a command is a chat line (80 characters at most), so the ids go a few at a time: the
@@ -135,17 +139,22 @@
       }
       if (now - liveSince >= 1500 && chunks.every((s, i) => command(`appquests ${i ? '+' : ''}${s}`))) {
         liveAsked = want;
-        liveSince = now; // the server answers within a tick or two: read them after that
+        liveSince = now;
+        liveHere = false;
+        // (the client keeps its varps from before: what they were when asked, to see the answer come)
+        liveBefore = vars ? want.split(',').map((id) => vars[id] | 0).join(',') : '';
       }
     }
-    const v = liveAsked && now - liveSince >= 2000 && f.varps ? c[f.varps] : null;
-    if (v) {
-      data.live = {};
-      for (const [key, s] of Object.entries(live)) {
-        const bits = s.hi - s.lo + 1;
-        const raw = v[s.id] | 0;
-        data.live[key] = bits >= 32 ? raw : (raw >>> s.lo) & ((1 << bits) - 1);
-      }
+    // The server answers within a tick or two, with every variable asked for. Until then the
+    // client's copies are 0 (or the last account's), and reading them would put every quest back
+    // to the start: wait until one changes, or 6 seconds (all 0 is then the real answer).
+    if (liveAsked && vars && !liveHere) {
+      const nowVals = liveAsked.split(',').map((id) => vars[id] | 0).join(',');
+      if (nowVals !== liveBefore || now - liveSince >= 6000) liveHere = true;
+    }
+    if (liveAsked && vars && liveHere) {
+      data.varps = {};
+      for (const id of liveAsked.split(',')) data.varps[id] = vars[id] | 0;
     }
     const ids = new Set();
     for (const n of g.npcs()) ids.add(n.id);
@@ -342,5 +351,5 @@
     },
   });
 
-  ll.__questHelper = { texts, newMessages, poll: (g) => { lastPoll = 0; poll(g); }, live: () => ({ asked: liveAsked, ids: Object.keys(cfg.live || {}).length }) };
+  ll.__questHelper = { texts, newMessages, poll: (g) => { lastPoll = 0; poll(g); }, live: () => ({ asked: liveAsked, ids: (cfg.live || []).length, here: liveHere }) };
 })();
