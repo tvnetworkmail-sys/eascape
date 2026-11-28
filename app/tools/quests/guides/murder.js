@@ -11,6 +11,7 @@ module.exports = {
   start: 'Talk to a guard at the Sinclair Mansion north of Seers\' Village.',
   items: {
     pot: { name: 'Pot', obj: 'pot_empty', tip: 'Sold by the Lumbridge general store' },
+    dusted: { name: "Criminal's dagger (dusted)", obj: 'murderweapondust' },
     flour: { name: 'Pot of flour', obj: 'pot_flour', tip: 'Use a pot on the flour barrel in the mansion kitchen' },
     flypaper: { name: 'Flypaper', obj: 'murderpaper', tip: 'In the sacks in the mansion' },
     dagger: { name: "Criminal's dagger", obj: ['murderweapon', 'murderweapondust'], tip: 'Lying in the room with the broken window' },
@@ -41,6 +42,8 @@ module.exports = {
       ['have:thread & have:killer & seen:poison', 'finish'],
       ['!have:thread', 'thread'],
       ['!have:killer & !have:unknown & !have:dagger', 'dagger'],
+      // ours: dusting the dagger uses up the flour (quest_murder.rs2): then the flypaper, not more flour
+      ['!have:killer & !have:unknown & have:dusted', 'printDagger'],
       ['!have:killer & !have:unknown & !have:flour', 'flour'],
       ['!have:killer & !have:unknown', 'printDagger'],
       ['!have:killer', 'silver'],

@@ -97,7 +97,8 @@ module.exports = {
       ['seen:bridge & seen:unlocked', 'enter'],
       ['seen:bridge & have:key', 'unlock'],
       ['seen:bridge', 'gunnjorn'],
-      ['seen:halfBridge', 'plank2'],
+      // ours: either half can go first (horrorbridgeleft/right)
+      ['seen:halfBridge & !var:right=1', 'plank2'],
       [null, 'plank1'],
     ],
     '2-3': [

@@ -30,6 +30,8 @@ module.exports = {
   zones: {
     centre: [2777, 3689, 2787, 3697, 0],
     island: [2768, 3682, 2776, 3688, 0],
+    // ours: the Kendal's cave (its exits at 2757, 10063 and 2805, 10104)
+    kendalCave: [2750, 10055, 2815, 10110, 0],
   },
   flags: {
     rel10: { on: ['Shall I go looking for him as well then?'], var: 'var:rel>=10' },
@@ -89,7 +91,10 @@ module.exports = {
       [null, 'hamalDone'],
     ],
     30: [[null, 'pool2']],
-    40: [[null, 'cave']],
+    40: [
+      ['in:kendalCave', 'kendal'],
+      [null, 'cave'],
+    ],
     50: [[null, 'hamal3']],
     60: [
       ['!have:necklace', 'ragnar'],

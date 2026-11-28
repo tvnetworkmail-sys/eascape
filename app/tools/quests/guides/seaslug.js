@@ -1,5 +1,6 @@
 // Sea Slug. Based on Quest Helper's SeaSlug (BSD 2-Clause, (c) 2020 Zoinkwiz).
 // EASCape: written from our quest scripts when the server's guides left the game (quest_seaslug;
+// ours: Kennith is talked to through the wall he hides behind (quest_seaslug.rs2's kennithwall)
 // area_ardougne_east caroline, holgart_ardougne; area_fishing_platform kennith, kent, bailey,
 // holgart_platform, holgart_island).
 module.exports = {
@@ -31,7 +32,7 @@ module.exports = {
     givePaste: { text: 'Give Holgart the swamp paste to mend his boat, then sail with him to the fishing platform.', npc: 'holgartland', at: [2720, 3306, 0], items: ['paste'], options: ['Okay, lets do it.'] },
     sail: { text: 'Ask Holgart to take you to the fishing platform.', npc: 'holgartland', at: [2720, 3306, 0], options: ['Okay, lets do it.'] },
     up: { text: 'Climb the ladder on the fishing platform.', loc: 'slugladder', at: [2784, 3286, 0] },
-    kennith: { text: 'Talk to Kennith, the boy hiding upstairs on the fishing platform.', npc: 'kennith', at: [2766, 3288, 1], spawned: true },
+    kennith: { text: 'Talk to Kennith, the boy hiding upstairs on the fishing platform: he is behind the wall, so use the wall to talk to him.', loc: 'kennithwall', at: [2764, 3287, 1] },
     holgartPlatform: { text: 'Talk to Holgart on the platform: he takes you to the island where Kent is.', npc: 'holgartplatform', at: [2782, 3276, 0], options: ['Will you take me there?'] },
     kent: { text: "Talk to Kent, Kennith's father, on the island.", npc: 'kent', at: [2793, 3321, 0] },
     back: { text: 'Talk to Holgart by his boat on the island to sail back to the platform.', npc: 'holgartsunkboat', at: [2799, 3320, 0] },
@@ -40,9 +41,9 @@ module.exports = {
     glass: { text: 'Pick up some broken glass on the platform.', obj: 'broken_glass', at: [2765, 3278, 0] },
     dry: { text: 'Use the broken glass on the damp sticks to dry them in the sun.', anywhere: true, items: ['glass', 'damp'] },
     light: { text: 'Rub the dry sticks together to light your torch (30 Firemaking).', anywhere: true, items: ['dry', 'torch'] },
-    kennith2: { text: 'With your torch lit, talk to Kennith upstairs again.', npc: 'kennith', at: [2766, 3288, 1], spawned: true, items: ['litTorch'] },
+    kennith2: { text: 'With your torch lit, talk to Kennith upstairs again (use the wall he is behind).', loc: 'kennithwall', at: [2764, 3287, 1], items: ['litTorch'] },
     panel: { text: 'Kick the loose panel in the wall next to Kennith.', loc: 'loosepanel', at: [2768, 3289, 1] },
-    kennith3: { text: 'Talk to Kennith through the hole.', npc: 'kennith', at: [2766, 3288, 1], spawned: true },
+    kennith3: { text: 'Talk to Kennith through the hole (use the wall).', loc: 'kennithwall', at: [2764, 3287, 1] },
     crane: { text: 'Turn the crane to lower Kennith down to the boat.', loc: 'fishingcrane', at: [2768, 3286, 1] },
     caroline: { text: 'Go back to Witchaven (talk to Holgart on the platform) and tell Caroline.', npc: 'caroline', at: [2716, 3302, 0] },
   },

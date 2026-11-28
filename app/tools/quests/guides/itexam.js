@@ -5,6 +5,10 @@
 // the students have told you them.
 module.exports = {
   quest: 'itexam',
+  // ours: each exam needs all three students' answers first (%itexam_errands, 2 bits per student,
+  // 2 = answered; reset at each new exam: quest_itexam.rs2). student1 keeps bits 0-1, student2
+  // bits 2-3 (^itexam_errand_student3) and student3 bits 4-5 (^itexam_errand_student2).
+  vars: { s1: 'itexam_errands:0:1', s2: 'itexam_errands:2:3', s3: 'itexam_errands:4:5' },
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to the Examiner at the Exam Centre south of the Digsite, east of Varrock.',
@@ -37,6 +41,9 @@ module.exports = {
     curator: { text: 'Take the letter to the Curator of the Varrock Museum to be stamped.', npc: 'curator', at: [3255, 3445, 0], items: ['letter'] },
     examiner: { text: 'Give the stamped letter to the Examiner.', npc: 'examiner', at: [3360, 3343, 0], items: ['stamped'] },
     students1: { text: 'Talk to the three students on the Digsite and find their lost rock samples: one was picked up by a workman (pickpocket a workman), one is in a bush, one is in the water (pan for it with a panning tray; the panning guide wants a cup of tea first). Return each sample for an answer.', npc: ['student1', 'student2', 'student3'], at: [3356, 3406, 0], range: 20, keepAt: true, items: ['tea', 'tray'] },
+    askS1: { text: 'Talk to the student in the south of the Digsite and do what they ask, for their answer to this exam (for the first exam, find their lost rock sample).', npc: 'student1', at: [3356, 3406, 0] },
+    askS2: { text: 'Talk to the student in the north of the Digsite and do what they ask, for their answer to this exam (for the first exam, find their lost rock sample).', npc: 'student2', at: [3348, 3424, 0] },
+    askS3: { text: 'Talk to the student in the middle of the Digsite and do what they ask, for their answer to this exam (for the first exam, find their lost rock sample).', npc: 'student3', at: [3349, 3410, 0] },
     exam1: { text: 'Take the first exam with the Examiner.', npc: 'examiner', at: [3360, 3343, 0], options: ['Yes, I certainly am.', 'The study of the earth, its contents, and history.', 'All that have passed the appropriate Earth Sciences exam.', 'Gloves and boots to be worn at all times; proper tools must be used.'] },
     exam2: { text: 'Ask the three students about the second exam, then take it with the Examiner.', npc: 'examiner', at: [3360, 3343, 0], options: ['I am ready for the next exam.', 'Samples taken in rough form; kept only in sealed containers.', 'Finds must be carefully handled, and gloves worn.', 'Always handle with care; strike cleanly on its cleaving point.'] },
     exam3: { text: 'Ask the three students about the third exam (one wants an opal), then take it with the Examiner.', npc: 'examiner', at: [3360, 3343, 0], items: ['opal'], options: ['I am ready for the last exam...', 'Samples cleaned, and carried only in specimen jars.', 'Brush carefully and slowly using short strokes.', 'Handle bones very carefully and keep them away from other samples.'] },
@@ -59,9 +66,24 @@ module.exports = {
       ['have:stamped', 'examiner'],
       [null, 'curator'],
     ],
-    2: [[null, 'exam1']],
-    3: [[null, 'exam2']],
-    4: [[null, 'exam3']],
+    2: [
+      ['var:s1<2', 'askS1'],
+      ['var:s2<2', 'askS2'],
+      ['var:s3<2', 'askS3'],
+      [null, 'exam1'],
+    ],
+    3: [
+      ['var:s1<2', 'askS1'],
+      ['var:s2<2', 'askS2'],
+      ['var:s3<2', 'askS3'],
+      [null, 'exam2'],
+    ],
+    4: [
+      ['var:s1<2', 'askS1'],
+      ['var:s2<2', 'askS2'],
+      ['var:s3<2', 'askS3'],
+      [null, 'exam3'],
+    ],
     5: [
       ['have:expertLetter', 'workman'],
       ['have:talisman', 'expert'],
@@ -83,7 +105,7 @@ module.exports = {
   },
   sections: [
     { title: 'Starting off', steps: ['start', 'curator', 'examiner'] },
-    { title: 'The exams', steps: ['students1', 'exam1', 'exam2', 'exam3'], items: ['tea'] },
+    { title: 'The exams', steps: ['students1', 'askS1', 'askS2', 'askS3', 'exam1', 'exam2', 'exam3'], items: ['tea'] },
     { title: 'The dig shafts', steps: ['talisman', 'expert', 'workman', 'shaft', 'chest', 'liquid', 'identify', 'mix', 'bricks', 'ignite', 'tablet', 'finish'], items: ['rope', 'vial', 'pestle', 'tinderbox'] },
   ],
   rewards: ['2 Quest Points', '15,300 Mining experience', '2,000 Herblore experience', '2 gold bars'],

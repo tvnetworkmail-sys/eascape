@@ -6,7 +6,8 @@
 // right answers are offered below), a gift and, in the first and last rounds, an emote.
 module.exports = {
   quest: 'misc',
-  vars: { affection: 'misc_affection', accepted: 'misc_acceptedtomarry' },
+  // ours: %misc_approval, the people's support (King Vargas wants 75%: king_vargas.rs2)
+  vars: { affection: 'misc_affection', accepted: 'misc_acceptedtomarry', approval: 'misc_approval' },
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to King Vargas in Miscellania castle (take the longship from the Rellekka docks).',
@@ -63,6 +64,7 @@ module.exports = {
       [null, 'derrik'],
     ],
     90: [
+      ['seen:married & var:approval>=^MISC_APPROVAL_75_PERCENT', 'finish'],
       ['seen:married', 'support'],
       ['seen:round2', 'round3'],
       ['seen:round1', 'round2'],

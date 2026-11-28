@@ -4,6 +4,8 @@
 // constellation you see (and so your reward) is random.
 module.exports = {
   quest: 'itgronigen',
+  // ours: %itkeepgatelock, the gate unlocked for good (the key is used up: quest_itgronigen.rs2)
+  vars: { gate: 'itkeepgatelock' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to the professor in the Observatory reception, south-west of Ardougne.',
@@ -35,7 +37,7 @@ module.exports = {
     3: [[null, 'glass']],
     4: [
       ['have:mould', 'giveMould'],
-      ['have:key', 'mould'],
+      ['have:key | var:gate=1', 'mould'],
       [null, 'key'],
     ],
     5: [[null, 'lens']],
