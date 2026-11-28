@@ -108,9 +108,11 @@ if (~inzone_coord_pair_table(sheepherder_pen_gate, npc_coord) = true) {
 
 
 [label,diseased_sheep_baa]
+// EASCape: npc_setmode(null) puts the NPC back to its defaults, timer included (the config's 25),
+// so the random timer goes after it; before, every plague sheep baa'd every 25 ticks, all together
+npc_setmode(null);
 npc_settimer(calc(10 + random(20)));
 npc_say("Baa");
-npc_setmode(null);
 
 [opnpcu,plaguesheep_2]
 switch_obj(last_useitem) {
