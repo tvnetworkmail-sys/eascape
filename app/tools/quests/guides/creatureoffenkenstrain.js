@@ -6,6 +6,10 @@
 module.exports = {
   quest: 'creatureoffenkenstrain',
   name: 'Creature of Fenkenstrain',
+  // ours: the parts Fenkenstrain has been given (each its own varp: you can hand them over one at
+  // a time, fenk_npcs.rs2), the star amulet put in the memorial (%fenk_coffin, which takes it) and
+  // the gardener walking you to his grave (%fenk_gardener_directions)
+  vars: { arms: 'fenk_arms', legs: 'fenk_legs', torso: 'fenk_torso', headGiven: 'fenk_head', coffin: 'fenk_coffin', directions: 'fenk_gardener_directions' },
   members: true,
   difficulty: 'Intermediate',
   start: 'Read the signpost in the centre of Canifis, then talk to Dr Fenkenstrain in the castle to the north-east.',
@@ -44,10 +48,11 @@ module.exports = {
     start: { text: 'Talk to Dr Fenkenstrain in the castle north-east of Canifis (the signpost in Canifis advertises the job) and apply for the butler position.', npc: 'fenk_fenkenstrain', at: [3551, 3550, 0], options: ['Yes.', 'Braindead', 'Grave-digging'] },
     amulets: { text: 'Upstairs in the castle, read "The Joy of Gravedigging" in the west bookcase and "Handy Maggot Avoidance Techniques" in the east bookcase for a marble and an obsidian amulet, then put them together.', loc: 'fenk_bookcase', at: [3542, 3558, 1], options: ['The Joy of Gravedigging', 'Handy Maggot Avoidance Techniques'] },
     memorial: { text: 'Put the star amulet in the memorial in the graveyard east of the castle and climb down into the caves.', loc: 'fenk_coffin', at: [3578, 3527, 0], items: ['star'] },
+    down: { text: 'Climb down into the caves through the memorial in the graveyard east of the castle.', loc: 'fenk_coffin', at: [3578, 3527, 0] },
     caves: { text: 'Kill a dog-like Experiment for the cavern key, unlock the door at the far west of the caves and climb the ladder up into the mausoleum on the island.', loc: 'fenk_mausoleum_door', at: [3510, 9957, 0], items: ['cavernKey'] },
     graves: { text: 'Dig up the three graves north of the mausoleum: stand in front of each one (a torso, a pair of arms and a pair of legs).', loc: 'fenk_grave', at: [3504, 3577, 0], items: ['spade'] },
     gardener: { text: 'Wearing your ghostspeak amulet, ask the Headless Gardener in the castle garden what happened to his head, then ask him to show you the place.', npc: 'fenk_gardener_multi_2', at: [3551, 3561, 0], items: ['ghostspeak'], options: ['What happened to your head?'] },
-    head: { text: 'Dig up the grave in the Haunted Woods south-east of the castle where the gardener lost his head.', loc: 'fenk_grave_poor', at: [3608, 3491, 0], items: ['spade'] },
+    head: { text: 'Follow the Headless Gardener to the grave in the Haunted Woods south-east of the castle where he lost his head, and dig it up.', loc: 'fenk_grave_poor', at: [3608, 3491, 0], items: ['spade'] },
     brain: { text: 'Buy the pickled brain on the bar of the Canifis pub from Roavar (50 coins) and squeeze it into the head.', obj: 'fenk_brain', at: [3492, 3474, 0], items: ['coins', 'headEmpty'], options: ["I'll buy one, please."] },
     giveParts: { text: 'Give Fenkenstrain the body parts.', npc: 'fenk_fenkenstrain', at: [3551, 3550, 0], items: ['torso', 'arms', 'legs', 'head'], options: ['I have some body parts for you.'] },
     sewing: { text: 'Bring Fenkenstrain a needle and 5 lots of thread.', npc: 'fenk_fenkenstrain', at: [3551, 3550, 0], items: ['needle', 'thread'] },
@@ -63,13 +68,15 @@ module.exports = {
   stages: {
     0: [[null, 'start']],
     1: [
-      ['have:head & have:torso & have:arms & have:legs', 'giveParts'],
-      ['have:headEmpty', 'brain'],
-      ['have:torso & have:arms & have:legs', 'gardener'],
-      ['in:island', 'graves'],
-      ['in:caves', 'caves'],
-      ['have:star', 'memorial'],
-      [null, 'amulets'],
+      ['var:torso=0 & !have:torso & in:island | var:arms=0 & !have:arms & in:island | var:legs=0 & !have:legs & in:island', 'graves'],
+      ['var:torso=0 & !have:torso & in:caves | var:arms=0 & !have:arms & in:caves | var:legs=0 & !have:legs & in:caves', 'caves'],
+      ['var:torso=0 & !have:torso & var:coffin=1 | var:arms=0 & !have:arms & var:coffin=1 | var:legs=0 & !have:legs & var:coffin=1', 'down'],
+      ['var:torso=0 & !have:torso & have:star | var:arms=0 & !have:arms & have:star | var:legs=0 & !have:legs & have:star', 'memorial'],
+      ['var:torso=0 & !have:torso | var:arms=0 & !have:arms | var:legs=0 & !have:legs', 'amulets'],
+      ['var:headGiven=0 & have:headEmpty', 'brain'],
+      ['var:headGiven=0 & !have:head & var:directions=1', 'head'],
+      ['var:headGiven=0 & !have:head', 'gardener'],
+      [null, 'giveParts'],
     ],
     2: [[null, 'sewing']],
     3: [
@@ -85,7 +92,7 @@ module.exports = {
   },
   sections: [
     { title: 'Starting off', steps: ['start'] },
-    { title: 'Body parts', steps: ['amulets', 'memorial', 'caves', 'graves', 'gardener', 'head', 'brain', 'giveParts'], items: ['spade', 'ghostspeak', 'coins'] },
+    { title: 'Body parts', steps: ['amulets', 'memorial', 'down', 'caves', 'graves', 'gardener', 'head', 'brain', 'giveParts'], items: ['spade', 'ghostspeak', 'coins'] },
     { title: 'The lightning conductor', steps: ['sewing', 'shed', 'extend', 'chimney', 'cast', 'repair'], items: ['needle', 'thread', 'wire', 'silver', 'ghostspeak'] },
     { title: 'The creature', steps: ['alive', 'creature', 'ring'] },
   ],

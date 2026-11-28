@@ -7,6 +7,8 @@ module.exports = {
   name: 'Rum Deal',
   varp: 'deal_quest',
   complete: '^deal_complete',
+  // ours: the creatures already stuffed in the pressure barrel (deal_brewery.rs2), one at a time
+  vars: { barrel: 'deal_barrel' },
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to Pirate Pete on the dock north of Port Phasmatys.',
@@ -59,7 +61,7 @@ module.exports = {
     9: [[null, 'hopperWater']],
     10: [[null, 'ask2']],
     11: [
-      ['have:creatures:5', 'pressure'],
+      ['have:creatures:5 | var:barrel>=1 & have:creatures:4 | var:barrel>=2 & have:creatures:3 | var:barrel>=3 & have:creatures:2 | var:barrel>=4 & have:creatures | var:barrel>=5', 'pressure'],
       [null, 'fish'],
     ],
     12: [[null, 'ask3']],

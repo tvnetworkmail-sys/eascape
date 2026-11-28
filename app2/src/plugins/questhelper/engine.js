@@ -311,6 +311,12 @@ class QuestEngine {
       }
       return { '>=': x >= cond.n, '<=': x <= cond.n, '=': x === cond.n, '<': x < cond.n, '>': x > cond.n }[cond.op];
     }
+    if (cond.same) {
+      // EASCape: two of the quest's other variables hold the same value (Ghosts Ahoy: the toy
+      // boat's flag dyed like the ghost ship's); unknown without them: not met
+      const [a, b] = cond.same.map((k) => this.value(g.vars && g.vars[k]));
+      return a !== undefined && b !== undefined && a === b;
+    }
     if (cond.npc) return cond.npc.some((id) => have.npcs && have.npcs.has(id));
     if (cond.level !== undefined) return !!have.pos && have.pos.level === cond.level;
     if (cond.stage) {
