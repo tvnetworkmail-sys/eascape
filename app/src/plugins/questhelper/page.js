@@ -257,7 +257,7 @@
       }
     }
     // Object (scenery) to use: its squares
-    if (s.locAt && s.locAt[2] === g.level && inScene(g, s.locAt[0], s.locAt[1]) && cfg.highlight) {
+    if (s.locAt && s.locAt[2] === g.level && inScene(g, s.locAt[0], s.locAt[1]) && cfg.highlight && !outlineLoc(g, s, colour)) {
       const size = s.locSize || [1, 1];
       for (let i = 0; i < size[0]; i++) {
         for (let j = 0; j < size[1]; j++) {
@@ -275,8 +275,11 @@
         for (let z = Math.max(0, cz - 12); z < Math.min(104, cz + 13); z++) {
           const items = g.groundItems(x, z);
           if (!items || !items.some((it) => want.has(it.id))) continue;
-          const poly = g.tilePoly(x, z);
-          if (poly) g.polygon(poly, colour, { fillAlpha: 60, width: 2 });
+          // EASCape: the item's own outline (its model as drawn: an item on a table too), the
+          // square under it only until the outline comes
+          const hull = g.hull((x + (z << 7) + 0x60000000) | 0);
+          const poly = hull && hull.length > 2 ? hull : g.tilePoly(x, z);
+          if (poly) g.polygon(poly, colour, { fillAlpha: hull ? 30 : 60, width: 2 });
           if (!hint) hint = { x: x + g.baseX, z: z + g.baseZ, height: 0 };
         }
       }
@@ -300,6 +303,28 @@
       if (p) g.text('Dig here', p.x - (g.textWidth('Dig here') >> 1), p.y, colour);
     }
     markOptions(g, s);
+  }
+
+  /** EASCape: outline the step's object (scenery) itself, its model as drawn, like Object
+   *  Markers; false when it can't (not found or not drawn yet), then its squares are shown. */
+  function outlineLoc(g, s, colour) {
+    if (!s.loc || !s.loc.length || !g.locs || !g.hull) return false;
+    const want = new Set(s.loc);
+    const size = s.locSize || [1, 1];
+    let drew = false;
+    for (let i = 0; i < size[0]; i++) {
+      for (let j = 0; j < size[1]; j++) {
+        for (const l of g.locs(s.locAt[0] - g.baseX + i, s.locAt[1] - g.baseZ + j) || []) {
+          if (!want.has(l.id)) continue;
+          const hull = g.hull(l.typecode);
+          if (hull && hull.length > 2) {
+            g.polygon(hull, colour, { fillAlpha: 30, width: 2 });
+            drew = true;
+          }
+        }
+      }
+    }
+    return drew;
   }
 
   /** The dialogue option(s) this step wants: shown in green, like Quest Helper does. */
