@@ -51,8 +51,8 @@ module.exports = {
     berries: { text: "Pick up some dwellberries in McGrubor's Wood.", obj: 'dwellberries', at: [2633, 3496, 0] },
     alrena: { text: 'Give the dwellberries to Alrena in Edmond\'s house.', npc: 'alrena', at: [2573, 3333, 0], items: ['dwellberries'] },
     edmond: { text: 'Talk to Edmond about getting into West Ardougne.', npc: 'edmond_top', at: [2568, 3334, 0] },
-    soften: { text: 'Use 4 buckets of water on the mud patch in Edmond\'s garden.', loc: 'plaguemudpatch1', at: [2566, 3333, 0], items: ['water'] },
-    dig: { text: 'Use the spade on the mud patch to dig into the sewer.', loc: 'plaguemudpatch1', at: [2566, 3333, 0], items: ['spade'] },
+    soften: { text: 'Use 4 buckets of water on the mud patch in Edmond\'s garden.', loc: ['plaguemudpatch2', 'plaguemudpatch1'], at: [2566, 3332, 0], items: ['water'] },
+    dig: { text: 'Use the spade on the mud patch to dig into the sewer.', loc: ['plaguemudpatch2', 'plaguemudpatch1'], at: [2566, 3332, 0], items: ['spade'] },
     grill: { text: 'Use the rope on the grill at the end of the sewer.', loc: 'plague_grill', at: [2514, 9739, 0], items: ['rope'] },
     pull: { text: 'Talk to Edmond in the sewer to pull the grill off together.', npc: ['edmond', 'edmond_bottom'], at: [2517, 9755, 0] }, // the sewer's Edmond is the plain edmond (edmond_bottom stays hidden)
     picture: { text: "Pick up the picture in Edmond's house.", obj: 'elena_picture', at: [2576, 3334, 0] },
