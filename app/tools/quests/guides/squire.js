@@ -11,7 +11,7 @@ module.exports = {
     blurite: { name: 'Blurite ore', obj: 'blurite_ore', tip: 'Mine it in the Asgarnian Ice Dungeon south of Port Sarim (10 Mining)' },
     iron: { name: 'Iron bar', obj: 'iron_bar', qty: 2, tip: 'Smelt iron ore at a furnace (15 Smithing)' },
     pickaxe: { name: 'Pickaxe', category: 'weapon_pickaxe' },
-    sword: { name: 'Blurite sword', obj: 'faladian_sword' },
+    sword: { name: 'Blurite sword', obj: 'faladian_sword', worn: true },
   },
   required: ['pie', 'iron', 'pickaxe'],
   skills: ['10 Mining'],

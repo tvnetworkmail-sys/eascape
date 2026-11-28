@@ -92,14 +92,18 @@ module.exports = {
       [null, 'doors'],
     ],
     10: [[null, 'shabim']],
+    // ours: the bookcase tells you of his sailing (bit ^desertrescue_sailing), talking sailing
+    // distracts him (^desertrescue_distracted_siad, cleared when he catches you at the chest)
     11: [
       ['have:plans', 'showPlans'],
-      ['level:1', 'siad'],
+      ['bit:mech:^desertrescue_distracted_siad', 'chest'],
+      ['bit:mech:^desertrescue_sailing', 'siad'],
       [null, 'bookcase'],
     ],
     12: [[null, 'showPlans']],
     13: [
       ['have:tip', 'feathers'],
+      ['bit:mech:^desertrescue_gained_tent_access', 'anvil'],
       [null, 'tent'],
     ],
     14: [[null, 'feathers']],

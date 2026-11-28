@@ -13,7 +13,7 @@ module.exports = {
     bow: { name: 'A bow', category: 'weapon_bow', worn: true },
     arrows: { name: 'Arrows (iron or better, or bronze)', obj: ['bronze_arrow', 'iron_arrow', 'steel_arrow', 'mithril_arrow', 'adamant_arrow', 'rune_arrow'] },
     cloth: { name: 'Damp cloth', obj: 'damp_cloth', tip: 'Koftik gives it' },
-    unlit: { name: 'Cloth-wrapped arrow', obj: ['unlitarrow', 'iron_unlitarrow', 'steel_unlitarrow', 'mithril_unlitarrow', 'adamant_unlitarrow', 'rune_unlitarrow'] },
+    unlit: { name: 'Cloth-wrapped arrow', obj: ['unlitarrow', 'iron_unlitarrow', 'steel_unlitarrow', 'mithril_unlitarrow', 'adamant_unlitarrow', 'rune_unlitarrow'], worn: true },
     lit: { name: 'Lit arrow', obj: ['litarrow', 'iron_litarrow', 'steel_litarrow', 'mithril_litarrow', 'adamant_litarrow', 'rune_litarrow'], worn: true },
     tinderbox: { name: 'Tinderbox', obj: 'tinderbox', tip: 'Klank gives one' },
     rope: { name: 'Rope', obj: 'rope', tip: 'One lies in the orb cavern' },

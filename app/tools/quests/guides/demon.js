@@ -43,7 +43,7 @@ module.exports = {
     prysin: { text: 'Talk to Sir Prysin in the south-west of Varrock Palace.', npc: 'sir_prysin', at: [3204, 3473, 0], options: ['Gypsy Aris said I should come and talk to you.', 'I need to find Silverlight.', "He's back and unfortunately I've got to deal with him.", 'So give me the keys!'] },
     rovin: { text: 'Climb to the top of Varrock Palace and talk to Captain Rovin.', npc: 'captain_rovin', at: [3204, 3496, 2], options: ['Yes I know, but this is important.', "There's a demon who wants to invade this city."] },
     drain: { text: 'Use a bucket of water on the drain outside the palace kitchen to wash the key into the sewer.', loc: 'questdrain', at: [3225, 3495, 0], items: ['water'] },
-    sewerKey: { text: 'Go down into the Varrock sewers and pick up the key under the drain.', at: [3225, 9897, 0] },
+    sewerKey: { text: 'Go down into the Varrock sewers and pick up the key under the drain (it lies there for a few minutes: if it has gone, pour water down the drain again).', at: [3225, 9897, 0] },
     traiborn: { text: 'Talk to Wizard Traiborn on the first floor of the Wizards\' Tower.', npc: 'traiborn', at: [3112, 3162, 1], options: ['I need to get a key given to you by Sir Prysin.', 'Well, have you got any keys knocking around?', "I'll get the bones for you."] },
     bones: { text: 'Bring Wizard Traiborn the bones he needs (25 in all).', npc: 'traiborn', at: [3112, 3162, 1], items: ['bones'] },
     traibornKey: { text: 'Talk to Wizard Traiborn for his key.', npc: 'traiborn', at: [3112, 3162, 1] },

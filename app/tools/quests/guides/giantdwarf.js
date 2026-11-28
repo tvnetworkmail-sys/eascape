@@ -6,6 +6,8 @@ module.exports = {
   name: 'The Giant Dwarf',
   varp: 'giantdwarf_quest',
   complete: '^gd_complete',
+  // ours: what Riki already wears (%giantdwarf_model_state bits 0 boots, 1 clothes, 2 axe; gd_items.rs2)
+  vars: { model: 'giantdwarf_model_state' },
   members: true,
   difficulty: 'Intermediate',
   start: 'Talk to the Dwarven Boatman by the underground river in the Keldagrim entrance cave east of Rellekka.',
@@ -27,6 +29,10 @@ module.exports = {
     veldaban: { text: 'Talk to Commander Veldaban of the Black Guard in Keldagrim-West.', npc: 'dwarf_city_black_guard_leader', at: [2826, 10215, 0] },
     blasidar: { text: 'Talk to Blasidar the sculptor in Keldagrim-East.', npc: 'dwarf_city_shop_sculpture', at: [2906, 10205, 0], options: ['Yes, I will do this.'] },
     items: { text: "Find boots, clothes and a battleaxe fit for a king. Boots: ask Saro (armour shop) about special boots, then take them from Dromund's house north of the bank while he isn't looking. Clothes: ask Vermundi, get the costume book from the library's high shelf for her, then put coal and logs in her spinning machine, light it and pay her 200 coins. Axe: ask Santiri (weapons shop) about King Alvis' battleaxe, put three sapphires on its hilt and ask an Imcando dwarf to restore the blade.", npc: ['dwarf_city_shop_armour', 'dwarf_city_shop_cloth_poor', 'dwarf_city_shop_weapons'], at: [2827, 10199, 0], range: 40, keepAt: true, items: ['sapphires', 'coal', 'logs', 'tinderbox', 'coins'], options: ["Yes, I'm looking for a pair of special boots.", "Yes, I'm looking for a particular battleaxe."] },
+    // ours: the three items one at a time, each until Riki wears it
+    bootsGet: { text: "Boots: ask Saro (armour shop) about special boots, then take them from Dromund's house north of the bank while he isn't looking.", npc: 'dwarf_city_shop_armour', at: [2827, 10199, 0], options: ["Yes, I'm looking for a pair of special boots."] },
+    clothesGet: { text: "Clothes: ask Vermundi, get the costume book from the library's high shelf for her, then put coal and logs in her spinning machine, light it and pay her 200 coins.", npc: 'dwarf_city_shop_cloth_poor', at: [2887, 10189, 0], items: ['coal', 'logs', 'tinderbox', 'coins'] },
+    axeGet: { text: "Axe: ask Santiri (weapons shop) about King Alvis' battleaxe, put three sapphires on its hilt and ask an Imcando dwarf to restore the blade.", npc: 'dwarf_city_shop_weapons', at: [2828, 10229, 0], items: ['sapphires'], options: ["Yes, I'm looking for a particular battleaxe."] },
     thurgo: { text: 'Ask Thurgo, the Imcando dwarf south of Port Sarim, to restore the axe.', npc: 'thurgo', at: [3001, 3144, 0], items: ['oldAxe'], options: ['Can you help me with this ancient axe?'] },
     riki: { text: 'Use the boots, clothes and battleaxe on Riki, the sculptor\'s model.', npc: 'dwarf_city_shop_sculpture_model_multi', at: [2904, 10207, 0] },
     blasidar2: { text: 'Tell Blasidar that Riki is ready.', npc: 'dwarf_city_shop_sculpture', at: [2906, 10205, 0] },
@@ -38,9 +44,12 @@ module.exports = {
     10: [[null, 'veldaban']],
     20: [[null, 'blasidar']],
     30: [
-      ['have:boots | have:clothes | have:newAxe', 'riki'],
+      ['have:boots & !bit:model:0 | have:clothes & !bit:model:1 | have:newAxe & !bit:model:2', 'riki'],
+      ['!bit:model:0', 'bootsGet'],
+      ['!bit:model:1', 'clothesGet'],
       ['have:oldAxe', 'thurgo'],
-      [null, 'items'],
+      ['!bit:model:2', 'axeGet'],
+      [null, 'riki'],
     ],
     40: [[null, 'blasidar2']],
     50: [[null, 'consortium']],
@@ -48,7 +57,7 @@ module.exports = {
   },
   sections: [
     { title: 'Starting off', steps: ['start', 'veldaban', 'blasidar'] },
-    { title: "The king's statue", steps: ['items', 'thurgo', 'riki', 'blasidar2'], items: ['sapphires', 'coal', 'logs', 'tinderbox', 'coins'] },
+    { title: "The king's statue", steps: ['items', 'bootsGet', 'clothesGet', 'axeGet', 'thurgo', 'riki', 'blasidar2'], items: ['sapphires', 'coal', 'logs', 'tinderbox', 'coins'] },
     { title: 'The Consortium', steps: ['consortium', 'finish'] },
   ],
   rewards: ['2 Quest Points', '2,500 Crafting, Mining and Smithing experience', '1,500 Firemaking, Magic and Thieving experience'],

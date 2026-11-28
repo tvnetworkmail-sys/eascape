@@ -17,7 +17,7 @@ module.exports = {
     wolfBones: { name: 'Wolf bones', obj: 'wolf_bones', qty: 3, tip: 'Dropped by wolves; chisel each into arrowtips' },
     knife: { name: 'Knife', obj: 'knife', tip: 'Bugs, in the cave, sells a chisel and a knife for 10 coins' },
     chisel: { name: 'Chisel', obj: 'chisel', tip: 'Bugs, in the cave, sells a chisel and a knife for 10 coins' },
-    arrows: { name: 'Ogre arrows', obj: 'ogre_arrow', qty: 6, tip: 'Achey logs into ogre arrow shafts (knife), then feathers, then wolfbone arrowtips' },
+    arrows: { name: 'Ogre arrows', obj: 'ogre_arrow', qty: 6, tip: 'Achey logs into ogre arrow shafts (knife), then feathers, then wolfbone arrowtips', worn: true },
     bellows: { name: 'Ogre bellows', obj: ['empty_ogre_bellows', 'filled_ogre_bellow3', 'filled_ogre_bellow2', 'filled_ogre_bellow1'], tip: 'In the ogre chest in the cave' },
     fullBellows: { name: 'Ogre bellows (filled)', obj: ['filled_ogre_bellow3', 'filled_ogre_bellow2', 'filled_ogre_bellow1'] },
     toad: { name: 'Bloated toad', obj: 'bloated_toad' },

@@ -25,6 +25,10 @@ module.exports = {
     karamja: [2880, 2944, 3071, 3135, 0],
     outside: [2400, 3300, 2520, 3382, 0],
     under: [2432, 9856, 2495, 9919, 0],
+    // ours: inside the shipyard fence (its gate at 2945, 3041-3042) and inside the Stronghold's
+    // walls (the gate at 2459, 3383), any floor
+    shipyard: [2945, 3015, 3010, 3070, 0],
+    stronghold: [2368, 3384, 2500, 3519, 0, 3],
   },
   steps: {
     start: { text: 'Talk to King Narnode Shareen on the ground floor of the Grand Tree.', npc: 'grandtree_narnode', at: [2466, 3497, 0], options: ["You seem worried, what's up?", "I'd be happy to help!"] },
@@ -62,13 +66,13 @@ module.exports = {
       [null, 'confront'],
     ],
     80: [
+      ['in:shipyard', 'foreman'],
       ['in:karamja', 'shipyard'],
       [null, 'glider'],
     ],
     90: [
-      ['in:karamja & !have:order', 'foreman'],
-      ['in:outside', 'femi'],
-      [null, 'charlie2'],
+      ['in:stronghold', 'charlie2'],
+      [null, 'femi'],
     ],
     100: [
       ['have:key', 'chest'],

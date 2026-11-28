@@ -4,6 +4,8 @@
 // area_taverly sanfew) and maps; the step texts follow our journal.
 module.exports = {
   quest: 'eadgar',
+  // ours: what Eadgar has been given for the fake man (%eadgar_bits, quest_eadgar.rs2)
+  vars: { bits: 'eadgar_bits' },
   members: true,
   difficulty: 'Experienced',
   start: 'Talk to Sanfew upstairs in the herb shop in Taverley.',
@@ -60,8 +62,8 @@ module.exports = {
     50: [[null, 'hide']],
     60: [[null, 'eadgar4']],
     70: [
-      ['have:robe', 'items'],
-      [null, 'robe'],
+      ['!have:robe & !bit:bits:^eadgar_given_clothes', 'robe'],
+      [null, 'items'],
     ],
     80: [
       ['have:potion', 'potion'],

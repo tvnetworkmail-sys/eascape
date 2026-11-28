@@ -12,9 +12,9 @@ module.exports = {
   start: 'Talk to the hooded monk outside Paterdomus, by the River Salve.',
   items: {
     twoh: { name: 'Mithril 2h sword', obj: 'mithril_2h_sword' },
-    blade: { name: 'Slender blade', obj: 'devious_slenderblade' },
+    blade: { name: 'Slender blade', obj: 'devious_slenderblade', worn: true },
     bowstring: { name: 'Bow string', obj: 'bow_string' },
-    bowsword: { name: 'Bow-sword', obj: 'devious_bowsword' },
+    bowsword: { name: 'Bow-sword', obj: 'devious_bowsword', worn: true },
     orb: { name: 'Glowing orb', obj: 'devious_glowingorb', tip: 'The monk gives another if you lose it' },
     pouch: { name: 'Large pouch', obj: 'rcu_pouch_large' },
     glowingPouch: { name: 'Pouch with the orb', obj: 'devious_glowingpouch' },
