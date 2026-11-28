@@ -160,7 +160,10 @@
     // one it asked for, and only reads the values while it is.
     const want = (cfg.live || []).join(',');
     const wantCount = want ? want.split(',').length : 0;
-    const mark = vars ? vars[LIVE_MARK] | 0 : 0;
+    // EASCape: only the 2007 client gets them in slots; on the 2006 client our server sends each
+    // varp by its own id, with no count
+    const slotted = !!ll.c2007;
+    const mark = slotted && vars ? vars[LIVE_MARK] | 0 : 0;
     if (mark) liveMarked = true;
     const registered = !liveMarked || mark === wantCount;
     if (!ll.loggedIn) {
@@ -190,7 +193,7 @@
     if (liveAsked && registered && now - liveSince >= 2000 && vars) {
       data.varps = {};
       liveAsked.split(',').forEach((id, slot) => {
-        data.varps[id] = vars[LIVE_BASE + slot] | 0;
+        data.varps[id] = vars[slotted ? LIVE_BASE + slot : id] | 0;
       });
     }
     const ids = new Set();
