@@ -127,7 +127,7 @@ anim(human_pickpocket, 0);
 p_delay(2);
 if (%lt_stage = ^lt_silverware & inv_total(inv, lost_tribe_chest_key) = 0) {
     ~lt_give(lost_tribe_chest_key);
-    ~objbox(lost_tribe_chest_key, "You steal a little key.", 250, 0, divide(^objbox_height, 2));
+    ~objbox(lost_tribe_chest_key, "You steal a little key.", 250, 0, 0); // EASCape: centred in the box
     stat_advance(thieving, 100); // ours: a little for the pickpocket
     return;
 }
@@ -152,7 +152,7 @@ anim(human_openchest, 0);
 ~lt_give(ham_robe);
 ~lt_give(ham_hood);
 ~lt_set(^lt_robes);
-~objbox(ham_shirt, "In the chest you find a set of H.A.M. robes!", 250, 0, divide(^objbox_height, 2));
+~objbox(ham_shirt, "In the chest you find a set of H.A.M. robes!", 250, 0, 8); // EASCape: centred in the box
 ~chatplayer("<p,shock>Sigmund must be a member of the Humans Against Monsters cult!");
 
 // the silverware in the H.A.M. hideout
