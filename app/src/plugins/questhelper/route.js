@@ -129,7 +129,7 @@ class World {
   /**
    * Route from `from` to `to` ({x, z, level}). `near` (squares) ends the route as soon as
    * it's that close on the right floor (an NPC or object: you stand next to it). Returns
-   * [{x, z, level, via?}] or null. via marks the square where you take stairs/a ladder.
+   * [{x, z, level, via?}] or null. via marks the square where you take stairs/a ladder, viaAt the stairs/ladder's own [x, z, level, w, l].
    */
   find(from, to, { near = 0, maxNodes = 400000, weight = 1 } = {}) {
     const start = this.nearestWalkable(from.x, from.z, from.level, 2);
@@ -181,7 +181,7 @@ class World {
         } else {
           dest = this.nearestWalkable(t.to[0], t.to[1], t.to[2], 2);
         }
-        if (dest && dest.level >= 0 && dest.level <= 3) visit(dest.x, dest.z, dest.level, 3, t.name);
+        if (dest && dest.level >= 0 && dest.level <= 3) visit(dest.x, dest.z, dest.level, 3, t);
       }
     }
     return null;
@@ -194,7 +194,11 @@ class World {
     while (cur !== undefined) {
       const [x, z, level] = unkey(cur);
       const step = { x, z, level };
-      if (via) step.via = via;
+      if (via) {
+        step.via = via.name;
+        // EASCape: where the stairs / ladder itself stands, so the overlay can outline it
+        step.viaAt = [via.x, via.z, via.level, via.w || 1, via.l || 1];
+      }
       out.push(step);
       const p = prev.get(cur);
       if (!p) break;
