@@ -19,6 +19,7 @@
   let liveSince = 0;
   let liveBefore = ''; // the client's copies of those varps when they were asked for
   let liveHere = false; // the server's answer has come
+  let seenLogin = -1; // EASCape: the runtime's login count when we last looked
   const command = (text) => !!(ll.api && ll.api.command && ll.api.command(text));
   const RED = 0xff0000;
   const YELLOW = 0xffff00;
@@ -99,6 +100,19 @@
     lastPoll = now;
     const data = { list: {}, journal: null, dialogue: null, npcs: [] };
     const L = list();
+    // EASCape: a new login (the runtime counts them). This only runs while the game is drawn, so
+    // it never saw you logged out on the login screen: after logging out and in again it went on
+    // reading the quest list straight away (still all red: every quest back to the start) and never
+    // asked the server for the quest values again (a new login has none asked for, so the steps
+    // stopped following the quest).
+    if (ll.loggedIn && (ll.logins | 0) !== seenLogin) {
+      seenLogin = ll.logins | 0;
+      loginAt = 0;
+      liveAsked = '';
+      liveSince = 0;
+      liveHere = false;
+      chatTop = null;
+    }
     // The quest list starts out all red; the server colours it just after login. Wait a
     // moment before believing it, or every quest would look not started.
     if (!ll.loggedIn) loginAt = 0;

@@ -232,6 +232,11 @@ module.exports = function questHelper(ctx) {
     }
     const key = selected();
     current = key && account ? engine.current(key, have) : null;
+    // (a pin lets go once the guide's own step moves on: saved like any other change)
+    if (engine.pinReleased) {
+      engine.pinReleased = false;
+      markDirty();
+    }
     const step = current && current.step ? current.step : null;
     const r = step ? routeFor(step) : null;
     const pts = remainingPts(r);
@@ -239,7 +244,7 @@ module.exports = function questHelper(ctx) {
       listComs: Object.fromEntries(Object.entries(progress.quests).filter(([, q]) => q.com).map(([k, q]) => [k, q.com])),
       journal: progress.journal,
       live: liveIds,
-      step: step ? { npc: step.npc, locAt: step.locAt, locSize: step.locSize, obj: step.obj, at: step.at, options: step.options, dig: step.dig } : null,
+      step: step ? { npc: step.npc, loc: step.loc, locAt: step.locAt, locSize: step.locSize, obj: step.obj, at: step.at, options: step.options, dig: step.dig } : null,
       route: ctx.config('showRoute') ? pts : null,
       showRoute: !!ctx.config('showRoute'),
       hintArrow: !!ctx.config('hintArrow'),
@@ -309,7 +314,7 @@ module.exports = function questHelper(ctx) {
     lastCommand = c.t;
     const key = selected();
     if (!key) return;
-    if (c.action === 'pin') engine.pin(key, c.step);
+    if (c.action === 'pin') engine.pin(key, c.step, have);
     else if (c.action === 'unpin') engine.pin(key, null);
     else if (c.action === 'reset') engine.setStage(key, 0);
     markDirty();
@@ -319,6 +324,9 @@ module.exports = function questHelper(ctx) {
   return {
     start() {
       lastCommand = (ctx.config('command') || {}).t;
+      // EASCape: switched on while you play: the runtime only posts where you are and what you
+      // carry when they change, so ask for them now (or the step waits for your pack to change)
+      ctx.sendToGame({ type: 'resend-state' });
       off = ctx.onRuntime((type, data) => {
         if (type === 'questhelper-input') onInput(data);
         else if (type === 'items') onItems(data);
@@ -352,6 +360,7 @@ module.exports = function questHelper(ctx) {
     },
     gameReady: () => {
       lastSent = '';
+      ctx.sendToGame({ type: 'resend-state' });
       update();
     },
   };

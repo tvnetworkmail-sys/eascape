@@ -80,6 +80,36 @@ e.pin('cook', 'milkCow');
 assert.strictEqual(e.current('cook', have()).id, 'milkCow');
 e.dialogue('Oh thank you, thank you. I need milk, an egg and flour. I\'d be very grateful if you can get them to me.');
 assert.notStrictEqual(e.current('cook', have()).pinned, true, 'a pin lasts until the stage moves');
+// EASCape: a pin lets go as soon as the step the guide works out itself moves on, within the stage
+// too (Biohazard 6: pinned on the cupboard, the gown in your pack: the next step, not the cupboard)
+{
+  const bio = new QuestEngine({ progress, guides });
+  bio.live({ [guides.biohazard.live.id]: 6 });
+  const west = { x: 2530, z: 3290, level: 0 };
+  assert.strictEqual(bio.current('biohazard', have({}, west)).id, 'gown');
+  bio.pin('biohazard', 'gown', have({}, west));
+  assert.strictEqual(bio.current('biohazard', have({}, west)).pinned, true, 'pinned while nothing changed');
+  assert.strictEqual(bio.current('biohazard', have({}, { x: 2531, z: 3290, level: 0 })).pinned, true, 'a step or two away: still pinned');
+  const r = bio.current('biohazard', have({ 430: 1 }, west));
+  assert.strictEqual(r.id, 'enter', 'the gown in your pack: the pin lets go');
+  assert.ok(!r.pinned && !bio.quest('biohazard').pinned && bio.pinReleased, 'the pin is gone (and saved)');
+  assert.strictEqual(bio.current('biohazard', have({}, west)).id, 'gown', 'and stays gone');
+  // a step pinned ahead of the guide: kept until the guide moves on by itself
+  bio.pin('biohazard', 'mourner', have({ 430: 1 }, west));
+  assert.strictEqual(bio.current('biohazard', have({ 430: 1 }, west)).id, 'mourner');
+  assert.strictEqual(bio.current('biohazard', have({ 430: 1 }, { x: 2551, z: 3324, level: 1 })).id, 'mourner', 'upstairs: the guide gives the same step, no longer a pin');
+  assert.ok(!bio.quest('biohazard').pinned);
+  // stage 7: back over the wall, the step moves on even when pinned on Kilron
+  bio.live({ [guides.biohazard.live.id]: 7 });
+  bio.pin('biohazard', 'kilron', have({}, { x: 2554, z: 3267, level: 0 }));
+  assert.strictEqual(bio.current('biohazard', have({}, { x: 2554, z: 3267, level: 0 })).id, 'kilron');
+  assert.strictEqual(bio.current('biohazard', have({}, { x: 2559, z: 3267, level: 0 })).id, 'elena', 'over the wall: Elena next');
+  // a pin saved before this (no pinnedFrom) holds until the guide's own step changes
+  bio.live({ [guides.biohazard.live.id]: 6 });
+  Object.assign(bio.quest('biohazard'), { pinned: 'gown', pinnedStage: 6 });
+  assert.strictEqual(bio.current('biohazard', have({}, west)).pinned, true);
+  assert.strictEqual(bio.current('biohazard', have({ 430: 1 }, west)).id, 'enter', 'an old pin lets go too');
+}
 // worn items count: the ghostspeak amulet
 e.dialogue('Father Urhney hands you an amulet.');
 assert.strictEqual(e.quest('priest').stage, 2);
@@ -522,8 +552,87 @@ input = posted.filter((m) => m.type === 'questhelper-input').pop();
 assert.strictEqual(input.data.varps[guides.cog.live.id], 2, 'read once the answer came');
 assert.strictEqual(input.data.varps[guides.cog.vars.cogs.id], 0);
 assert.strictEqual(Object.keys(input.data.varps).length, liveIds.length);
+// EASCape: logging out and in again on the same page. The page only runs while the game is drawn,
+// so it never sees you logged out: the runtime counts the logins, and a new one asks the server
+// again (a new login has no quest values asked for: they stopped coming, and the steps stopped
+// following the quest) and waits before reading the quest list (all red just after login).
+ll.client = client;
+ll.fields.inGame = 'ig';
+client.ig = true;
+ll.loggedIn = false;
+ll.lastTick = clock;
+const loginsBefore = ll.logins | 0;
+ll.poll();
+assert.strictEqual(ll.loggedIn, true);
+assert.strictEqual(ll.logins, loginsBefore + 1, 'the runtime counts the login');
+cmds.length = 0;
+L[cookCom].col = 0xff0000; // just after login the quest list is all red
+for (let i = 0; i < 8; i++) frame();
+assert.ok(cmds.length >= 2 && /^appquests \d/.test(cmds[0]), `asked again after logging in again: ${cmds.join(' / ')}`);
+input = posted.filter((m) => m.type === 'questhelper-input').pop();
+assert.ok(!input.data.list.cook, 'the quest list is not read straight after logging in again');
+assert.ok(!input.data.varps, 'no values until the new answer comes');
+client.vp[guides.cog.live.id] = 3;
+frame();
+input = posted.filter((m) => m.type === 'questhelper-input').pop();
+assert.strictEqual(input.data.varps[guides.cog.live.id], 3, 'read once the new answer came');
+L[cookCom].col = 0xf8f800;
 // no step: arrow removed
 cmd({ type: 'plugin-config', id: 'questhelper', enabled: true, config: { ...config, step: null } });
 frame();
 assert.strictEqual(client.ht, 0, 'arrow cleared');
 console.log('quest helper overlay: ok');
+
+// ---- EASCape: the game side, wired as the app's plugin host wires it (preload/game.js contextFor)
+{
+  const hadWindow = 'window' in global;
+  const oldWindow = global.window;
+  global.window = { dispatchEvent() {} };
+  global.CustomEvent = global.CustomEvent || function CustomEvent(type, init) { this.type = type; this.detail = init && init.detail; };
+  const timers = [];
+  const realSetTimeout = global.setTimeout;
+  global.setTimeout = (fn) => { timers.push(fn); return timers.length; };
+  const runTimers = () => { while (timers.length) timers.shift()(); };
+  const cfgQ = { autoStart: true, selected: 'biohazard', showRoute: false, showMapRoute: false, highlight: true, markOptions: true };
+  const store = {};
+  const toGame = [];
+  let reported = null;
+  let listener = null;
+  const qctx = {
+    config: (k) => cfgQ[k],
+    state: (k, d) => (store[k] === undefined ? d : store[k]),
+    setState: (k, v) => { if (k === 'selected') cfgQ.selected = v; else store[k] = v; },
+    sendToGame: (m) => toGame.push(m),
+    onRuntime: (fn) => { listener = fn; return () => { listener = null; }; },
+    invoke: () => Promise.resolve(null),
+    report: (s) => { reported = s; },
+    log() {},
+  };
+  const qp = require(path.join(dir, 'game.js'))(qctx);
+  qp.start();
+  assert.ok(toGame.some((m) => m.type === 'resend-state'), 'switched on: asks the runtime for where you are and what you carry');
+  listener('player', { name: 'Tester', x: 2530, y: 3290, plane: 0 });
+  runTimers();
+  listener('questhelper-input', { list: {}, varps: { [guides.biohazard.live.id]: 6 }, npcs: [] });
+  assert.strictEqual(reported.view.current, 'gown');
+  // "I'm on this step", then the gown arrives in your pack: the next step
+  cfgQ.command = { action: 'pin', step: 'gown', t: 1 };
+  qp.configChanged('command');
+  assert.ok(reported.view.pinned, 'pinned');
+  listener('items', { inventory: [{ id: 430, quantity: 1 }], equipment: {} });
+  assert.strictEqual(reported.view.current, 'enter', 'the gown in your pack: the pin lets go');
+  assert.ok(!reported.view.pinned);
+  runTimers(); // the save
+  assert.ok(!store.progress.tester.quests.biohazard.pinned, 'the pin is gone from the save too');
+  const cfgSent = toGame.filter((m) => m.type === 'plugin-config' && m.config && m.config.step).pop();
+  assert.deepStrictEqual(cfgSent.config.step.loc, guides.biohazard.steps.enter.loc, 'the step\'s object ids reach the page (its outline)');
+  // a new login on the page: asks again for the runtime's state
+  toGame.length = 0;
+  qp.gameReady();
+  assert.ok(toGame.some((m) => m.type === 'resend-state'));
+  qp.stop();
+  global.setTimeout = realSetTimeout;
+  if (hadWindow) global.window = oldWindow;
+  else delete global.window;
+  console.log('quest helper game side: ok');
+}
