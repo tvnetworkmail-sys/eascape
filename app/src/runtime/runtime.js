@@ -1864,6 +1864,10 @@
         const n = list[index];
         const t = n && n[f.npcType];
         if (!t) continue;
+        // EASCape: a multinpc its varp or varbit hides (the client's NpcType.current() is null)
+        // isn't drawn, so it isn't in the scene for plugins either: Plague City's edmond_bottom,
+        // a hidden Edmond that wanders the sewer, got the Quest Helper's box
+        if (typeof t.current === 'function' && t.current() === null) continue;
         out.push(this.entityInfo(n, {
           index, typecode: (0x20000000 + (index << 14)) | 0, kind: 'npc',
           id: t[f.npcId], name: t[f.npcName] == null ? null : String(t[f.npcName]), level: t[f.npcLevel] | 0,
