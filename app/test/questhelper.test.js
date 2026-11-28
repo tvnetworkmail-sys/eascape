@@ -321,14 +321,40 @@ const inv = (...pairs) => {
       const c = lv.current(key, have());
       assert.ok(c.id || c.done, `${key} at ${t.lo}: a step (${JSON.stringify(c)})`);
       const p = progress.quests[key];
-      lv.questList({ [key]: 'red' });
-      lv.questList({ [key]: 'yellow' });
-      lv.questList({ [key]: 'green' });
+      // (a live 0 is the one value the list may stand in for: tested below)
+      if (t.lo !== 0) {
+        lv.questList({ [key]: 'red' });
+        lv.questList({ [key]: 'yellow' });
+        lv.questList({ [key]: 'green' });
+      }
       for (const b of (g.journal || (p && p.journal) || []).slice(0, 6)) lv.journal(b.texts);
       for (const t2 of Object.keys((p && p.dialogue) || {}).slice(0, 20)) lv.dialogue(t2);
       assert.strictEqual(lv.quest(key).stage, t.lo, `${key} at ${t.lo}: only the server moves a live stage`);
     }
   }
+}
+
+{
+  // A live 0 with the quest list yellow or green: the server's value hasn't really come (the page
+  // read the client's copy before the answer), so the list says where the quest is; red keeps 0.
+  // Plague City started, dwellberries carried: the owner's report (28 Nov 2026).
+  const lv = new QuestEngine({ progress, guides });
+  lv.live(new Varps().set(guides.elena.live, 0).raw());
+  lv.questList({ elena: 'yellow' });
+  assert.strictEqual(lv.status('elena'), 'started', 'a live 0 and a yellow entry: started');
+  assert.strictEqual(lv.current('elena', have(inv([ids('elena', 'dwellberries')[0]]))).id, 'alrena');
+  lv.live(new Varps().set(guides.elena.live, 0).raw());
+  assert.strictEqual(lv.status('elena'), 'started', 'the same 0 again leaves it');
+  lv.live(new Varps().set(guides.elena.live, 2).raw());
+  assert.strictEqual(lv.current('elena', have()).id, 'edmond', 'the real value takes over');
+  const red = new QuestEngine({ progress, guides });
+  red.live(new Varps().set(guides.elena.live, 0).raw());
+  red.questList({ elena: 'red' });
+  assert.strictEqual(red.status('elena'), 'not started');
+  const green = new QuestEngine({ progress, guides });
+  green.live(new Varps().set(guides.elena.live, 0).raw());
+  green.questList({ elena: 'green' });
+  assert.strictEqual(green.status('elena'), 'done');
 }
 
 {

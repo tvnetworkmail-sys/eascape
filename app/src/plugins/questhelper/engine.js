@@ -127,7 +127,11 @@ class QuestEngine {
       // EASCape: the server's live value is the real stage; the list's colour mustn't move it
       // (Shield of Arrav's list goes by both gangs, the live value by the Black Arm Gang's only,
       // so they flipped back and forth and kept auto starting the guide)
-      if (q.live) continue;
+      q.colour = colour;
+      if (q.live) {
+        if (this.settleLive(key)) changed.push(key);
+        continue;
+      }
       if (colour === 'red') {
         if (q.stage !== 0) q.flags = {};
         q.stage = 0;
@@ -245,16 +249,30 @@ class QuestEngine {
       const value = this.value(this.variable(key));
       if (!Number.isFinite(value)) continue;
       const q = this.quest(key);
-      if (q.stage !== value) {
-        if (value < q.stage || value === 0) q.flags = {};
-        q.stage = value;
-        changed.push(key);
-      }
-      q.sure = true;
-      q.listed = true;
+      q.liveValue = value;
       q.live = true;
+      if (this.settleLive(key)) changed.push(key);
     }
     return changed;
+  }
+
+  // EASCape: a quest's stage from its live value. A live 0 alongside a yellow or green quest list
+  // entry means the server's value hasn't really come (the page reads the client's copy, still 0,
+  // when the server is slow to answer or the app's request didn't reach it): then the list says
+  // where the quest is, as it did before live values. Any other live value is the stage.
+  settleLive(key) {
+    const q = this.quest(key);
+    let stage = q.liveValue;
+    if (stage === 0 && q.colour === 'green') stage = this.completeStage(key);
+    else if (stage === 0 && q.colour === 'yellow') stage = Math.max(q.stage, this.firstStage(key));
+    const before = `${q.stage}|${q.sure}`;
+    if (q.stage !== stage) {
+      if (stage < q.stage || stage === 0) q.flags = {};
+      q.stage = stage;
+    }
+    q.sure = q.liveValue !== 0 || q.colour !== 'yellow';
+    q.listed = true;
+    return `${q.stage}|${q.sure}` !== before;
   }
 
   flagsFrom(shown, changed) {
