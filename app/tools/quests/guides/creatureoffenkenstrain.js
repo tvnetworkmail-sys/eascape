@@ -33,7 +33,7 @@ module.exports = {
     head: { name: 'Decapitated head (with brain)', obj: 'fenk_head_full' },
     brush: { name: 'Garden brush', obj: ['fenk_brush0', 'fenk_brush1', 'fenk_brush2'], tip: 'In the cupboard in the garden shed' },
     canes: { name: 'Garden canes', obj: 'fenk_cane', qty: 3, tip: 'From the pile of canes in the garden' },
-    longBrush: { name: 'Extended brush', obj: 'fenk_brush3' },
+    longBrush: { name: 'Extended brush', obj: 'fenk_brush3', worn: true },
     mould: { name: 'Conductor mould', obj: 'fenk_lightning_mould' },
     conductor: { name: 'Conductor', obj: 'fenk_conductor' },
     towerKey: { name: 'Tower key', obj: 'fenk_tower_key', tip: 'Fenkenstrain gives it (and a copy if you lose it)' },

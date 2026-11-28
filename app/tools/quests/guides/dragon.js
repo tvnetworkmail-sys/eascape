@@ -8,7 +8,9 @@ module.exports = {
   name: 'Dragon Slayer',
   difficulty: 'Experienced',
   start: "Talk to the Guildmaster in the Champions' Guild, south of Varrock.",
-  vars: { planks: 'dragonquestvar', ned: 'dragon_ned_hired' },
+  // ours: %dragon_oracle: the magic door stays locked until the Oracle has been asked, and opens
+  // for good once the four items are used (magic_door.rs2)
+  vars: { planks: 'dragonquestvar', ned: 'dragon_ned_hired', oracle: 'dragon_oracle' },
   items: {
     shield: { name: 'Anti-dragon shield', obj: 'antidragonbreathshield', worn: true, tip: 'From the Duke of Lumbridge' },
     planks: { name: 'Planks', obj: 'woodplank', qty: 3 },
@@ -66,7 +68,9 @@ module.exports = {
       ['!have:part1 & in:maze', 'maze'],
       ['!have:part1', 'mazeDoor'],
       ['!have:part2', 'wormbrain'],
-      [null, 'magicDoor'],
+      ['var:oracle<^quest_dragon_has_spoken_to_oracle', 'oracle'],
+      ['var:oracle<^quest_dragon_gone_through_oracle_door', 'magicDoor'],
+      [null, 'oracleChest'],
     ],
     '^quest_dragon_bought_ship': [['var:planks<3 & level:1', 'hole'], [null, 'board']],
     '^quest_dragon_repaired_ship': [[null, 'ned']],

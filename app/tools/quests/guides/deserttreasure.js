@@ -94,22 +94,24 @@ module.exports = {
     8: [[null, 'eblis']],
     9: [[null, 'eblisItems']],
     10: [[null, 'mirrors']],
+    // ours: each diamond's errand goes by its own variable, so a diamond in the bank (or the
+    // ring of visibility, lost) doesn't send you round its errand again
     '11-12': [
       ['have:smoke & have:shadow & have:blood & have:ice', 'obelisks'],
       ['stage=12', 'obelisks'],
       // smoke
-      ['!have:smoke & !seen:smokeDone & have:fireKey', 'fareed'],
-      ['!have:smoke & !seen:smokeDone', 'smokeWell'],
+      ['!seen:smokeDone & have:fireKey', 'fareed'],
+      ['!seen:smokeDone', 'smokeWell'],
       // shadow
-      ['!have:shadow & have:ring', 'damis'],
-      ['!have:shadow & have:cross', 'rasoloCross'],
-      ['!have:shadow & seen:rasolo', 'banditChest'],
-      ['!have:shadow', 'rasolo'],
+      ['var:shadowQ<^dt_shadow_done & var:shadowQ>=^dt_shadow_ring', 'damis'],
+      ['var:shadowQ<^dt_shadow_done & have:cross', 'rasoloCross'],
+      ['var:shadowQ<^dt_shadow_done & seen:rasolo', 'banditChest'],
+      ['var:shadowQ<^dt_shadow_done', 'rasolo'],
       // ice
-      ['!have:ice & seen:freed', 'iceDiamond'],
-      ['!have:ice & seen:kamilDead', 'parents'],
-      ['!have:ice & seen:trollDeal', 'iceTrolls'],
-      ['!have:ice', 'trollChild'],
+      ['var:iceQ<^dt_ice_done & seen:freed', 'iceDiamond'],
+      ['var:iceQ<^dt_ice_done & seen:kamilDead', 'parents'],
+      ['var:iceQ<^dt_ice_done & seen:trollDeal', 'iceTrolls'],
+      ['var:iceQ<^dt_ice_done', 'trollChild'],
       // blood
       ['!have:blood & !seen:bloodDone & seen:dessousDead', 'malakDiamond'],
       ['!have:blood & !seen:bloodDone & have:potReady', 'dessous'],

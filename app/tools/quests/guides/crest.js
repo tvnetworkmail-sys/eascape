@@ -16,8 +16,8 @@ module.exports = {
     perfectOre: { name: 'Perfect gold ore', obj: 'perfect_gold_ore', qty: 2 },
     perfectBar: { name: 'Perfect gold bar', obj: 'perfect_gold_bar', qty: 2 },
     // ours: the perfect gold at any point on its way to Avan, two of it in all
-    gold: { name: 'Perfect gold (ore, bar or jewellery)', obj: ['perfect_gold_ore', 'perfect_gold_bar', 'perfect_ruby_ring', 'perfect_ruby_necklace'], qty: 2 },
-    jewellery: { name: 'Perfect ruby ring and necklace', obj: ['perfect_ruby_ring', 'perfect_ruby_necklace'], qty: 2 },
+    gold: { name: 'Perfect gold (ore, bar or jewellery)', obj: ['perfect_gold_ore', 'perfect_gold_bar', 'perfect_ruby_ring', 'perfect_ruby_necklace'], qty: 2, worn: true },
+    jewellery: { name: 'Perfect ruby ring and necklace', obj: ['perfect_ruby_ring', 'perfect_ruby_necklace'], qty: 2, worn: true },
     antipoison: { name: 'Antipoison', obj: ['4doseantipoison', '3doseantipoison', '2doseantipoison', '1doseantipoison'] },
     runes: { name: 'Runes for Wind, Water, Earth and Fire Blast', obj: ['airrune', 'waterrune', 'earthrune', 'firerune', 'deathrune'], qty: 5 },
     pieces: { name: 'Crest pieces', obj: ['avan_crest', 'caleb_crest', 'johnathon_crest'], qty: 3 },

@@ -503,6 +503,73 @@ function quest(key, ...constFiles) {
   q.set('toyBottom', 1);
   assert.strictEqual(q.step(['repaired']), 'oldman', 'dyed like the mast: show the old man');
 }
+{
+  // Items wielded or worn still count as carried (worn: true): Merlin's Crystal with Excalibur
+  // wielded doesn't send you back to the Lady of the Lake
+  const q = quest('arthur', 'quests/quest_arthur/configs/quest_arthur.constant');
+  q.set('stage', 4);
+  const exc = ids('arthur', 'excalibur')[0];
+  assert.strictEqual(q.lv.current('arthur', have({}, undefined, { [exc]: true })).id, 'candleMaker', 'Excalibur wielded: on to the candle');
+}
+
+{
+  // Elemental Workshop I: the right water control only turns while the left is off (valve_1), so
+  // the guide has you turn the right one first, and the left back off if it's on alone
+  const q = quest('elemental_workshop', 'quests/quest_elemental_workshop/configs/quest_elemental_workshop.constant');
+  const at = { x: 2720, z: 9900, level: 0 };
+  q.bit('stage', 'elemental_workshop_read_book').bit('stage', 'elemental_workshop_entered');
+  assert.strictEqual(q.step([], at), 'valveRight');
+  q.bit('stage', 'elemental_workshop_water_controls_left');
+  assert.strictEqual(q.step([], at), 'valveLeftOff', 'the left one on alone: back off first');
+  q.clear('stage', 'elemental_workshop_water_controls_left').bit('stage', 'elemental_workshop_water_controls_right');
+  assert.strictEqual(q.step([], at), 'valveLeft');
+  q.bit('stage', 'elemental_workshop_water_controls_left');
+  assert.strictEqual(q.step([], at), 'waterLever');
+  // with ore but the bellows not blowing, smelting can't work yet
+  q.bit('stage', 'elemental_workshop_water_flowing').bit('stage', 'elemental_workshop_bellows_repaired').bit('stage', 'elemental_workshop_furnace_lit');
+  assert.strictEqual(q.step(['ore'], at), 'airLever');
+  q.bit('stage', 'elemental_workshop_air_blowing');
+  assert.strictEqual(q.step(['ore'], at), 'smelt');
+}
+
+{
+  // Dragon Slayer: the magic door stays locked until the Oracle is asked (%dragon_oracle)
+  const q = quest('dragon', 'quests/quest_dragon/configs/quest_dragon.constant');
+  q.set('stage', 'quest_dragon_spoken_to_oziach');
+  const parts = ['shield', 'part1', 'part2'];
+  const shield = ids('dragon', 'shield')[0];
+  const step = () => q.lv.current('dragon', have(inv([ids('dragon', 'part1')[0]], [ids('dragon', 'part2')[0]]), undefined, { [shield]: true })).id;
+  assert.ok(parts);
+  assert.strictEqual(step(), 'oracle');
+  q.set('oracle', 'quest_dragon_has_spoken_to_oracle');
+  assert.strictEqual(step(), 'magicDoor');
+  q.set('oracle', 'quest_dragon_gone_through_oracle_door');
+  assert.strictEqual(step(), 'oracleChest', 'through the door: the chest, not the door again');
+}
+
+{
+  // Items handed over one at a time, each kept in a variable: The Giant Dwarf's Riki
+  // (%giantdwarf_model_state), Rum Deal's barrel (%deal_barrel), Fenkenstrain's body parts
+  const q = quest('giantdwarf', 'quests/quest_giant_dwarf/configs/giant_dwarf.constant');
+  q.set('stage', 30);
+  assert.strictEqual(q.step(['boots']), 'riki');
+  q.bit('model', 0);
+  assert.strictEqual(q.step(), 'clothesGet', 'boots on Riki: the clothes next, not the boots again');
+  const d = quest('deal', 'quests/quest_deal/configs/deal.constant');
+  d.set('stage', 11);
+  assert.strictEqual(d.step([['creatures', 3]]), 'fish');
+  d.set('barrel', 2);
+  assert.strictEqual(d.step([['creatures', 3]]), 'pressure', 'two in the barrel and three in the pack');
+  const f = quest('creatureoffenkenstrain', 'quests/quest_fenkenstrain/configs/fenk.constant');
+  f.set('stage', 1).set('torso', 1).set('arms', 1).set('legs', 1);
+  assert.strictEqual(f.step(), 'gardener', 'three parts given: the head next, not the graves');
+  f.set('directions', 1);
+  assert.strictEqual(f.step(), 'head');
+  f.set('headGiven', 1);
+  assert.strictEqual(f.step(), 'giveParts');
+  f.set('torso', 0).set('arms', 0).set('legs', 0).set('headGiven', 0).set('coffin', 1);
+  assert.strictEqual(f.step(), 'down', 'the star amulet in the memorial: down into the caves');
+}
 console.log('guides against their scripts: ok');
 
 // ---- routes

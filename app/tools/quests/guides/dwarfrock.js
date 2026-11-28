@@ -23,7 +23,7 @@ module.exports = {
     dwarf_rock_schematic1: { name: 'Schematic', obj: 'dwarf_rock_schematic1' },
     dwarf_rock_schematic2: { name: 'Schematics', obj: 'dwarf_rock_schematic2' },
     dwarf_rock_schematic3: { name: 'Schematics', obj: 'dwarf_rock_schematic3' },
-    dwarf_goldrock_helmet: { name: 'Gold helmet', obj: 'dwarf_goldrock_helmet' },
+    dwarf_goldrock_helmet: { name: 'Gold helmet', obj: 'dwarf_goldrock_helmet', worn: true },
     dwarf_rock_schematic_assembled: { name: 'Schematic', obj: 'dwarf_rock_schematic_assembled' },
     gold_ore: { name: 'Gold ore', obj: 'gold_ore' },
   },

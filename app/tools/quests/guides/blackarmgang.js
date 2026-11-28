@@ -17,7 +17,7 @@ module.exports = {
     coins: { name: 'Coins', obj: 'coins', qty: 20, tip: 'For Baraek (the Phoenix Gang)' },
     book: { name: 'The Shield of Arrav (book)', obj: 'the_shield_of_arrav' },
     report: { name: 'Intelligence report', obj: 'intelligence_report' },
-    crossbow: { name: 'Phoenix crossbow', obj: 'phoenix_crossbow', qty: 2 },
+    crossbow: { name: 'Phoenix crossbow', obj: 'phoenix_crossbow', qty: 2, worn: true },
     key: { name: 'Weapon store key', obj: 'phoenixkey2', tip: 'From a player in the Phoenix Gang' },
     phoenixHalf: { name: 'Broken shield (left half)', obj: 'arravshield1' },
     blackarmHalf: { name: 'Broken shield (right half)', obj: 'arravshield2' },

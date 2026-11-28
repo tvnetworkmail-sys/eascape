@@ -34,7 +34,7 @@ module.exports = {
     crunchies: { name: 'Toad crunchies', obj: ['toad_crunchies', 'premade_toad_crunchies'], qty: 2 },
     magicLogs: { name: 'Magic logs', obj: 'magic_logs' },
     leather: { name: 'Leather', obj: 'leather' },
-    gun: { name: 'Fixed device', obj: 'mourning_paint_gun' },
+    gun: { name: 'Fixed device', obj: 'mourning_paint_gun', worn: true },
     bellows: { name: 'Ogre bellows', obj: ['empty_ogre_bellows', 'mourning_ogre_bellows_red', 'mourning_ogre_bellows_blue', 'mourning_ogre_bellows_yellow', 'mourning_ogre_bellows_green'] },
     dyes: { name: 'Red, yellow, green and blue dye', obj: ['reddye', 'yellowdye', 'greendye', 'bluedye'], qty: 4 },
     rotten: { name: 'Rotten apple', obj: 'rottenapples' },

@@ -27,6 +27,8 @@ module.exports = {
   zones: {
     sewer: [2500, 9730, 2540, 9770, 0],
     plagueCellar: [2530, 9660, 2550, 9680, 0],
+    // ours: inside the plague house (its walls, 2531-2541 x 3267-3272)
+    plagueHouse: [2532, 3267, 2541, 3271, 0],
   },
   journal: [
     { lo: 0, texts: ["I can start this quest by speaking to Edmond who is in East", "There aren't any requirements for this Quest."] },
@@ -54,7 +56,7 @@ module.exports = {
     soften: { text: 'Use 4 buckets of water on the mud patch in Edmond\'s garden.', loc: ['plaguemudpatch2', 'plaguemudpatch1'], at: [2566, 3332, 0], items: ['water'] },
     dig: { text: 'Use the spade on the mud patch to dig into the sewer.', loc: ['plaguemudpatch2', 'plaguemudpatch1'], at: [2566, 3332, 0], items: ['spade'] },
     grill: { text: 'Use the rope on the grill at the end of the sewer.', loc: 'plague_grill', at: [2514, 9739, 0], items: ['rope'] },
-    pull: { text: 'Talk to Edmond in the sewer to pull the grill off together.', npc: ['edmond', 'edmond_bottom'], at: [2517, 9755, 0] }, // the sewer's Edmond is the plain edmond (edmond_bottom stays hidden)
+    pull: { text: 'Talk to Edmond in the sewer to pull the grill off together.', npc: 'edmond', at: [2517, 9755, 0] }, // the sewer's Edmond is the plain edmond (edmond_bottom stays hidden)
     picture: { text: "Pick up the picture in Edmond's house.", obj: 'elena_picture', at: [2576, 3334, 0] },
     pipe: { text: 'Wear the gas mask and climb through the sewer pipe into West Ardougne.', loc: 'plague_grill', at: [2514, 9739, 0], items: ['gasmask', 'picture'] },
     jethick: { text: 'Talk to Jethick in West Ardougne and show him the picture.', npc: 'jethick', at: [2540, 3305, 0], items: ['picture', 'gasmask'], options: ["I'm looking for a woman from East Ardougne."] },
@@ -101,9 +103,10 @@ module.exports = {
     ],
     27: [
       ['in:plagueCellar', 'cellar'],
-      ['!have:warrant', 'giveCure'],
       ['have:key', 'cellar'],
-      [null, 'barrel'],
+      ['in:plagueHouse', 'barrel'],
+      ['!have:warrant', 'giveCure'],
+      [null, 'warrantDoor'],
     ],
     28: [[null, 'finish']],
   },

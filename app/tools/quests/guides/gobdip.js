@@ -7,7 +7,7 @@ module.exports = {
   start: 'Talk to the bartender in the Rusty Anchor in Port Sarim.',
   items: {
     mail: { name: 'Goblin mail', obj: ['goblin_armour', 'goblin_armour_orange', 'goblin_armour_darkblue'], qty: 3, tip: 'Goblins and hobgoblins drop it' },
-    brown: { name: 'Goblin mail (brown)', obj: 'goblin_armour' },
+    brown: { name: 'Goblin mail (brown)', obj: 'goblin_armour', worn: true },
     redberries: { name: 'Redberries', obj: 'redberries', qty: 3, tip: 'For the red dye; picked up south-east of Varrock, or bought from Wydin in Port Sarim' },
     onion: { name: 'Onion', obj: 'onion', qty: 2, tip: 'For the yellow dye; pick them in the field north of Rimmington' },
     woad: { name: 'Woad leaf', obj: 'woadleaf', qty: 2, tip: 'For the blue dye; Wyson the gardener in Falador park sells 2 for 20 coins' },
@@ -16,8 +16,8 @@ module.exports = {
     yellowdye: { name: 'Yellow dye', obj: 'yellowdye' },
     orangedye: { name: 'Orange dye', obj: 'orangedye' },
     bluedye: { name: 'Blue dye', obj: 'bluedye' },
-    orange: { name: 'Orange goblin mail', obj: 'goblin_armour_orange' },
-    blue: { name: 'Dark blue goblin mail', obj: 'goblin_armour_darkblue' },
+    orange: { name: 'Orange goblin mail', obj: 'goblin_armour_orange', worn: true },
+    blue: { name: 'Dark blue goblin mail', obj: 'goblin_armour_darkblue', worn: true },
   },
   required: ['mail', 'redberries', 'onion', 'coins'],
   steps: {
@@ -47,7 +47,7 @@ module.exports = {
       ['have:blue', 'giveBlue'],
       ['have:bluedye & have:brown', 'dyeBlue'],
       ['have:bluedye', 'mail'],
-      ['!have:woad', 'woad'],
+      ['!have:woad:2', 'woad'],
       [null, 'dyes'],
     ],
     4: [

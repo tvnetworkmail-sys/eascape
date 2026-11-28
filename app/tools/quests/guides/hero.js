@@ -22,7 +22,7 @@ module.exports = {
   difficulty: 'Experienced',
   start: 'Talk to Achietties outside the Heroes\' Guild in Burthorpe.',
   items: {
-    gloves: { name: 'Ice gloves', obj: 'ice_gloves', tip: 'The Ice Queen under White Wolf Mountain drops them' },
+    gloves: { name: 'Ice gloves', obj: 'ice_gloves', tip: 'The Ice Queen under White Wolf Mountain drops them', worn: true },
     feather: { name: 'Entranan firebird feather', obj: 'hot_feather' },
     slime: { name: 'Blamish snail slime', obj: 'blamish_snail_slime', tip: 'Gerrant in Port Sarim gives it' },
     harralander: { name: 'Harralander potion (unf)', obj: 'harralandervial' },

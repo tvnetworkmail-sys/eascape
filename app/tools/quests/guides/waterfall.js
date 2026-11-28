@@ -11,7 +11,7 @@ module.exports = {
     book: { name: 'Book on Baxtorian', obj: 'baxtorian_book_waterfall_quest', tip: 'In the bookcase upstairs in Hadley\'s house' },
     gkey: { name: 'Key (Golrie\'s gate)', obj: 'golrie_key_waterfall_quest' },
     pebble: { name: "Glarial's pebble", obj: 'glarials_pebble_waterfall_quest', tip: 'Golrie lets you take it' },
-    amulet: { name: "Glarial's amulet", obj: 'glarials_amulet_waterfall_quest', tip: "In the chest in Glarial's tomb" },
+    amulet: { name: "Glarial's amulet", obj: 'glarials_amulet_waterfall_quest', tip: "In the chest in Glarial's tomb", worn: true },
     urn: { name: "Glarial's urn", obj: 'glarials_urn_full_waterfall_quest', tip: "In the coffin in Glarial's tomb" },
     bkey: { name: 'Key (Baxtorian\'s doors)', obj: 'baxtorian_key_waterfall_quest', tip: 'In a crate inside the waterfall' },
     air: { name: 'Air rune', obj: 'airrune', qty: 6 },

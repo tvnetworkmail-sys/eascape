@@ -22,7 +22,7 @@ module.exports = {
     robeTop: { name: 'Robe of elidinis (top)', obj: 'elid_robetop', worn: true },
     robeBottom: { name: 'Robe of elidinis (bottom)', obj: 'elid_robebottoms', worn: true },
     key: { name: 'Ancestral key', obj: 'elid_key', tip: 'On display in the shrine' },
-    shoes: { name: 'Shoes', obj: 'elid_shoes', tip: "In the mayor's house" },
+    shoes: { name: 'Shoes', obj: 'elid_shoes', tip: "In the mayor's house", worn: true },
     sole: { name: 'Sole', obj: 'elid_sole' },
     statuette: { name: 'Statuette', obj: 'elid_statuette' },
   },

@@ -11,7 +11,7 @@ module.exports = {
   difficulty: 'Master',
   start: "Some time after Underground Pass a royal messenger finds you with King Lathas's summons.",
   items: {
-    pendant: { name: 'Crystal pendant', obj: 'regicide_crystal_pendant', tip: 'Lord Iorwerth gives another' },
+    pendant: { name: 'Crystal pendant', obj: 'regicide_crystal_pendant', tip: 'Lord Iorwerth gives another', worn: true },
     book: { name: 'Book (from Lord Iorwerth)', obj: 'regicide_alchemy', tip: 'Lord Iorwerth gives another' },
     barrel: { name: 'Barrel', obj: 'regicide_barrel_empty', tip: "Barrels lie around Tyras's camp and Lord Iorwerth's" },
     tar: { name: 'Barrel of coal tar', obj: 'regicide_barrel_tar' },

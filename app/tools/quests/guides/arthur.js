@@ -17,7 +17,7 @@ module.exports = {
     unlit: { name: 'Black candle', obj: 'unlit_black_candle', tip: 'The candle maker in Catherby makes it from a bucket of wax' },
     lit: { name: 'Lit black candle', obj: 'lit_black_candle' },
     batBones: { name: 'Bat bones', obj: 'bat_bones', tip: 'Dropped by giant bats' },
-    excalibur: { name: 'Excalibur', obj: 'excalibur', tip: 'The Lady of the Lake gives it' },
+    excalibur: { name: 'Excalibur', obj: 'excalibur', tip: 'The Lady of the Lake gives it', worn: true },
   },
   required: ['bread', 'bucket', 'tinderbox', 'batBones'],
   skills: ['Able to defeat Sir Mordred (level 39)'],

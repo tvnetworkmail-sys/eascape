@@ -22,7 +22,7 @@ module.exports = {
     tog_sapphire_lantern_unlit: { name: 'Sapphire lantern', obj: 'tog_sapphire_lantern_unlit' },
     tog_sapphire_lantern_lit: { name: 'Sapphire lantern', obj: 'tog_sapphire_lantern_lit', worn: true },
     tog_stone: { name: 'Magic stone', obj: 'tog_stone' },
-    tog_bowl: { name: 'Stone bowl', obj: 'tog_bowl' },
+    tog_bowl: { name: 'Stone bowl', obj: 'tog_bowl', worn: true },
   },
   required: ['bullseye_lantern_nolens', 'sapphire', 'swamp_tar', 'tinderbox', 'chisel', 'bronze_pickaxe'],
   recommended: ['rope'],

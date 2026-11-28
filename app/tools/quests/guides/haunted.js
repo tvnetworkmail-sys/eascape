@@ -8,7 +8,7 @@ module.exports = {
   difficulty: 'Novice',
   start: 'Talk to Veronica outside Draynor Manor.',
   items: {
-    fishfood: { name: 'Fish food', obj: 'fish_food', tip: 'On the first floor of Draynor Manor' },
+    fishfood: { name: 'Fish food', obj: 'fish_food', tip: 'On the first floor of Draynor Manor', worn: true },
     poison: { name: 'Poison', obj: 'poison', tip: 'On the ground floor of Draynor Manor' },
     poisoned: { name: 'Poisoned fish food', obj: 'poisoned_fish_food', tip: 'Use the poison on the fish food' },
     gauge: { name: 'Pressure gauge', obj: 'pressure_gauge' },

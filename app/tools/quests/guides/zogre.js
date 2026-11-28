@@ -19,7 +19,7 @@ module.exports = {
     zogre_black_prism: { name: 'Black prism', obj: 'zogre_black_prism' },
     zogre_necromantic_page: { name: 'Torn page', obj: 'zogre_necromantic_page' },
     zogre_sithik_portrait_good: { name: 'Sithik portrait', obj: 'zogre_sithik_portrait_good' },
-    zogre_necrobook: { name: 'Necromancy book', obj: 'zogre_necrobook' },
+    zogre_necrobook: { name: 'Necromancy book', obj: 'zogre_necrobook', worn: true },
     zogre_sithik_portrait_signed: { name: 'Signed portrait', obj: 'zogre_sithik_portrait_signed' },
     zogre_ogre_trans_potion: { name: 'Strange potion', obj: 'zogre_ogre_trans_potion' },
     zogre_tomb_artefact_key: { name: 'Ogre gate key', obj: 'zogre_tomb_artefact_key' },
