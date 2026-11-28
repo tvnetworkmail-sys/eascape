@@ -392,7 +392,12 @@ class QuestEngine {
     // the guide works out now as theirs.)
     if (q.pinned) {
       if (q.pinnedFrom === undefined) q.pinnedFrom = auto.id || null;
-      if (g.steps[q.pinned] && q.pinnedStage === q.stage && (auto.id || null) === q.pinnedFrom) return { id: q.pinned, step: g.steps[q.pinned], stage: q.stage, sure: q.sure, pinned: true };
+      // and once anything the guide goes by changes (an item of the quest's gained or lost, a
+      // zone entered or left, a flag): a pin behind the guide's own step (the touch paper again,
+      // with the guide already on the errands) otherwise never let go
+      const sig = this.pinSig(key, have);
+      if (q.pinnedSig === undefined) q.pinnedSig = sig;
+      if (g.steps[q.pinned] && q.pinnedStage === q.stage && (auto.id || null) === q.pinnedFrom && sig === q.pinnedSig) return { id: q.pinned, step: g.steps[q.pinned], stage: q.stage, sure: q.sure, pinned: true };
       this.pin(key, null);
       this.pinReleased = true;
     }
@@ -419,11 +424,25 @@ class QuestEngine {
       delete q.pinned;
       delete q.pinnedStage;
       delete q.pinnedFrom;
+      delete q.pinnedSig;
       return;
     }
     q.pinned = stepId;
     q.pinnedStage = q.stage;
     q.pinnedFrom = have && this.guides[key] ? this.ruleStep(key, have).id || null : undefined;
+    q.pinnedSig = have && this.guides[key] ? this.pinSig(key, have) : undefined;
+  }
+
+  /** EASCape: what a guide goes by, as one string: its items' counts, the zones you're in, the
+   * quest's flags. A pin lets go when it changes. */
+  pinSig(key, have) {
+    const g = this.guides[key];
+    const q = this.quest(key);
+    if (!g || !have) return '';
+    const items = Object.keys(g.items || {}).map((k) => this.count(g.items[k], have)).join(',');
+    const zones = Object.keys(g.zones || {}).filter((z) => { try { return this.check(key, { in: z }, have); } catch { return false; } }).join(',');
+    const flags = Object.keys(q.flags || {}).filter((f) => q.flags[f]).sort().join(',');
+    return `${items}|${zones}|${flags}`;
   }
 
   /** Item list for the sidebar: [{key, name, need, have, bank, tip}]. */

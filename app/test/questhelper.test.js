@@ -650,3 +650,22 @@ console.log('quest helper overlay: ok');
   else delete global.window;
   console.log('quest helper game side: ok');
 }
+
+{
+  // EASCape: a pin behind the guide's own step lets go when anything the guide goes by changes.
+  // The owner pinned Biohazard's chemist step at stage 12 (the guide already on the errands), got
+  // more touch paper, and the pin held for good (28 Nov 2026).
+  const { QuestEngine: QE } = require('../src/plugins/questhelper/engine.js');
+  const prog = require('../src/plugins/questhelper/progress.json');
+  const gs = require('../src/plugins/questhelper/guides.json');
+  const e = new QE({ progress: prog, guides: gs });
+  const raw = new Array(200).fill(0);
+  raw[gs.biohazard.live.id] = 12;
+  e.live(raw);
+  const id = (n) => gs.biohazard.items[n].ids[0];
+  const h = (inv) => ({ inv, worn: {}, pos: { x: 2934, z: 3210, level: 0 }, npcs: new Set() });
+  const vials = { [id('broline')]: 1, [id('honey')]: 1, [id('ethenea')]: 1 };
+  e.pin('biohazard', 'chemist', h(vials));
+  assert.strictEqual(e.current('biohazard', h(vials)).id, 'chemist', 'the pin holds while nothing changes');
+  assert.strictEqual(e.current('biohazard', h({ ...vials, [id('paper')]: 1 })).id, 'hops', 'the touch paper lets it go');
+}
