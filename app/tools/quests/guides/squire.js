@@ -21,7 +21,7 @@ module.exports = {
   steps: {
     start: { text: 'Talk to the Squire in the courtyard of Falador castle.', npc: 'squire', at: [2977, 3342, 0], options: ['And how is life as a squire?', 'Is he angry?', 'Well, the kingdom is fairly abundant with swords...', 'So would these dwarves make another one?', "Ok, I'll give it a go."] },
     reldo: { text: 'Talk to Reldo in the Varrock Palace library.', npc: 'reldo', at: [3209, 3495, 0], options: ['What do you know about the Imcando dwarves?'] },
-    pie: { text: 'Bring a redberry pie to Thurgo on the cliffs south of Port Sarim.', npc: 'thurgo', at: [3001, 3144, 0], items: ['pie'], options: ['Would you like a redberry pie?'] },
+    pie: { text: 'Bring a redberry pie to Thurgo on the cliffs south of Port Sarim.', npc: 'thurgo', at: [3001, 3144, 0], items: ['pie'], options: ['Would you like a redberry pie?', 'Would you like some redberry pie?'] },
     thurgo: { text: 'Talk to Thurgo again and ask him to make the sword.', npc: 'thurgo', at: [3001, 3144, 0] },
     squire: { text: 'Talk to the Squire again.', npc: 'squire', at: [2977, 3342, 0] },
     cupboard: { text: "Search Sir Vyvin's cupboard on the top floor of Falador castle for the portrait, while Sir Vyvin is not near it.", loc: 'vyvincupboardshut', at: [2984, 3336, 2] },

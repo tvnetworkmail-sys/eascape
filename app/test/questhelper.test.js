@@ -23,6 +23,20 @@ for (const k of ['cook', 'sheep', 'runemysteries', 'romeojuliet', 'priest', 'imp
   for (const [id, s] of Object.entries(guides[k].steps)) assert.ok(s.text && (s.at || s.npc), `${k}.${id} has text and a place`);
 }
 assert.ok(progress.journal.root > 0 && progress.journal.lines.length >= 20, 'journal interface');
+// EASCape: options from @multiN menus too (the scripts' other way of offering choices)
+assert.ok(guides.runemysteries.steps.aubury.options.includes('I have been sent here with a package for you.'), 'Aubury: the package option');
+assert.ok(guides.dragon.steps.ned.options.includes('So are you going to take me to Crandor Island now then?'), 'Ned hired before the ship was fixed');
+assert.ok(guides.dragon.steps.klarense.options.includes("I don't suppose I could buy it?"), 'Klarense: buying the ship');
+assert.ok(guides.imp.steps.start.options[0] === 'Give me a quest!', 'Mizgog: the first menu');
+assert.ok(guides.itwatchtower.steps.start.options.includes('Can I be of help?'));
+{
+  const m = new QuestEngine({ progress, guides });
+  m.live({ [guides.mortton.live.id]: 60 });
+  const at = { x: 3496, z: 3289, level: 0 };
+  assert.strictEqual(m.current('mortton', { inv: {}, worn: {}, pos: at, npcs: new Set() }).id, 'getOil', "Mort'ton: no olive oil, ask Ulsquire");
+  const oil = guides.mortton.items.oil.ids[1];
+  assert.strictEqual(m.current('mortton', { inv: { [oil]: 1 }, worn: {}, pos: at, npcs: new Set() }).id, 'oil');
+}
 console.log(`quest data: ok (${Object.keys(guides).length} guides)`);
 
 // ---- engine
