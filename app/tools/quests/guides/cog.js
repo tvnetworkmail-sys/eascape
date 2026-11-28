@@ -1,9 +1,15 @@
 // Clock Tower. Based on Quest Helper's ClockTower (BSD 2-Clause, (c) 2020 Zoinkwiz).
 // EASCape: steps, options and positions from our scripts (quest_cog: brother_kojo, cogs,
-// spindles, gates and levers, food trough) and maps. Which cogs are placed is read from the
-// journal when you open it.
+// spindles, gates and levers, food trough) and maps.
+// EASCape: the stage is bits 0-3 of %cogquest (quest_cog.rs2 get_cog_progress), counting the cogs
+// placed in any order; which cogs are placed is in %cog_bits, and the rats' poisoned food is bit 4
+// of %cogquest. All come live from the server; the journal and the game's messages are only
+// used without them.
 module.exports = {
   quest: 'cog',
+  varp: 'cogquest:0:3',
+  complete: '^quest_cog_complete',
+  vars: { cogs: 'cog_bits', main: 'cogquest' },
   members: true,
   difficulty: 'Novice',
   start: 'Talk to Brother Kojo in the Clock Tower south of Ardougne.',
@@ -23,10 +29,11 @@ module.exports = {
     { lo: 8, hi: 1000000, texts: ['I have placed all four cogs successfully on the spindles.', 'Brother Kojo was grateful for all my help and rewarded me.', 'QUEST COMPLETE!'] },
   ],
   flags: {
-    blackDone: { on: ['I have successfully placed the Black Cog on its spindle'], off: ["I haven't placed the Black Cog on its spindle yet"] },
-    blueDone: { on: ['I have successfully placed the Blue Cog on its spindle'], off: ["I haven't placed the Blue Cog on its spindle yet"] },
-    redDone: { on: ['I have successfully placed the Red Cog on its spindle'], off: ["I haven't placed the Red Cog on its spindle yet"] },
-    whiteDone: { on: ['I have successfully placed the White Cog on its spindle'], off: ["I haven't placed the White Cog on its spindle yet"] },
+    blackDone: { on: ['I have successfully placed the Black Cog on its spindle'], off: ["I haven't placed the Black Cog on its spindle yet"], var: 'bit:cogs:^quest_cog_black' },
+    blueDone: { on: ['I have successfully placed the Blue Cog on its spindle'], off: ["I haven't placed the Blue Cog on its spindle yet"], var: 'bit:cogs:^quest_cog_blue' },
+    redDone: { on: ['I have successfully placed the Red Cog on its spindle'], off: ["I haven't placed the Red Cog on its spindle yet"], var: 'bit:cogs:^quest_cog_red' },
+    whiteDone: { on: ['I have successfully placed the White Cog on its spindle'], off: ["I haven't placed the White Cog on its spindle yet"], var: 'bit:cogs:^quest_cog_white' },
+    poisoned: { on: ['The rats swarm towards the poisoned food...'], var: 'bit:main:^quest_cog_rat_door_bit' },
   },
   steps: {
     start: { text: 'Talk to Brother Kojo in the Clock Tower south of Ardougne.', npc: 'brother_kojo', at: [2569, 3249, 0], options: ['OK old monk, what can I do?'] },
@@ -44,17 +51,20 @@ module.exports = {
   },
   stages: {
     0: [[null, 'start']],
+    // (the cogs go on in any order: a cog you carry whose spindle is still empty first, then the
+    // next cog still to place; a cog already placed is never asked for again)
     '1-4': [
-      ['have:black', 'placeBlack'],
-      ['have:blue', 'placeBlue'],
-      ['have:red', 'placeRed'],
-      ['have:white', 'placeWhite'],
+      ['have:black & !seen:blackDone', 'placeBlack'],
+      ['have:blue & !seen:blueDone', 'placeBlue'],
+      ['have:red & !seen:redDone', 'placeRed'],
+      ['have:white & !seen:whiteDone', 'placeWhite'],
       ['!seen:blackDone', 'getBlack'],
       ['!seen:blueDone', 'getBlue'],
       ['!seen:redDone', 'getRed'],
+      ['!seen:whiteDone & seen:poisoned', 'getWhite'],
       ['!seen:whiteDone & have:poison', 'trough'],
-      ['!seen:whiteDone', 'getWhite'],
-      [null, 'getWhite'],
+      ['!seen:whiteDone', 'getPoison'],
+      [null, 'finish'],
     ],
     '5-7': [[null, 'finish']],
   },
