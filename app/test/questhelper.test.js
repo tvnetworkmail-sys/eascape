@@ -488,6 +488,19 @@ function quest(key, ...constFiles) {
   assert.strictEqual(q.step(['sample', 'paper', 'broline', 'honey']), 'lost', 'a vial the gate guard took: Elena again');
   assert.strictEqual(q.step(['sample', 'broline', 'honey', 'ethenea']), 'paper');
 }
+// Fight Arena: the ogre only comes out when Jeremy, in the arena, calls for help (another ogre
+// always stands in the cage)
+{
+  const q = quest('arena', 'quests/quest_arena/configs/quest_arena.constant');
+  q.set('stage', 'arena_entered_ogre_fight');
+  assert.strictEqual(q.step(), 'arenaJeremy', 'talk to Jeremy in the arena first');
+  q.lv.dialogue("Jeremy Servil Quick, help him! That beast will kill him. He's too old to fight. Click here to continue");
+  assert.strictEqual(q.step(), 'ogre', 'then kill the ogre');
+  q.lv.message('Welcome to 2006RS.');
+  assert.strictEqual(q.step(), 'arenaJeremy', 'a new login: Jeremy again');
+  q.set('stage', 'arena_defeated_ogre');
+  assert.strictEqual(q.step(), 'general');
+}
 {
   // Ghosts Ahoy: the bone key is used up on the temple door (%ahoy_templedoor_unlocked), and the toy
   // boat goes to the old man once its flag matches the mast's (same:, ahoy_correct_boat)
