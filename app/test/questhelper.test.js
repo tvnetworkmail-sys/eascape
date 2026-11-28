@@ -753,3 +753,13 @@ console.log('quest helper overlay: ok');
   assert.strictEqual(e.current('biohazard', h(vials)).id, 'chemist', 'the pin holds while nothing changes');
   assert.strictEqual(e.current('biohazard', h({ ...vials, [id('paper')]: 1 })).id, 'hops', 'the touch paper lets it go');
 }
+
+{
+  // EASCape: every quest in the game has a guide (the owner, 28 Nov 2026: each quest added
+  // going forward gets the same treatment). A new quest's progress.json entry (extract.py) with
+  // no guide fails here until its guide is written and checked against its scripts.
+  const prog = require('../src/plugins/questhelper/progress.json').quests;
+  const gs = require('../src/plugins/questhelper/guides.json');
+  const missing = Object.keys(prog).filter((k) => !gs[k]);
+  assert.deepStrictEqual(missing, [], `quests with no Quest Helper guide: ${missing.join(', ')}`);
+}
