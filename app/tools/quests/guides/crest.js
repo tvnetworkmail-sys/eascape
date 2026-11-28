@@ -30,7 +30,7 @@ module.exports = {
     start: { text: 'Talk to Dimintheis in south-east Varrock and offer to find the family crest.', npc: 'dimintheis', at: [3279, 3404, 0], options: ['Why would a nobleman live in a dump like this?', 'So where is this crest?', 'Ok, I will help you.'] },
     caleb: { text: 'Talk to Caleb Fitzharmon in his house in Catherby and ask for his piece.', npc: 'caleb_fitzharmon', at: [2819, 3451, 0], options: ['Are you Caleb Fitzharmon?', 'So can I have your bit?', 'Ok, I will get those.'] },
     fish: { text: 'Bring Caleb a cooked swordfish, bass, tuna, salmon and shrimp.', npc: 'caleb_fitzharmon', at: [2819, 3451, 0], items: ['fish'] },
-    calebWhere: { text: 'Ask Caleb where his brothers are.', npc: 'caleb_fitzharmon', at: [2819, 3451, 0] },
+    calebWhere: { text: 'Ask Caleb where his brothers are.', npc: 'caleb_fitzharmon', at: [2819, 3451, 0], options: ['Uh... what happened to the rest of it?'] },
     gemTrader: { text: 'Ask the gem trader in Al Kharid about Avan Fitzharmon.', npc: 'gem_trader', at: [3288, 3212, 0], options: ["I'm in search of a man named Avan Fitzharmon."] },
     avan: { text: 'Talk to Avan by the scorpion pit north of Al Kharid.', npc: 'avan', at: [3295, 3285, 0], options: ["I'm looking for a man named Avan Fitzharmon."] },
     boot: { text: 'Ask Boot the dwarf in the Dwarven Mine about high quality gold.', npc: 'boot_the_dwarf', at: [2985, 9812, 0], options: ["Hello. I'm in search of very high quality gold."] },

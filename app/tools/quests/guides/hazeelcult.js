@@ -29,7 +29,7 @@ module.exports = {
   },
   steps: {
     start: { text: 'Talk to Sir Ceril Carnillean in his house west of the Ardougne Zoo.', npc: 'sir_ceril_carnillean', at: [2565, 3271, 0], options: ["What's wrong?", "Yes, of course, I'd be happy to help."] },
-    cave: { text: 'Go into the cave south of the mansion and talk to Clivet. To side with the Carnilleans say "I\'ve heard enough of your rubbish."; to join the cult, choose "What do you mean?", "So what would I have to do?" and "Ok, count me in."', npc: 'clivet_hazeel_cultist', at: [2566, 9683, 0] },
+    cave: { text: 'Go into the cave south of the mansion and talk to Clivet. To side with the Carnilleans say "I\'ve heard enough of your rubbish."; to join the cult, choose "What do you mean?", "So what would I have to do?" and "Ok, count me in."', npc: 'clivet_hazeel_cultist', at: [2566, 9683, 0], options: ["I've heard enough of your rubbish.", 'What do you mean?', 'So what would I have to do?', 'Ok, count me in.'] },
     valves: { text: 'Leave the cave and set the five sewer valves around the mansion: the first (west) right, the second right, the third left, the fourth right and the fifth (east) right.', loc: ['sewervalve1', 'sewervalve2', 'sewervalve3', 'sewervalve4', 'sewervalve5'], at: [2585, 3245, 0] },
     v1: { text: 'Sewer valves: the first (westmost) valve, south-west of the mansion: turn it right.', loc: 'sewervalve1', at: [2562, 3247, 0] },
     v2: { text: 'Sewer valves: the second valve, by the mansion: turn it right.', loc: 'sewervalve2', at: [2572, 3263, 0] },

@@ -12,7 +12,7 @@ module.exports = {
   },
   zones: { julietRoom: [3147, 3425, 3166, 3443, 1] },
   steps: {
-    romeo: { text: 'Talk to Romeo in Varrock Square.', npc: 'romeo', at: [3211, 3425, 0], options: ['Can I help find her for you?'] },
+    romeo: { text: 'Talk to Romeo in Varrock Square.', npc: 'romeo', at: [3211, 3425, 0], options: ['Can I help find her for you?', 'Yes, I will tell her.', 'Yes, I will tell her how you feel.'] },
     goUp: { text: "Climb the stairs in Juliet's house, west of Varrock.", loc: 'stairs', at: [3156, 3435, 0] },
     juliet: { text: 'Talk to Juliet upstairs in her house west of Varrock.', npc: 'juliet_multi_visible', at: [3158, 3425, 1] },
     goDown: { text: 'Climb down the stairs.', loc: 'stairstop', at: [3156, 3435, 1] },
