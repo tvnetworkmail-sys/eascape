@@ -12,6 +12,8 @@ module.exports = {
     totem: { name: 'Totem', obj: 'tribal_totem' },
   },
   skills: ['21 Thieving'],
+  // ours: %handelmort_traps_disabled bit 0, the combination door opened for good (quest_totem.rs2)
+  vars: { traps: 'handelmort_traps_disabled' },
   zones: {
     mansion: [2625, 3315, 2645, 3330, 0],
     mansionUp: [2625, 3315, 2645, 3330, 1],
@@ -38,6 +40,7 @@ module.exports = {
     4: [
       ['have:totem', 'finish'],
       ['in:mansionUp', 'chest'],
+      ['!bit:traps:0', 'door'],
       [null, 'stairs'],
     ],
   },

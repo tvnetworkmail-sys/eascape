@@ -4,6 +4,8 @@
 // for the Sphinx) and maps; the step texts follow our journal. Keep your cat following you and the
 // amulet of catspeak on all the way: most people only talk through your cat.
 module.exports = {
+  // ours: each of Bob's chores by its own varbit (ttc_items.rs2 crosses them off the same way)
+  vars: { house: 'twocats_chores_tidyhouse', warm: 'twocats_chores_warmhuman', feed: 'twocats_chores_feedhuman', hair: 'twocats_chores_tidyhuman', garden: 'twocats_chores_tidygarden' },
   quest: 'twocats',
   name: 'A Tail of Two Cats',
   varp: 'twocats_quest',
@@ -38,6 +40,11 @@ module.exports = {
     reldo: { text: 'Ask Reldo in the Varrock palace library about the legend.', npc: 'reldo', at: [3209, 3495, 0], options: ['I have a cat related question.'] },
     bob2: { text: 'Find Bob again and ask him about Robert the Strong.', npc: 'death_growncat_black', at: [2924, 3565, 0], spawned: true },
     sphinx: { text: 'Ask the Sphinx in Sophanem to help Bob remember.', npc: 'ics_little_sphinx', at: [3300, 2784, 0], options: ['Ask the Sphinx for help for Bob.', 'View the cutscene (5 mins 20 secs).'] },
+    bed: { text: "Bob's chores: make the bed in Unferth's house.", loc: 'twocats_bed', at: [2918, 3557, 0] },
+    fire: { text: "Bob's chores: put logs in Unferth's fireplace and light them with a tinderbox.", at: [2918, 3557, 0], items: ['logs', 'tinderbox'] },
+    table: { text: "Bob's chores: put a chocolate cake and a bucket of milk on Unferth's table.", at: [2918, 3557, 0], items: ['cake', 'milk'] },
+    hair: { text: "Bob's chores: cut Unferth's hair with shears until he is bald.", npc: 'twocats_unferth', at: [2918, 3557, 0], items: ['shears'] },
+    garden: { text: "Bob's chores: rake Unferth's patch, plant 4 potato seeds and wait for them to grow.", at: [2918, 3557, 0], items: ['rake', 'dibber', 'seeds'] },
     chores: { text: "Do Bob's chores at Unferth's house: make the bed, light a fire in the fireplace, put a chocolate cake and milk on the table, cut Unferth's hair with shears, and rake the patch and plant 4 potato seeds (wait for them to grow).", loc: 'twocats_bed', at: [2918, 3557, 0], keepAt: true, items: ['logs', 'tinderbox', 'cake', 'milk', 'shears', 'rake', 'dibber', 'seeds'], note: 'Your cat explains each chore ("Ask about the chores Bob set you to do.").' },
     unferth: { text: 'Talk to Unferth to see if he needs anything else.', npc: 'twocats_unferth', at: [2918, 3558, 0] },
     apothecary: { text: 'Ask the Apothecary in Varrock to see Unferth; pick a hat.', npc: 'apothecary', at: [3195, 3404, 0], options: ['Talk about A Tail of Two Cats.', "Doctor's hat."] },
@@ -54,7 +61,14 @@ module.exports = {
     30: [[null, 'reldo']],
     35: [[null, 'bob2']],
     37: [[null, 'sphinx']],
-    40: [[null, 'chores']],
+    40: [
+      ['var:house<^ttc_bed_made', 'bed'],
+      ['var:warm<^ttc_fire_lit', 'fire'],
+      ['!var:feed=^ttc_table_full', 'table'],
+      ['!var:hair=^ttc_hair_bald', 'hair'],
+      ['!var:garden=^ttc_patch_grown', 'garden'],
+      [null, 'chores'],
+    ],
     45: [[null, 'unferth']],
     50: [[null, 'apothecary']],
     55: [[null, 'doctor']],
@@ -63,7 +77,7 @@ module.exports = {
   },
   sections: [
     { title: 'Finding Bob', steps: ['start', 'hild', 'runes', 'bob', 'gertrude', 'reldo', 'bob2', 'sphinx'], items: ['amulet', 'deathRunes'] },
-    { title: 'Looking after Unferth', steps: ['chores', 'unferth', 'apothecary', 'doctor', 'bob3', 'finish'], items: ['logs', 'tinderbox', 'cake', 'milk', 'shears', 'rake', 'dibber', 'seeds', 'robes', 'vial'] },
+    { title: 'Looking after Unferth', steps: ['chores', 'bed', 'fire', 'table', 'hair', 'garden', 'unferth', 'apothecary', 'doctor', 'bob3', 'finish'], items: ['logs', 'tinderbox', 'cake', 'milk', 'shears', 'rake', 'dibber', 'seeds', 'robes', 'vial'] },
   ],
   rewards: ['2 Quest Points', "A doctor's or nurse's hat", 'A present from Unferth: two antique lamps of 2,500 experience and a mouse toy'],
 };
