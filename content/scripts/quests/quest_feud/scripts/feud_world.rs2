@@ -122,7 +122,13 @@ if (%feud_var_mayorsdoor = 0) {
     mes("The door is locked."); // ours
     return;
 }
-~eascape_door_walk;
+// EASCape: a double door, both halves swing open (as walked through, the north half swung the
+// wrong way)
+if (loc_type = feud_closed_door_left) {
+    ~open_double_doors_left(500, door_right_closed, loc_param(open_sound));
+} else {
+    ~open_double_doors_right(500, door_left_closed, loc_param(open_sound));
+}
 
 [oplocu,feud_closed_door_left] @feud_mayor_door_keys;
 [oplocu,feud_closed_door_right] @feud_mayor_door_keys;
@@ -233,7 +239,7 @@ if (inv_freespace(inv) = 0) {
 if_close;
 inv_add(inv, feud_mayors_jewels, 1);
 %feud_var = ^feud_got_jewels;
-~objbox(feud_mayors_jewels, "You remove the jewels from the safe.", 250, 0, divide(^objbox_height, 2));
+~objbox(feud_mayors_jewels, "You remove the jewels from the safe.", 250, 0, -16); // EASCape: -16 centres it (measured)
 
 // ---------------------------------------------------------------- the villagers' pockets
 // %feud_npc_multi turns the villagers into the ones with Lure (1, after the first pocket) and
@@ -263,6 +269,7 @@ if ($s = ^feud_joined | $s = ^feud_distracted | $s = ^feud_knocked_out) {
         %feud_var = ^feud_pickpocket2;
         %feud_npc_multi = 2;
         %feud_distracted = 0;
+        hint_stop;
     } else {
         %feud_var = ^feud_pickpocket3;
     }

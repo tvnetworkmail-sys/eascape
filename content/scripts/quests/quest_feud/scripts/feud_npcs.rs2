@@ -791,12 +791,20 @@ if (~feud_find_villager(10) = false) {
 %feud_var = ^feud_distracted;
 %feud_distracted = 1;
 npc_say("Hey you, camel features! Come here.");
+// EASCape: the villager to rob gets the arrow (OSRS wiki, The Feud: "pickpocket the villager with
+// the flashing arrow above his head")
 if (.npc_find(coord, feud_villager_multi_1, 10, 0) = true) {
-    .npc_say("Excuse me?");
+    @feud_urchin_mark(.npc_uid);
 } else if (.npc_find(coord, feud_villager_multi_2, 10, 0) = true) {
-    .npc_say("Excuse me?");
+    @feud_urchin_mark(.npc_uid);
 } else if (.npc_find(coord, feud_villager_multi_3, 10, 0) = true) {
-    .npc_say("Excuse me?");
+    @feud_urchin_mark(.npc_uid);
+}
+
+[label,feud_urchin_mark](npc_uid $villager)
+if (npc_finduid($villager) = true) {
+    npc_say("Excuse me?");
+    hint_npc;
 }
 
 // the villagers are multi NPCs, whose base type has no options, so npc_huntall skips them; look
@@ -947,7 +955,7 @@ if ($s = ^feud_got_jewels) {
     }
     inv_del(inv, feud_mayors_jewels, 1);
     %feud_given_jewels = 1;
-    ~objbox(feud_mayors_jewels, "You hand Ali the Operator the jewels.", 250, 0, divide(^objbox_height, 2));
+    ~objbox(feud_mayors_jewels, "You hand Ali the Operator the jewels.", 250, 0, -16); // EASCape: -16 centres it (measured)
     ~chatnpc("<p,neutral>Now, your final task is one of the upmost importance. It has come to my attention that there is a traitor in our midst.");
     ~chatplayer("<p,quiz>Oh really?");
     ~chatnpc("<p,neutral>Yes, and I want you to root them out.");
@@ -1291,7 +1299,7 @@ switch_int (~p_choice5("I want a standard kebab, please.", 1, "Could I have an e
             ~chatplayer("<p,neutral>Actually, I might get back to you on the sauce. I'm a bit overburdened as it is.");
         } else {
             inv_add(inv, superhot_kebab_sauce, 1);
-            ~objbox(superhot_kebab_sauce, "Ali the Kebab seller gives you the red hot sauce.", 250, 0, divide(^objbox_height, 2)); // ours: the transcript says only that he gives it
+            ~objbox(superhot_kebab_sauce, "Ali the Kebab seller gives you the red hot sauce.", 250, 0, 36); // EASCape: 36 centres it (measured) // ours: the transcript says only that he gives it
             ~chatnpc("<p,neutral>Just be careful with it, it's potent enough to give a camel the runs.");
             ~chatplayer("<p,happy>Thank you very much.");
         }
