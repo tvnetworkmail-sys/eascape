@@ -1,67 +1,39 @@
-// EASCape: skeletal wyvern drops from the OSRS wiki (Skeletal Wyvern, "Drops", 26 Oct 2026),
-// replacing Void's. Every kill: wyvern bones. Then a pre-roll (granite legs, dragon platelegs,
-// dragon plateskirt, 1/512 each); if none hits, the main table (out of 128).
-// Left out, not in the 2006 game: adamant bolts (3/128), runite bolts (3/128) and the runite
-// crossbow (u) (2/128) are kept as "nothing" so the other chances stay as the wiki has them;
-// the brimstone key, elite clue and draconic visage tertiaries too.
-// Our choices: the herb drop is three rolls on Void's herb table, and the rare drop table is
-// Void's (the wiki's links to OSRS's own).
+// EASCape: skeletal wyvern drops as they were before the boost of 18 June 2007 (the OSRS wiki's
+// Changes: "The drop table was given a boost in value"; it was boosted again in 2014).
+// What they dropped: the RuneScape wiki's page as it stood from January to 12 June 2007
+// (revisions 59736 to 172244): always wyvern bones; 30, 44, 132 or 220 coins, 30 air runes,
+// 30 water runes, 10 chaos runes, 3 law runes, 7 blood runes, 60 noted pure essence, a black
+// sword, a black axe, a gem, a herb and granite legs.
+// How often: 2009scape's table for them (drop_tables.json, npcs 3068-3071), which has those
+// items with those amounts. Its later additions are left out (bolts, snakeskin chaps, an earth
+// battlestaff, 460 coins, an adamant crossbow (u), a lobster, talismans, a defence potion,
+// a granite lobster pouch, the rare drop table, the draconic visage).
+// Ours: the 10 chaos runes take the weight 2009scape gives "10 soul runes" (28), the one row of
+// 10 runes it has, which the 2007 page doesn't list; the gem and herb are Void's gem and herb
+// tables, at 2009scape's gem (20) and herb (48) weights.
 [eascape_drop_skeletal_wyvern]
 table=eascape_drop
 data=kind,0
 data=roll,1
 data=entry,wyvern_bones,1,1,1,null,0
-data=entry,null,0,0,1,eascape_drop_skeletal_wyvern_preroll,512
-
-[eascape_drop_skeletal_wyvern_preroll]
-table=eascape_drop
-data=kind,1
-data=roll,512
-data=entry,granite_legs,1,1,1,null,0
-data=entry,dragon_platelegs,1,1,1,null,0
-data=entry,dragon_plateskirt,1,1,1,null,0
-data=entry,null,0,0,509,eascape_drop_skeletal_wyvern_main,128
+data=entry,null,0,0,1,eascape_drop_skeletal_wyvern_main,420
 
 [eascape_drop_skeletal_wyvern_main]
 table=eascape_drop
 data=kind,1
-data=roll,128
-data=entry,earth_battlestaff,1,1,4,null,0
-data=entry,cert_battlestaff,10,10,3,null,0
-data=entry,rune_axe,1,1,3,null,0
-data=entry,rune_battleaxe,1,1,2,null,0
-data=entry,rune_warhammer,1,1,2,null,0
-data=entry,rune_full_helm,1,1,2,null,0
-data=entry,rune_kiteshield,1,1,2,null,0
-data=entry,airrune,225,225,6,null,0
-data=entry,rune_arrow,36,36,5,null,0
-data=entry,waterrune,150,150,4,null,0
-data=entry,chaosrune,80,80,4,null,0
-data=entry,lawrune,45,45,4,null,0
-data=entry,deathrune,40,40,4,null,0
-data=entry,bloodrune,25,25,4,null,0
-data=entry,null,0,0,6,null,0
-data=entry,soulrune,20,20,1,null,0
-data=entry,null,0,0,7,eascape_drop_skeletal_wyvern_herbs,1
-data=entry,cert_blankrune_high,250,250,8,null,0
-data=entry,cert_magic_logs,35,35,6,null,0
-data=entry,cert_adamantite_bar,10,10,6,null,0
-data=entry,cert_iron_ore,200,200,3,null,0
-data=entry,cert_uncut_ruby,10,10,2,null,0
-data=entry,cert_uncut_diamond,5,5,2,null,0
-data=entry,coins,300,300,12,null,0
-data=entry,lobster,6,6,8,null,0
-data=entry,4doseprayerrestore,2,2,7,null,0
-data=entry,cert_stafforb,75,75,2,null,0
-data=entry,null,0,0,2,null,0
-data=entry,ranarr_seed,3,3,2,null,0
-data=entry,snapdragon_seed,1,1,2,null,0
-data=entry,null,0,0,3,void_drop_rare_drop_table,128
-
-[eascape_drop_skeletal_wyvern_herbs]
-table=eascape_drop
-data=kind,0
-data=roll,1
-data=entry,null,0,0,1,void_drop_herb_drop_table,128
-data=entry,null,0,0,1,void_drop_herb_drop_table,128
-data=entry,null,0,0,1,void_drop_herb_drop_table,128
+data=roll,420
+data=entry,coins,132,132,139,null,0
+data=entry,coins,220,220,36,null,0
+data=entry,coins,30,30,28,null,0
+data=entry,coins,44,44,24,null,0
+data=entry,airrune,30,30,16,null,0
+data=entry,waterrune,30,30,16,null,0
+data=entry,chaosrune,10,10,28,null,0
+data=entry,lawrune,3,3,4,null,0
+data=entry,bloodrune,7,7,16,null,0
+data=entry,cert_blankrune_high,60,60,20,null,0
+data=entry,black_sword,1,1,16,null,0
+data=entry,black_axe,1,1,8,null,0
+data=entry,granite_legs,1,1,1,null,0
+data=entry,null,0,0,20,void_drop_gem_drop_table,128
+data=entry,null,0,0,48,void_drop_herb_drop_table,128
