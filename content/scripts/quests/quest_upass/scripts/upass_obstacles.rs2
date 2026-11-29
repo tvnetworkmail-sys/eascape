@@ -16,6 +16,34 @@ if(coordz(coord) > coordz(loc_coord)) {
     $dir = ^exact_east; 
     $end = movecoord(loc_coord, 1, 0, 0);
 }
+// EASCape: a rock is crossed only to a clear square. From the end of a row of rocks (Trollheim's
+// come in pairs) or a corner, the way above led along the rocks, sideways; cross the other way if
+// that's clear, else say where to stand (ours)
+if (map_blocked($end) = true) {
+    def_int $sx = calc(coordx(loc_coord) - coordx(coord));
+    def_int $sz = calc(coordz(loc_coord) - coordz(coord));
+    if ($dir = ^exact_north | $dir = ^exact_south) {
+        if ($sx > 0 & map_blocked(movecoord(loc_coord, 1, 0, 0)) = false) {
+            $dir = ^exact_east;
+            $end = movecoord(loc_coord, 1, 0, 0);
+        } else if ($sx < 0 & map_blocked(movecoord(loc_coord, -1, 0, 0)) = false) {
+            $dir = ^exact_west;
+            $end = movecoord(loc_coord, -1, 0, 0);
+        }
+    } else {
+        if ($sz > 0 & map_blocked(movecoord(loc_coord, 0, 0, 1)) = false) {
+            $dir = ^exact_north;
+            $end = movecoord(loc_coord, 0, 0, 1);
+        } else if ($sz < 0 & map_blocked(movecoord(loc_coord, 0, 0, -1)) = false) {
+            $dir = ^exact_south;
+            $end = movecoord(loc_coord, 0, 0, -1);
+        }
+    }
+    if (map_blocked($end) = true) {
+        mes("You need to stand in front of the rocks to climb them.");
+        return;
+    }
+}
 p_arrivedelay;
 mes("You climb onto the rock...");
 facesquare(loc_coord);

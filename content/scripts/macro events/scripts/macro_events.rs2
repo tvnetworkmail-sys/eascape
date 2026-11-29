@@ -60,6 +60,11 @@ if (~inzone_coord_pair_table(trawler_game_zones, $coord) = true | ~inzone_coord_
 if (~in_tutorial_island($coord) = true) {
     return(false);
 }
+// ours: not in Recruitment Drive's challenge rooms (an event's teleport took you out mid-room, which
+// broke the room you came back to and lost the run)
+if (~rcd_in_grounds($coord) = true) {
+    return(false);
+}
 if (~inzone_coord_pair_table(games_room_zones, $coord) = true) { // https://runescape.salmoneus.net/forums/topic/244971-no-random-events/ Not sure about '04 - 07' but in '08 they weren't allowed. Were updated to be allowed in 2009.
     return(false);
 }

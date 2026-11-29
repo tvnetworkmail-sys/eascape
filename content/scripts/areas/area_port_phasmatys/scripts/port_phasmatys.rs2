@@ -22,7 +22,10 @@ return(false);
 def_boolean $leaving = ~ahoy_barrier_inside;
 if ($leaving = false) {
     if (%ahoy_questvar >= 8) {
-        mes("All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens. However, you have done the ghosts of our town a service that surpasses all values, so you may pass without charge.");
+        // EASCape: split over three lines; as one it ran off the chatbox
+        mes("All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens.");
+        mes("However, you have done the ghosts of our town a service that surpasses");
+        mes("all values, so you may pass without charge.");
     } else if (inv_total(inv, ectotoken) < 2) {
         mes("All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens.");
         mes("You need to go to the Temple and earn some. Talk to the disciples - they will tell you how.");

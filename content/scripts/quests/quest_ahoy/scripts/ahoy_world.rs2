@@ -403,3 +403,16 @@ anim(human_dig, 0);
 p_delay(2);
 ~ahoy_give(ahoy_book_of_haricanto);
 ~objbox(ahoy_book_of_haricanto, "You unearth the Book of Haricanto.", 250, 0, divide(^objbox_height, 2));
+
+// ---------------------------------------------------------------- the bedsheet
+// worn only inside Port Phasmatys (the OSRS wiki's Bedsheet: "I'll only wear the bedsheet inside
+// Port Phasmatys."); ours: the town as its map square, 3648-3711 by 3456-3519
+[opheld2,ahoy_bedsheet] @ahoy_bedsheet_wear;
+[opheld2,ahoy_bedsheetgreen] @ahoy_bedsheet_wear;
+
+[label,ahoy_bedsheet_wear]
+if (inzone(0_57_54_0_0, 3_57_54_63_63, coord) = false) {
+    mes("I'll only wear the bedsheet inside Port Phasmatys.");
+    return;
+}
+~equip(last_slot);
