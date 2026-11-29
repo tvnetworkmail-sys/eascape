@@ -15,6 +15,12 @@
 [if_button,staff_spells:ssb13] @set_autocast_spell(^water_wave);
 [if_button,staff_spells:ssb14] @set_autocast_spell(^earth_wave);
 [if_button,staff_spells:ssb15] @set_autocast_spell(^fire_wave);
+[if_button,inter_233:com_0] @set_autocast_spell(^magic_dart);
+[if_button,inter_233:com_1] @set_autocast_spell(^wind_wave);
+[if_button,inter_233:com_2] @set_autocast_spell(^water_wave);
+[if_button,inter_233:com_3] @set_autocast_spell(^earth_wave);
+[if_button,inter_233:com_4] @set_autocast_spell(^fire_wave);
+[if_button,inter_233:com_49] @autocast_cancel;
 
 [label,open_autocast_interface]
 if_close;
@@ -28,9 +34,17 @@ if (inv_getobj(worn, ^wearpos_rhand) = staff_of_zaros & %alternate_spells = 1) {
     if_settab(questscroll_itgronigen, 0);
     return;
 }
+// EASCape: the slayer staff shows its own list, Magic Dart and the four Wave spells (the 377
+// interface inter_233, "Select a Combat Spell", whose first button checks for the slayer staff)
+if (inv_getobj(worn, ^wearpos_rhand) = slayer_staff & %alternate_spells = 0) {
+    if_settab(inter_233, 0);
+    return;
+}
 if_settab(staff_spells, 0);
 
-[if_button,staff_spells:cancelspell]
+[if_button,staff_spells:cancelspell] @autocast_cancel;
+
+[label,autocast_cancel]
 if_close;
 if (p_finduid(uid) = true) {
     ~initalltabs;
