@@ -51,9 +51,22 @@ if (inv_total(worn, $obj) > 0) {
 // ---------------------------------------------------------------- coming and going
 // The room's window opens as you arrive and closes as you go (Void entered/exited).
 // (a map square's trigger is for all its floors; the window opens two ticks after you arrive, as the
-// client clears it while it loads the new map)
-[mapzone,0_52_150] weakqueue(mta_arrive, 2, 0);
-[mapzone,0_52_151] weakqueue(mta_arrive, 2, 0);
+// client clears it while it loads the new map). Ours: you're in the room, with its timer going, as
+// you arrive; only the window waits, on a queue a click doesn't clear (a weak queue was cleared by
+// any click in those two ticks, so the room never started and kept nothing back as you left).
+[mapzone,0_52_150] ~mta_enter;
+[mapzone,0_52_151] ~mta_enter;
+
+[proc,mta_enter]
+def_int $room = ~mta_room(coord);
+if ($room = ^mta_room_none) return;
+%mta_room_in = $room;
+switch_int ($room) {
+    case ^mta_room_alch : softtimer(mta_alch_window, 5);
+    case ^mta_room_ench : softtimer(mta_ench_window, 5);
+    case ^mta_room_grave : softtimer(mta_grave_bones, ^mta_grave_interval);
+}
+queue(mta_arrive, 2, 0);
 
 [queue,mta_arrive]
 ~mta_arrive;
@@ -61,10 +74,10 @@ if (inv_total(worn, $obj) > 0) {
 [mapzoneexit,0_52_150] ~mta_depart;
 [mapzoneexit,0_52_151] ~mta_depart;
 
+// the room's window (only if you're still in that room)
 [proc,mta_arrive]
 def_int $room = ~mta_room(coord);
-if ($room = ^mta_room_none) return;
-%mta_room_in = $room;
+if ($room = ^mta_room_none | $room ! %mta_room_in) return;
 switch_int ($room) {
     case ^mta_room_tele :
         if_openoverlay(inter_340);
@@ -72,15 +85,12 @@ switch_int ($room) {
     case ^mta_room_alch :
         if_openoverlay(inter_336);
         ~mta_alch_refresh;
-        softtimer(mta_alch_window, 5);
     case ^mta_room_ench :
         if_openoverlay(inter_337);
         ~mta_ench_refresh;
-        softtimer(mta_ench_window, 5);
     case ^mta_room_grave :
         if_openoverlay(inter_338);
         ~mta_grave_refresh;
-        softtimer(mta_grave_bones, ^mta_grave_interval);
 }
 
 [proc,mta_depart]
