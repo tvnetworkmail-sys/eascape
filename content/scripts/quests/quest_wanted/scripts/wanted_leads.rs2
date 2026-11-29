@@ -87,7 +87,11 @@ return(true);
 switch_int (~p_choice2_header("Solus Dellagar.", 1, "Something else.", 2, "What would you like to talk about?")) {
     case 1 :
         ~chatplayer("<p,quiz>I'm looking for Solus Dellagar.");
-        ~wanted_savant("<p,neutral><displayname>, question Lord Daquarius in Taverley Dungeon first; what he knows will tell us what to ask this mage."); // ours
+        if (%wanted_daquarius_hint = ^wanted_daq_talked) {
+            ~wanted_savant("<p,neutral><displayname>, Lord Daquarius hasn't told us anything yet. Make him talk first; remember, he cares only for his men."); // ours
+        } else {
+            ~wanted_savant("<p,neutral><displayname>, question Lord Daquarius in Taverley Dungeon first; what he knows will tell us what to ask this mage."); // ours
+        }
     case 2 : @rcu_zmmy_mage1_edge_post_quest_menu;
 }
 

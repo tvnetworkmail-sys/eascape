@@ -55,7 +55,10 @@ switch_int ($s) {
     case ^wanted_deputised : $next = "@dbl@Sir Amik deputised me to find Solus Dellagar. I should|@dbl@go and speak to Sir Tiffy for advice on finding this|@dbl@Solus character...";
     case ^wanted_commorb : $next = "@dbl@Sir Tiffy gave me a @dre@CommOrb@dbl@. I should contact @dre@Savant@dbl@|@dbl@with it.";
     case ^wanted_investigating :
-        if (%wanted_daquarius_hint ! ^wanted_daq_told) {
+        if (%wanted_daquarius_hint = ^wanted_daq_talked) {
+            // ours: what Savant said of him, as a step
+            $next = "@dre@Lord Daquarius@dbl@ won't tell me anything. He cares only for|@dbl@his men: if I kill one of his @dre@Black Knights@dbl@ in front of|@dbl@him, he may talk. Then the @dre@Mage of Zamorak@dbl@ in Varrock.";
+        } else if (%wanted_daquarius_hint ! ^wanted_daq_told) {
             $next = "@dbl@Savant sent me records of two people who saw Solus. I|@dbl@should question @dre@Lord Daquarius@dbl@ in Taverley Dungeon first,|@dbl@then the @dre@Mage of Zamorak@dbl@ in Varrock.";
         } else if (%wanted_zammy_mage_hint = ^wanted_mage_price) {
             $next = "@dbl@Lord Daquarius said Solus left some fur behind. The|@dre@Mage of Zamorak@dbl@ in Varrock wants @dre@20 rune essence@dbl@ for|@dbl@what he knows.";

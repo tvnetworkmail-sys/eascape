@@ -28,6 +28,7 @@ module.exports = {
     amik2: { text: 'Report to Sir Amik Varze for orders.', npc: 'sir_amik_varze', at: [2960, 3336, 2], options: ["Sure, I'll help you!"] },
     tiffy2: { text: 'Ask Sir Tiffy for advice on finding Solus; he makes you a CommOrb from a law rune, an enchanted gem and molten glass (or sells one for 10,000 coins).', npc: 'rd_teleporter_guy', at: [2997, 3373, 0], items: ['orbParts'] },
     savant: { text: 'Use the CommOrb to contact Savant.', at: [2997, 3373, 0], items: ['commorb'] },
+    daqKnight: { text: 'Lord Daquarius won\'t talk. Kill one of the Black Knights in his room, then talk to him again.', npc: 'lord_daquarius', at: [2892, 9680, 0] },
     leads: { text: 'Question Lord Daquarius in Taverley Dungeon about Solus Dellagar first; then the Mage of Zamorak in Varrock (he wants 20 rune essence).', npc: 'lord_daquarius', at: [2892, 9680, 0], items: ['essence', 'commorb'], options: ['Solus Dellagar.'] },
     mage: { text: 'Ask the Mage of Zamorak in Varrock about Solus Dellagar.', npc: 'rcu_zammy_mage1_edge', at: [3260, 3383, 0], items: ['essence'], options: ['Solus Dellagar.'] },
     hunt: { text: 'Scan for Solus in Canifis with the CommOrb. Each time he teleports away, follow the clue item Savant pulls from his teleport to the next place and scan again, until he is trapped in the rune essence mine.', at: [3510, 3479, 0], items: ['commorb'] },
@@ -44,6 +45,7 @@ module.exports = {
     5: [[null, 'savant']],
     6: [
       ['var:daq=^wanted_daq_told', 'mage'],
+      ['var:daq=^wanted_daq_talked', 'daqKnight'],
       [null, 'leads'],
     ],
     7: [[null, 'hunt']],
@@ -55,7 +57,7 @@ module.exports = {
   },
   sections: [
     { title: 'Starting off', steps: ['start', 'amik', 'tiffy', 'amik2', 'tiffy2', 'savant'], items: ['orbParts'] },
-    { title: 'Solus Dellagar', steps: ['leads', 'mage', 'hunt', 'aubury', 'fight', 'finish'], items: ['essence'] },
+    { title: 'Solus Dellagar', steps: ['leads', 'daqKnight', 'mage', 'hunt', 'aubury', 'fight', 'finish'], items: ['essence'] },
   ],
   rewards: ['1 Quest Point', '5,000 Slayer experience'],
 };
