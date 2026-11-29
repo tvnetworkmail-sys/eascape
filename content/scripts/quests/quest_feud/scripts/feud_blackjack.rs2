@@ -1,0 +1,224 @@
+// EASCape: blackjacking in Pollnivneach, the reward of The Feud ("The ability to pickpocket
+// villagers, bandits, and Menaphite thugs in Pollnivneach": OSRS wiki, The Feud). The RS wiki has
+// the bandits and thugs with Talk-to, Attack, Pickpocket, Lure, Knock-Out from April 2005, and the
+// 377 cache gives them those options (feud_arabian_guard1_2, feud_arabian_guard2_2,
+// feud_egyptian_doorman_2) when %feud_npc_multi is 2, as it is from the quest's blackjack lesson on.
+// The bandits' Pickpocket is on every one of their types (as the RS wiki's "Before The Feud").
+//
+// How it works (OSRS wiki, Blackjack and Bandit (Pollnivneach); RS wiki, Blackjacks and Menaphite
+// Thug): Lure leads the NPC away; Knock-Out needs a blackjack, no other of the same kind in sight
+// and no fight going on; the chance is a roll on Thieving (80-240 for the gangs, 180-240 for the
+// villagers); it knocks the NPC out for a moment, and the next two pickpockets (one for a villager)
+// can't fail. A failed knock-out sets a bandit or thug on you ("I will kill you for that!").
+// Words are the wikis' transcripts (Transcript:Bandit (Pollnivneach), Transcript:Menaphite Thug)
+// unless marked ours. The quest's own steps (the villagers before the third pocket) stay in
+// feud_world.rs2.
+
+// ---------------------------------------------------------------- the gangs' ops (on the multi base types)
+[opnpc3,feud_arabian_guard_multi] @feud_gang_pickpocket("bandit");
+[opnpc3,feud_arabian_guard2_multi] @feud_gang_pickpocket("bandit");
+[opnpc3,feud_egyptian_doorman_multi] @feud_gang_pickpocket("Menaphite");
+[opnpc4,feud_arabian_guard_multi] @feud_gang_lure;
+[opnpc4,feud_arabian_guard2_multi] @feud_gang_lure;
+[opnpc4,feud_egyptian_doorman_multi] @feud_gang_lure;
+[opnpc5,feud_arabian_guard_multi] @feud_gang_knockout("bandit");
+[opnpc5,feud_arabian_guard2_multi] @feud_gang_knockout("bandit");
+[opnpc5,feud_egyptian_doorman_multi] @feud_gang_knockout("Menaphite");
+// the visible types too, in case the engine hands us one of them
+[opnpc3,feud_arabian_guard1_1] @feud_gang_pickpocket("bandit");
+[opnpc3,feud_arabian_guard1_2] @feud_gang_pickpocket("bandit");
+[opnpc3,feud_arabian_guard2_1] @feud_gang_pickpocket("bandit");
+[opnpc3,feud_arabian_guard2_2] @feud_gang_pickpocket("bandit");
+[opnpc3,feud_egyptian_doorman_2] @feud_gang_pickpocket("Menaphite");
+[opnpc4,feud_arabian_guard1_2] @feud_gang_lure;
+[opnpc4,feud_arabian_guard2_2] @feud_gang_lure;
+[opnpc4,feud_egyptian_doorman_2] @feud_gang_lure;
+[opnpc5,feud_arabian_guard1_2] @feud_gang_knockout("bandit");
+[opnpc5,feud_arabian_guard2_2] @feud_gang_knockout("bandit");
+[opnpc5,feud_egyptian_doorman_2] @feud_gang_knockout("Menaphite");
+
+[label,feud_gang_pickpocket](string $who)
+// the thugs' Pickpocket only shows once %feud_npc_multi is 2 (the cache's feud_egyptian_doorman_1 has none)
+if (npc_type = feud_egyptian_doorman_multi & %feud_npc_multi < 2) return;
+if (%feud_bj_until > map_clock & %feud_bj_picks > 0) {
+    db_find(pickpocket:npc, npc_type);
+    def_dbrow $data = db_findnext;
+    if ($data = null) return;
+    def_string $pocket = db_getfield($data, pickpocket:pocket, 0);
+    if (~feud_bj_check(db_getfield($data, pickpocket:level, 0), "pick the <$pocket>", 3) = false) return;
+    def_namedobj $coins;
+    def_int $min;
+    def_int $max;
+    def_int $weight;
+    $coins, $min, $max, $weight = db_getfield($data, pickpocket:loot, 0);
+    ~feud_bj_sure_pick($coins, $min, db_getfield($data, pickpocket:experience, 0), "<$who>'s");
+    return;
+}
+@attempt_pick_pocket(npc_type);
+
+[label,feud_gang_lure]
+if (%feud_npc_multi < 2) return;
+~chatplayer("<p,neutral>Psst. Come here, I want to show you something.");
+// ours: no source says when they aren't fooled; not while you're fighting
+if (add(%lastcombat, 8) > map_clock) {
+    ~chatnpc("<p,angry>Go away! I'm busy.");
+    return;
+}
+~chatnpc("<p,quiz>What is it?");
+~chatplayer("<p,happy>It's a surprise! Follow me.");
+npc_setmode(playerfollow);
+
+[label,feud_gang_knockout](string $who)
+if (%feud_npc_multi < 2) return;
+if (~feud_wielding_blackjack = false) {
+    if (npc_type = feud_egyptian_doorman_multi) ~chatplayer("<p,neutral>I need a different weapon to do this. I want to knock them out, not murder them.");
+    else ~chatplayer("<p,neutral>I need a different weapon to do this. I want to knock them out, not kill them.");
+    return;
+}
+db_find(pickpocket:npc, npc_type);
+def_dbrow $data = db_findnext;
+if ($data = null) return;
+if (~feud_bj_check(db_getfield($data, pickpocket:level, 0), "knock out the <$who>", 5) = false) return; // ours: the wikis give the pickpocket level
+if (add(%lastcombat, 8) > map_clock) {
+    mes("You can't knock-out the <$who> during combat."); // OSRS wiki, Bandit (Pollnivneach)
+    return;
+}
+if (~feud_bj_seen = true) {
+    mes("Perhaps I shouldn't do this just yet. I think another <$who> will see me.");
+    return;
+}
+anim(human_blunt_pound, 0);
+p_delay(0);
+if (stat_random(thieving, 80, 240) = false) {
+    // RS wiki, Menaphite Thug: "the Menaphite thug says, 'I will kill you for that!'"; it attacks
+    npc_say("I will kill you for that!");
+    %feud_bj_until = 0; // awake now: the wake-up below mustn't call off the attack
+    %feud_bj_picks = 0;
+    npc_setmode(opplayer2);
+    return;
+}
+// the wikis' trivia: the thug's knock-out says "bandit" too
+mes("You smack the bandit over the head and render them unconscious.");
+stat_advance(thieving, 100); // both wikis: 10 xp for knocking out a bandit or thug
+~feud_bj_down(2);
+
+// ---------------------------------------------------------------- the villagers after the quest
+// called from feud_world.rs2 once the quest's third pocket is picked (%feud_var >= ^feud_pickpocket3).
+// Villager values: level 30, 8 xp and 5 coins a pocket (Void, thieving.tables.toml "villager" and
+// pollnivneach.drops.toml); knock-out 180-240 and no xp for it, and only the first pocket after it
+// is sure; a failed knock-out does 100 life points (RS wiki, Villager: 10 of our hitpoints). The
+// wikis say they can only be robbed this way after the quest.
+[label,feud_villager_bj_pickpocket]
+if (~feud_bj_check(30, "pick the villager's pocket", 3) = false) return;
+if (%feud_bj_until > map_clock & %feud_bj_picks > 0) {
+    ~feud_bj_sure_pick(coins, 5, 80, "villager's");
+    return;
+}
+mes("You attempt to pick the villager's pocket.");
+anim(human_pickpocket, 0);
+p_delay(1);
+npc_say("I know your tricks, thief.");
+p_delay(0);
+npc_say("You won't get my purse.");
+@feud_villager_caught;
+
+[label,feud_villager_bj_lure]
+~chatplayer("<p,neutral>Psst. Come here, I want to show you something");
+~chatnpc("<p,quiz>What is it?");
+~chatplayer("<p,happy>It's a surprise! Follow me.");
+npc_setmode(playerfollow);
+
+[label,feud_villager_bj_knockout]
+if (~feud_bj_check(30, "knock out the villager", 5) = false) return;
+anim(human_blunt_pound, 0);
+p_delay(0);
+if (stat_random(thieving, 180, 240) = false) {
+    npc_say("What are you playing at?"); // RS wiki, Blackjacks
+    npc_setmode(playerface);
+    ~damage_self(10);
+    npc_setmode(null);
+    return;
+}
+mes("You smack the villager over the head and render them unconscious."); // ours, as the bandit's
+~feud_bj_down(1);
+
+// ---------------------------------------------------------------- shared
+[proc,feud_wielding_blackjack]()(boolean)
+def_obj $weapon = inv_getobj(worn, ^wearpos_rhand);
+if ($weapon = blackjack_oak | $weapon = blackjack_willow) return(true);
+return(false);
+
+[proc,feud_bj_check](int $level, string $what, int $op)(boolean)
+if (map_members = ^false) {
+    mes(^mes_members_thieving);
+    return(false);
+}
+if (stat(thieving) < $level) {
+    ~mesbox("You need level <tostring($level)> thieving to <$what>.");
+    return(false);
+}
+if (%stunned > map_clock) return(false);
+if (%action_delay > map_clock) {
+    p_opnpc($op); // try again when ready, as attempt_pick_pocket does
+    return(false);
+}
+return(true);
+
+// knocked out: down for ^feud_bj_out_ticks, with $picks sure pickpockets
+[proc,feud_bj_down](int $picks)
+npc_setmode(none); // lies still (not npc_delay: a delayed npc can't be clicked)
+npc_anim(stunned_blackjack, 0);
+npc_say("Zzzzzz");
+%feud_bj_until = add(map_clock, ^feud_bj_out_ticks);
+%feud_bj_picks = $picks;
+%action_delay = add(map_clock, 2); // RS wiki: 1.2 seconds per action
+npc_queue(15, 0, ^feud_bj_out_ticks);
+
+// a sure pickpocket from a knocked-out NPC: the bending-down (bury) animation (OSRS wiki, Blackjack)
+[proc,feud_bj_sure_pick](namedobj $coins, int $count, int $xp, string $whose)
+if (inv_freespace(inv) = 0 & inv_total(inv, $coins) = 0) {
+    mes("You don't have enough inventory space."); // ours
+    return;
+}
+%feud_bj_picks = sub(%feud_bj_picks, 1);
+anim(human_pickupfloor, 0);
+sound_synth(pick, 1, 0);
+inv_add(inv, $coins, $count);
+stat_advance(thieving, $xp);
+mes("You pick the <$whose> pocket.");
+%action_delay = add(map_clock, 2);
+
+// is another of the same gang in sight? (OSRS wiki: "If the player has line of sight to a second
+// bandit ... they will be unable to"; ours: within 10 squares)
+[proc,feud_bj_seen]()(boolean)
+def_npc_uid $me = npc_uid;
+if (npc_type = feud_egyptian_doorman_multi) {
+    .npc_findall(coord, feud_egyptian_doorman_multi, 10, ^vis_lineofsight);
+    while (.npc_findnext = true) {
+        if (.npc_uid ! $me) return(true);
+    }
+    return(false);
+}
+.npc_findall(coord, feud_arabian_guard_multi, 10, ^vis_lineofsight);
+while (.npc_findnext = true) {
+    if (.npc_uid ! $me) return(true);
+}
+.npc_findall(coord, feud_arabian_guard2_multi, 10, ^vis_lineofsight);
+while (.npc_findnext = true) {
+    if (.npc_uid ! $me) return(true);
+}
+return(false);
+
+// the knocked-out NPC lies still, then gets up
+[ai_queue15,feud_arabian_guard_multi] @feud_bj_wake;
+[ai_queue15,feud_arabian_guard2_multi] @feud_bj_wake;
+[ai_queue15,feud_egyptian_doorman_multi] @feud_bj_wake;
+[ai_queue15,feud_villager_multi_1] @feud_bj_wake;
+[ai_queue15,feud_villager_multi_2] @feud_bj_wake;
+[ai_queue15,feud_villager_multi_3] @feud_bj_wake;
+
+[label,feud_bj_wake]
+if (%feud_bj_until = 0 | %feud_bj_until > map_clock) return; // woken by a failed knock-out, or knocked out again meanwhile (another queue will wake it)
+%feud_bj_picks = 0;
+npc_setmode(null);
+npc_say("Arghh my head.");

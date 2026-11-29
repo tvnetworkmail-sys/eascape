@@ -256,6 +256,10 @@ inv_add(inv, feud_mayors_jewels, 1);
 
 [label,feud_villager_pickpocket]
 def_int $s = %feud_var;
+// EASCape: after the third pocket, blackjacking (feud_blackjack.rs2)
+if ($s >= ^feud_pickpocket3) {
+    @feud_villager_bj_pickpocket;
+}
 mes("You attempt to pick the villager's pocket.");
 anim(human_pickpocket, 0);
 p_delay(1);
@@ -273,10 +277,6 @@ if ($s = ^feud_joined | $s = ^feud_distracted | $s = ^feud_knocked_out) {
     } else {
         %feud_var = ^feud_pickpocket3;
     }
-    return;
-}
-if ($s >= ^feud_pickpocket3) {
-    mes("You pick the villager's pocket, but find nothing of value."); // ours: no source has their loot
     return;
 }
 if ($s = ^feud_pickpocket1 | $s = ^feud_pickpocket2 | $s = ^feud_lured) {
@@ -305,6 +305,7 @@ npc_setmode(null);
 [opnpc4,feud_villager_3_3] @feud_villager_lure;
 
 [label,feud_villager_lure]
+if (%feud_var >= ^feud_pickpocket3) @feud_villager_bj_lure; // EASCape: after the quest's pockets (feud_blackjack.rs2)
 if (%feud_var ! ^feud_pickpocket2 & %feud_var ! ^feud_lured) {
     mes("I've no reason to lure anyone away right now."); // ours
     return;
@@ -325,6 +326,7 @@ if ($weapon ! blackjack_oak & $weapon ! blackjack_willow) {
     mes("You need to be wielding a blackjack to knock someone out."); // ours
     return;
 }
+if (%feud_var >= ^feud_pickpocket3) @feud_villager_bj_knockout; // EASCape: after the quest's pockets (feud_blackjack.rs2)
 if (%feud_var ! ^feud_lured) {
     mes("You need to Lure this villager somewhere quiet first."); // ours: only a lured villager, somewhere quiet
     return;
@@ -337,18 +339,7 @@ npc_setmode(null);
 mes("You knock the villager out."); // ours
 %feud_var = ^feud_knocked_out;
 
-// the gangs' pockets (op3) and the later blackjack options aren't part of the 2005 town (ours)
-[opnpc3,feud_arabian_guard1_1] mes("They're watching you too closely.");
-[opnpc3,feud_arabian_guard1_2] mes("They're watching you too closely.");
-[opnpc3,feud_arabian_guard2_1] mes("They're watching you too closely.");
-[opnpc3,feud_arabian_guard2_2] mes("They're watching you too closely.");
-[opnpc3,feud_egyptian_doorman_2] mes("They're watching you too closely.");
-[opnpc4,feud_arabian_guard1_2] mes("They're watching you too closely.");
-[opnpc4,feud_arabian_guard2_2] mes("They're watching you too closely.");
-[opnpc4,feud_egyptian_doorman_2] mes("They're watching you too closely.");
-[opnpc5,feud_arabian_guard1_2] mes("They're watching you too closely.");
-[opnpc5,feud_arabian_guard2_2] mes("They're watching you too closely.");
-[opnpc5,feud_egyptian_doorman_2] mes("They're watching you too closely.");
+// the gangs' Pickpocket, Lure and Knock-Out: feud_blackjack.rs2
 
 // ---------------------------------------------------------------- the two fights
 // ours: each player's champion is their own, as with Mountain Daughter's Kendal
@@ -439,12 +430,3 @@ anim(emote_cheer, 0);
 [opnpc3,feud_villager_multi_3] @feud_villager_pickpocket;
 [opnpc4,feud_villager_multi_3] @feud_villager_lure;
 [opnpc5,feud_villager_multi_3] @feud_villager_knockout;
-[opnpc3,feud_arabian_guard_multi] mes("They're watching you too closely.");
-[opnpc4,feud_arabian_guard_multi] mes("They're watching you too closely.");
-[opnpc5,feud_arabian_guard_multi] mes("They're watching you too closely.");
-[opnpc3,feud_arabian_guard2_multi] mes("They're watching you too closely.");
-[opnpc4,feud_arabian_guard2_multi] mes("They're watching you too closely.");
-[opnpc5,feud_arabian_guard2_multi] mes("They're watching you too closely.");
-[opnpc3,feud_egyptian_doorman_multi] mes("They're watching you too closely.");
-[opnpc4,feud_egyptian_doorman_multi] mes("They're watching you too closely.");
-[opnpc5,feud_egyptian_doorman_multi] mes("They're watching you too closely.");
