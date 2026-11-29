@@ -23,6 +23,17 @@
 [advancestat,farming] @levelup(enum(int, stat, stats, ^farming));
 
 [label,levelup](stat $stat)
+// EASCape: a level from a quest's own reward comes as the quest complete scroll opens; the box
+// would close the scroll, so then only the message and the fireworks show (the quest's jingle plays)
+if (%quest_scroll_open = 1) {
+    def_dbrow $row = ~levelup_row($stat);
+    if ($row ! null) mes(db_getfield($row, levelup:message, 0));
+    spotanim_pl(levelup_anim, 124, 0);
+    return;
+}
+@levelup_show($stat);
+
+[label,levelup_show](stat $stat)
 db_find(levelup:stat, $stat);
 def_dbrow $unlock_row = db_findnext;
 if ($unlock_row = null) {
@@ -67,3 +78,13 @@ jump(~levelup_unlocks($stat));
 
 [debugproc,sl]
 stat_advance(farming, 250000);
+
+
+[proc,levelup_row](stat $stat)(dbrow)
+db_find(levelup:stat, $stat);
+return(db_findnext);
+
+// quests.rs2 sets %quest_scroll_open as a quest complete scroll opens; the quest's level-ups run
+// in the next tick, and this clears it a few ticks later
+[queue,quest_scroll_open_clear]
+%quest_scroll_open = 0;
