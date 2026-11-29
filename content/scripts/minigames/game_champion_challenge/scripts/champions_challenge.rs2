@@ -300,11 +300,15 @@ if (~champ_items_allowed(false) = false) return;
 // Challenge: the Ghoul Champion, a weapon and nothing else; the Lesser Demon Champion, nothing
 // worn; Leon D'Cour, nothing but what you wear). Not checked: the materials to make weapons or
 // armour, which the OSRS wiki adds for the Lesser Demon Champion.
+// The challenge's own scroll may always be carried: it goes only once its champion is beaten.
 [proc,champ_items_allowed](boolean $fight)(boolean)
 def_int $worn = sub(inv_size(worn), inv_freespace(worn));
+def_int $carried = sub(inv_size(inv), inv_freespace(inv));
+def_namedobj $scroll = ~champ_scroll(%champ_arranged);
+if ($scroll ! null & inv_total(inv, $scroll) > 0) $carried = sub($carried, 1);
 if (%champ_arranged = ^champ_ghoul) {
     if (inv_getobj(worn, ^wearpos_rhand) ! null) $worn = sub($worn, 1);
-    if ($worn > 0 | inv_freespace(inv) < inv_size(inv)) {
+    if ($worn > 0 | $carried > 0) {
         ~champ_rule_line($fight, "<p,neutral>I believe I mentioned you're only allowed to take Weapons into this duel.");
         return(false);
     }
@@ -314,7 +318,7 @@ if (%champ_arranged = ^champ_ghoul) {
         return(false);
     }
 } else if (%champ_arranged = ^champ_leon) {
-    if (inv_freespace(inv) < inv_size(inv)) {
+    if ($carried > 0) {
         ~champ_rule_line($fight, "<p,neutral>I believe I mentioned you're not allowed to take any items except those you're wearing into this duel.");
         return(false);
     }
