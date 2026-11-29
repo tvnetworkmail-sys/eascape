@@ -94,6 +94,7 @@ import { fromBase37, toBase37, toSafeName } from '#/util/JString.js';
 import LinkList from '#/datastruct/LinkList.js';
 import { printDebug, printError, printInfo, printWarning } from '#/util/Logger.js';
 import OnDemand from './OnDemand.js';
+import ObjModelBounds from '#/cache/graphics/ObjModelBounds.js';
 import { ObjDelayedRequest } from './entity/ObjDelayedRequest.js';
 import DbTableIndex from '#/cache/config/DbTableIndex.js';
 import VarBitType from '#/cache/config/VarBitType.js';
@@ -209,6 +210,7 @@ class World {
 
     reload(clearInvs: boolean = true): void {
         OnDemand.reloadCache();
+        ObjModelBounds.reset(); // EASCape: the item boxes' model sizes come from the new cache
 
         VarPlayerType.load('data/pack');
         VarBitType.load('data/pack');
