@@ -328,6 +328,7 @@ export const enum ScriptOpcode {
     OC_WEARPOS2,
     OC_WEARPOS3,
     OC_WEIGHT,
+    OC_2DBOUNDS, // EASCape: where if_setobject draws an obj's model, so the item boxes can centre it
 
     // Inventory ops (4300-4399)
     BOTH_DROPSLOT = 4300,
@@ -795,6 +796,7 @@ export const ScriptOpcodeMap: Map<string, number> = new Map([
     ['OC_WEARPOS2', ScriptOpcode.OC_WEARPOS2],
     ['OC_WEARPOS3', ScriptOpcode.OC_WEARPOS3],
     ['OC_WEIGHT', ScriptOpcode.OC_WEIGHT],
+    ['OC_2DBOUNDS', ScriptOpcode.OC_2DBOUNDS],
 
     ['BOTH_DROPSLOT', ScriptOpcode.BOTH_DROPSLOT],
     ['BOTH_MOVEINV', ScriptOpcode.BOTH_MOVEINV],

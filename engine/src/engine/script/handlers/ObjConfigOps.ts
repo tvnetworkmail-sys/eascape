@@ -1,4 +1,5 @@
 import ObjType from '#/cache/config/ObjType.js';
+import ObjModelBounds from '#/cache/graphics/ObjModelBounds.js';
 import { ParamHelper } from '#/cache/config/ParamHelper.js';
 import ParamType from '#/cache/config/ParamType.js';
 import { ScriptOpcode } from '#/engine/script/ScriptOpcode.js';
@@ -38,6 +39,19 @@ const ObjConfigOps: CommandHandlers = {
 
     [ScriptOpcode.OC_WEIGHT]: state => {
         state.pushInt(check(state.popInt(), ObjTypeValid).weight);
+    },
+
+    // EASCape: the box an obj's model covers when if_setobject draws it at $scale, in pixels from
+    // the model component's centre: minx, miny, maxx, maxy (all 0 if the model isn't known)
+    [ScriptOpcode.OC_2DBOUNDS]: state => {
+        const [objId, scale] = state.popInts(2);
+
+        const objType: ObjType = check(objId, ObjTypeValid);
+        const bounds = ObjModelBounds.get(objType.id, scale) ?? [0, 0, 0, 0];
+        state.pushInt(bounds[0]);
+        state.pushInt(bounds[1]);
+        state.pushInt(bounds[2]);
+        state.pushInt(bounds[3]);
     },
 
     [ScriptOpcode.OC_WEARPOS]: state => {
