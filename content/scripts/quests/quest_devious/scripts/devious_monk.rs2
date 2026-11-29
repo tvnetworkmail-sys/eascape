@@ -180,6 +180,12 @@ if (last_useitem ! rcu_pouch_large) {
     ~displaymessage(^dm_default);
     return;
 }
+// the quest needs 50 Runecrafting (both wikis), the level a large pouch needs; ours: checked here,
+// where the pouch is used
+if (stat(runecraft) < ^devious_runecraft) {
+    mes("You need a Runecrafting level of <tostring(^devious_runecraft)> to use a large pouch."); // ours
+    return;
+}
 if (%large_essence_pouch > 0) {
     mes("You should empty the pouch first."); // ours
     return;
