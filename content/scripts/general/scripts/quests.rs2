@@ -23,6 +23,8 @@ if ($random < 32) {       // The least common music that plays when completing a
     midi_jingle("quest complete 1");
 }
 ~update_questpoints;
+%quest_scroll_open = 1; // EASCape: the quest's own level-ups don't close the scroll (levelup.rs2)
+queue(quest_scroll_open_clear, 3, 0);
 // Send Quest Scroll
 switch_component ($component) {
     // EASCape: Observatory and Gertrude's Cat use the usual scroll: in the 377 cache the
