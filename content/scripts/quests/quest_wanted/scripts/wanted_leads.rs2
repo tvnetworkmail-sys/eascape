@@ -82,6 +82,15 @@ if (%wanted_main ! ^wanted_investigating) return(false);
 if (%wanted_daquarius_hint ! ^wanted_daq_told) return(false);
 return(true);
 
+// before Lord Daquarius's clue (ours: Savant's words after the mage's need it): Savant says so
+[label,wanted_mage_early]
+switch_int (~p_choice2_header("Solus Dellagar.", 1, "Something else.", 2, "What would you like to talk about?")) {
+    case 1 :
+        ~chatplayer("<p,quiz>I'm looking for Solus Dellagar.");
+        ~wanted_savant("<p,neutral><displayname>, question Lord Daquarius in Taverley Dungeon first; what he knows will tell us what to ask this mage."); // ours
+    case 2 : @rcu_zmmy_mage1_edge_post_quest_menu;
+}
+
 [label,wanted_mage]
 switch_int (~p_choice2_header("Solus Dellagar.", 1, "Something else.", 2, "What would you like to talk about?")) {
     case 1 : @wanted_mage_solus;
