@@ -635,6 +635,64 @@ function quest(key, ...constFiles) {
   assert.strictEqual(tt.step(), 'stairs');
 }
 {
+  // The Hand in the Sand (quest_handsand): %handsand_quest's stages; the truth serum by
+  // %handsand_serum (handsand.rs2, handsand_npcs.rs2's Betty) and Betty's vial on the counter by
+  // %handsand_counter_multi. A lost bottle or lens: Betty's new bottle puts the serum back to 1.
+  const h = quest('handsand', 'quests/quest_handsand/configs/handsand.constant');
+  assert.strictEqual(h.step(), 'start');
+  h.set('stage', 'hand_investigate');
+  assert.strictEqual(h.step(['hand']), 'beer');
+  assert.strictEqual(h.step(['hand', 'beer']), 'captain');
+  h.set('stage', 'hand_ask_wizards');
+  assert.strictEqual(h.step(['beerhand']), 'hand');
+  h.set('stage', 'hand_bert_hours');
+  assert.strictEqual(h.step(), 'bert');
+  h.set('stage', 'hand_visit_sandy');
+  assert.strictEqual(h.step(['rotabert']), 'sandy');
+  h.set('stage', 'hand_confront_bert');
+  assert.strictEqual(h.step(['rotabert', 'rotasandy']), 'pickpocket');
+  assert.strictEqual(h.step(['rotabert', 'rotasandy', 'sand']), 'rotas');
+  h.set('stage', 'hand_deliver_scroll');
+  assert.strictEqual(h.step(['scroll', 'sand']), 'scroll');
+  h.set('stage', 'hand_make_serum');
+  assert.strictEqual(h.step(['orb', 'vial', 'sand']), 'betty');
+  h.set('serum', 'hand_serum_bottle');
+  assert.strictEqual(h.step(['orb', 'water', 'redberries']), 'juice');
+  h.set('serum', 'hand_serum_juice');
+  assert.strictEqual(h.step(['orb', 'juice', 'whiteberries']), 'dyestep');
+  h.set('serum', 'hand_serum_dye');
+  assert.strictEqual(h.step(['orb', 'dye', 'lantern']), 'lensstep');
+  h.set('serum', 'hand_serum_lens');
+  assert.strictEqual(h.step(['orb', 'lens']), 'counter');
+  h.set('counter', 1);
+  assert.strictEqual(h.step(['orb', 'lens']), 'doorway', 'the vial on the counter: the doorway');
+  assert.strictEqual(h.step(['orb']), 'lostbottle', 'the lens lost: Betty starts the dye again');
+  h.set('serum', 'hand_serum_bottle');
+  assert.strictEqual(h.step(['orb', 'water']), 'juice', 'a new bottle: back to the redberries');
+  assert.strictEqual(h.step(['orb']), 'lostbottle');
+  h.set('serum', 'hand_serum_made').set('counter', 0);
+  assert.strictEqual(h.step(['orb', 'serum']), 'sand2');
+  assert.strictEqual(h.step(['orb', 'serum', 'sand']), 'bettysand');
+  h.set('stage', 'hand_distract_sandy').set('serum', 'hand_serum_finished');
+  assert.strictEqual(h.step(['orb', 'serum']), 'distract');
+  h.set('stage', 'hand_drug_coffee');
+  assert.strictEqual(h.step(['orb', 'serum']), 'coffee');
+  h.set('stage', 'hand_activate_orb');
+  assert.strictEqual(h.step(['orb']), 'activate');
+  h.set('stage', 'hand_interrogate_sandy');
+  assert.strictEqual(h.step(['orba']), 'interrogate');
+  h.set('stage', 'hand_return_orb');
+  assert.strictEqual(h.step(['orba']), 'orb');
+  h.set('stage', 'hand_gather_runes');
+  assert.strictEqual(h.step(['earth', 'bucket']), 'runes');
+  h.set('stage', 'hand_search_entrana');
+  assert.strictEqual(h.step(), 'mazion');
+  h.set('stage', 'hand_return_head');
+  assert.strictEqual(h.step(['head']), 'finish');
+  h.set('stage', 'hand_complete');
+  assert.strictEqual(h.step(), 'done');
+}
+{
   // Options that lead to the stage being set are on their steps (and none sit on items, where the
   // helper never reads them): Legends' Quest's Gujuo, Romeo, Caleb, Vanstrom, Clivet
   assert.ok(guides.legends.steps.bullroarer.options.includes('I will release Ungadulu...'));
