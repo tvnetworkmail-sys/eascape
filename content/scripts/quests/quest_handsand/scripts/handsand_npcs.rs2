@@ -438,6 +438,10 @@ def_int $s = %handsand_quest;
 if ($s = ^hand_make_serum) {
     def_int $serum = %handsand_serum;
     if ($serum = 0) @betty_serum_start;
+    // ours: a rose tinted lens lost (not even in the bank) before it shattered: back to "Have you
+    // managed to make that lens yet?", whose "I've lost my bottle!" starts the dye again (Void and
+    // the wiki only ever ask for the lens, which left you stuck)
+    if ($serum = ^hand_serum_lens & ~handsand_owns(handsand_rose_lens) = false) @betty_lens_asked;
     if ($serum = ^hand_serum_lens) @betty_focus_lens;
     if ($serum = ^hand_serum_made) @betty_last_ingredient;
     @betty_lens_asked;
@@ -511,6 +515,7 @@ switch_int ($choice) {
             return;
         }
         inv_add(inv, handsand_bottle_water, 1);
+        %handsand_serum = ^hand_serum_bottle; // ours: the dye starts again, so the journal and Quest Helper do too
         ~chatnpc("<p,happy>Here, have another.");
 }
 

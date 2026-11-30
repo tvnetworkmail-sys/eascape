@@ -203,8 +203,12 @@ p_telejump(0_47_50_6_59); // Void (3014, 3259): in Betty's shop
 
 // Void sandpitRefillCutscene, played in Yanille itself (Void uses an instance; ours: you watch from
 // beside the sandpit, hidden, while Bert walks out to it, and are then put back by Zavistic)
+// The two messages are shown for a few seconds while you can't move (as Wanted!'s records do), not
+// with a click to continue: clicking away from a waiting message ended the script there and left
+// you invisible beside the sandpit, the minimap off and the camera fixed.
 [label,zavistic_sandpit]
 ~chatnpc("<p,happy>Ahh excellent, let's have those! Watch and learn...");
+if_close;
 def_coord $back = coord;
 ~fade_out;
 p_delay(2);
@@ -219,7 +223,8 @@ p_delay(2);
 ~fade_in;
 p_delay(1);
 if_openoverlay(null);
-~mesbox("The Wizard chants and your attention is taken to the sandpit where Bert found the hand.");
+~handsand_cs_mes("The Wizard chants and your attention is taken to the sandpit where Bert found the hand.");
+p_delay(2);
 if ($bert ! null & npc_finduid($bert) = true) {
     npc_tele(^hand_cs_bert_out); // Void's cutscene puts him outside his house
     npc_walk(^hand_cs_bert_pit);
@@ -237,8 +242,9 @@ if ($bert ! null & npc_finduid($bert) = true) {
     npc_say("My sand! My lovely sand");
 }
 p_delay(1);
-~mesbox("Something very strange happens to the Sandpit, it looks like it has filled itself up!");
-p_delay(4);
+~handsand_cs_mes("Something very strange happens to the Sandpit, it looks like it has filled itself up!");
+p_delay(5);
+if_close;
 ~fade_out;
 p_delay(2);
 cam_reset;
@@ -258,6 +264,11 @@ if (npc_find(coord, zogre_human_zavistic_rarve, 10, 0) = true) {
     ~chatnpc("<p,happy>There, the sand pit will now magically refill. No more work for Bert!");
     ~chatnpc("<p,sad>We must find the rest of Clarence, I've sent some wizards out to some of the sandpits, would you please check the Entrana sandpit?");
 }
+
+// a message for the cutscene: shown while the script carries on (no click to continue)
+[proc,handsand_cs_mes](string $text)
+split_init($text, 470, 5, q8_full);
+~mesbox_page(0);
 
 [proc,handsand_complete]
 inv_del(inv, handsand_wizhead, inv_total(inv, handsand_wizhead));

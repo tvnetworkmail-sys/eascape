@@ -2,6 +2,8 @@
 // EASCape: steps, options and positions from our scripts (quest_handsand: handsand, handsand_npcs,
 // handsand_zavistic; Zavistic is reached by ringing the guild's bell) and maps; the step texts follow
 // our journal. Sandy has to be distracted with any of the three tall tales (1 in 3 works).
+// The truth serum follows %handsand_serum (1 bottle, 2 juice, 3 dye, 4 lens, 5 serum made; Betty's
+// new bottle puts it back to 1) and Betty's vial on the counter %handsand_counter_multi.
 module.exports = {
   quest: 'handsand',
   members: true,
@@ -32,6 +34,7 @@ module.exports = {
   },
   required: ['beer', 'vial', 'redberries', 'whiteberries', 'lantern', 'earth', 'bucket'],
   skills: ['17 Thieving', '49 Crafting'],
+  vars: { serum: 'handsand_serum', counter: 'handsand_counter_multi' },
   flags: {},
   steps: {
     start: { text: 'Talk to Bert in his house by the Yanille sandpit and offer to help.', npc: 'handsand_bert', at: [2550, 3100, 0], options: ["Eww a hand, in the sand! Why haven't you told the authorities?", "Sure, I'll give you a hand."] },
@@ -47,7 +50,9 @@ module.exports = {
     juice: { text: 'Use redberries on the bottled water to make redberry juice.', at: [3012, 3259, 0], items: ['water', 'redberries'] },
     dyestep: { text: 'Add white berries to the redberry juice to make pink dye.', at: [3012, 3259, 0], items: ['juice', 'whiteberries'] },
     lensstep: { text: 'Use the pink dye on a lantern lens to make a rose tinted lens.', at: [3012, 3259, 0], items: ['dye', 'lantern'] },
-    counter: { text: 'Talk to Betty again; she puts a vial on her counter. Then open the shop door, stand in the doorway and use the rose tinted lens on her counter.', npc: 'betty', at: [3012, 3259, 0], items: ['lens'], options: ['Talk to Betty about the Hand in the Sand.'] },
+    counter: { text: 'Talk to Betty again with the rose tinted lens; she puts a vial on her counter.', npc: 'betty', at: [3012, 3259, 0], items: ['lens'], options: ['Talk to Betty about the Hand in the Sand.'] },
+    doorway: { text: 'Open the shop door if it is shut, stand in the doorway and use the rose tinted lens on the counter.', loc: 'handsand_counter_multiloc', at: [3016, 3259, 0], keepAt: true, items: ['lens'] },
+    lostbottle: { text: "Bring the bottle, juice, dye or rose tinted lens from your bank. If it's lost, tell Betty \"I've lost my bottle!\" for a new bottle and make the dye again.", npc: 'betty', at: [3012, 3259, 0], options: ['Talk to Betty about the Hand in the Sand.', "I've lost my bottle!"] },
     bettysand: { text: "Talk to Betty again and give her the sand from Sandy's pocket.", npc: 'betty', at: [3012, 3259, 0], items: ['serum', 'sand'], options: ['Talk to Betty about the Hand in the Sand.'] },
     sand2: { text: 'Pickpocket Sandy in Brimhaven for some sand, then take it to Betty.', npc: 'handsand_sandy', at: [2788, 3176, 0], items: ['serum'] },
     distract: { text: 'Buy 5 earth runes from Betty if you need them. Then talk to Sandy and try the tall tales until he looks out of the window.', npc: 'handsand_sandy', at: [2788, 3176, 0], items: ['serum'] },
@@ -68,12 +73,15 @@ module.exports = {
     50: [['have:sand', 'rotas'], [null, 'pickpocket']],
     60: [[null, 'scroll']],
     70: [
-      ['have:serum & have:sand', 'bettysand'],
-      ['have:serum', 'sand2'],
-      ['have:lens', 'counter'],
-      ['have:dye', 'lensstep'],
-      ['have:juice', 'dyestep'],
-      ['have:water', 'juice'],
+      ['var:serum>=5 & have:sand', 'bettysand'],
+      ['var:serum>=5', 'sand2'],
+      ['var:serum=4 & var:counter=1 & have:lens', 'doorway'],
+      ['var:serum=4 & have:lens', 'counter'],
+      ['var:serum=4', 'lostbottle'],
+      ['var:serum=3 & have:dye', 'lensstep'],
+      ['var:serum=2 & have:juice', 'dyestep'],
+      ['var:serum=1 & have:water', 'juice'],
+      ['var:serum>=1', 'lostbottle'],
       [null, 'betty'],
     ],
     80: [[null, 'distract']],
@@ -88,7 +96,7 @@ module.exports = {
   sections: [
     { title: 'The hand', steps: ['start', 'beer', 'captain', 'hand'] },
     { title: "Bert's rota", steps: ['bert', 'sandy', 'pickpocket', 'rotas', 'scroll'] },
-    { title: 'Truth serum', steps: ['betty', 'juice', 'dyestep', 'lensstep', 'counter', 'bettysand', 'sand2'] },
+    { title: 'Truth serum', steps: ['betty', 'juice', 'dyestep', 'lensstep', 'counter', 'doorway', 'lostbottle', 'bettysand', 'sand2'] },
     { title: 'Sandy', steps: ['distract', 'coffee', 'activate', 'interrogate', 'orb'] },
     { title: 'Clarence', steps: ['runes', 'mazion', 'finish'] },
   ],
