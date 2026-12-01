@@ -1,8 +1,66 @@
 [label,levelup_farming]
+// Farming level up unlock messages: the wording of the OSRS wiki's Transcript:Farming as it stood
+// before the 2026 rewording to "You have unlocked:" (revision 15131986), which keeps the old
+// "You can now grow ..." lines. Only what our 2006 game has: OSRS-only crops and features (giant
+// seaweed, golpar, goutweed, teak, grapes, buchu, the Hosidius fruits, mahogany, noxifer, white lilies,
+// snape grass, potato cacti, the Farming Guild, Hespori, anima plants, the later trees) and the
+// roots counts (ours are worked out differently, farming_trees.rs2) are left out of the lines that
+// mention them, and lines with nothing left are dropped. Torstol's line is EASCape's, cut down from
+// the wiki's level 85 one. No level 99 line: Martin's skillcape came in 2008.
 switch_int(stat_base(farming)) {
+    case 2 : ~objbox(marigold, "You can now grow @dbl@Marigolds@bla@.", 250, 0, divide(^objbox_height, 2));
     case 3 : ~objbox(barley, "You can now grow @dbl@Barley@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 4 : ~objbox(hammerstone_hops, "You can now grow @dbl@Hammerstone Hops@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 5 : ~objbox(onion, "You can now grow @dbl@Onions@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 7 : ~objbox(cabbage, "You can now grow @dbl@Cabbages@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 8 : ~objbox(asgarnian_hops, "You can now grow @dbl@Asgarnian Hops@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 9 : ~objbox(guam_leaf, "You can now grow @dbl@Guam leaf@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 10 : ~objbox(redberries, "You can now grow @dbl@Redberry bushes@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 11 : ~objbox(rosemary, "You can now grow @dbl@Rosemary@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 12 : ~objbox(tomato, "You can now grow @dbl@Tomatoes@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 13 : ~objbox(jute_fibre, "You can now grow @dbl@Jute plants@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 14 : ~objbox(marentill, "You can now grow @dbl@Marrentill@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 15 : ~objbox(oak_logs, "You can now grow @dbl@Oak trees@bla@.", 250, 0, ^objbox_height);
+    case 16 : ~objbox(yanillian_hops, "You can now grow @dbl@Yanillian Hops@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 19 : ~objbox(tarromin, "You can now grow @dbl@Tarromin@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 20 : ~objbox(sweetcorn, "You can now grow @dbl@Sweetcorn@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 21 : ~objbox(krandorian_hops, "You can now grow @dbl@Krandorian Hops@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 22 : ~objbox(cadavaberries, "You can now grow @dbl@Cadavaberry bushes@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 23 : ~objbox(scarecrow_complete, "You can now make @dbl@Scarecrows@bla@.", 250, 0, ^objbox_height);
+    case 24 : ~objbox(nasturtium, "You can now grow @dbl@Nasturtiums@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 25 : ~objbox(woadleaf, "You can now grow @dbl@Woad plants@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 26 : ~objbox(limpwurt_root, "You can now grow @dbl@Limpwurt plants@bla@ and @dbl@Harralander@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 27 : ~objbox(cooking_apple, "You can now grow @dbl@Apple Trees@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 28 : ~objbox(wildblood_hops, "You can now grow @dbl@Wildblood Hops@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 30 : ~objbox(willow_logs, "You can now grow @dbl@Willow Trees@bla@.", 250, 0, ^objbox_height);
+    case 31 : ~objbox(strawberry, "You can now grow @dbl@Strawberries@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 32 : ~objbox(ranarr_weed, "You can now grow @dbl@Ranarr Weed@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 33 : ~objbox(banana, "You can now grow @dbl@Banana Trees@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 36 : ~objbox(dwellberries, "You can now grow @dbl@Dwellberry bushes@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 38 : ~objbox(toadflax, "You can now grow @dbl@Toadflax@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 39 : ~objbox(orange, "You can now grow @dbl@Orange Trees@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 42 : ~objbox(curry_leaf, "You can now grow @dbl@Curry Trees@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 44 : ~objbox(irit_leaf, "You can now grow @dbl@Irit Leaf@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 45 : ~objbox(maple_logs, "You can now grow @dbl@Maple Trees@bla@.", 250, 0, ^objbox_height);
+    case 47 : ~objbox(watermelon, "You can now grow @dbl@Watermelons@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 48 : ~objbox(jangerberries, "You can now grow @dbl@Jangerberry bushes@bla@.", 250, 0, divide(^objbox_height, 2));
     case 50 : ~objbox(avantoe, "You can now grow @dbl@Avantoe@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 51 : ~objbox(pineapple, "You can now grow @dbl@Pineapple Plants@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 53 : ~objbox(bittercap_mushroom, "You can now grow @dbl@Bittercap Mushrooms@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 55 : ~objbox(cactus_spine, "You can now grow @dbl@Cacti@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 56 : ~objbox(kwuarm, "You can now grow @dbl@Kwuarm@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 57 : ~objbox(papaya, "You can now grow @dbl@Papaya Trees@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 59 : ~objbox(white_berries, "You can now grow @dbl@Whiteberry bushes@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 60 : ~objbox(yew_logs, "You can now grow @dbl@Yew Trees@bla@.", 250, 0, ^objbox_height);
+    case 62 : ~objbox(snapdragon, "You can now grow @dbl@Snapdragon@bla@.", 250, 0, divide(^objbox_height, 2));
     case 63 : ~objbox(nightshade, "You can now grow @dbl@Belladonna@bla@.", 250, 0, ^objbox_height);
+    case 67 : ~objbox(cadantine, "You can now grow @dbl@Cadantine@bla@.", 250, 0, divide(^objbox_height, 2));
     case 68 : ~objbox(coconut, "You can now grow @dbl@Palm Trees@bla@.", 250, 0, ^objbox_height);
+    case 70 : ~objbox(poisonivy_berries, "You can now grow @dbl@Poison Ivy bushes@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 72 : ~objbox(calquat_fruit, "You can now grow @dbl@Calquat Trees@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 73 : ~objbox(lantadyme, "You can now grow @dbl@Lantadyme@bla@.", 250, 0, divide(^objbox_height, 2));
     case 75 : ~objbox(magic_logs, "You can now grow @dbl@Magic Trees@bla@.", 250, 0, ^objbox_height);
+    case 79 : ~objbox(dwarf_weed, "You can now grow @dbl@Dwarf Weed@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 83 : ~objbox(plantpot_spirit_tree_sapling, "You can now grow @dbl@Spirit Trees@bla@.", 250, 0, divide(^objbox_height, 2));
+    case 85 : ~objbox(torstol, "You can now grow @dbl@Torstol@bla@.", 250, 0, divide(^objbox_height, 2));
 }
