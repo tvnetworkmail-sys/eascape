@@ -4,7 +4,7 @@
 // hold and what the game has said.
 module.exports = {
   quest: 'mdaughter',
-  vars: { rel: 'mdaughter_relations_var', food: 'mdaughter_food_var' },
+  vars: { rel: 'mdaughter_relations_var', food: 'mdaughter_food_var', brundt: 'mdaughter_brundt_done' },
   name: 'Mountain Daughter',
   members: true,
   difficulty: 'Intermediate',
@@ -54,6 +54,7 @@ module.exports = {
     rock: { text: 'Use a pickaxe on the ancient rock in the tent in the mountain camp to split it.', loc: 'mdaughter_ancient_rock', at: [2799, 3660, 0], items: ['pickaxe'] },
     brundt2: { text: 'Give Brundt the half of the rock for a safety guarantee.', npc: 'viking_brundt', at: [2659, 3669, 0], items: ['halfRock'], options: ['Ask about the mountain camp.'] },
     svidi2: { text: 'Give Svidi the safety guarantee.', npc: 'mdaughter_svidi', at: [2714, 3672, 0], items: ['guarantee'] },
+    brundt3: { text: 'Lost the safety guarantee? Ask Brundt about the mountain camp for another.', npc: 'viking_brundt', at: [2659, 3669, 0], options: ['Ask about the mountain camp.'] },
     hamalFood: { text: 'Ask Hamal about food supplies.', npc: 'mdaughter_hamal', at: [2811, 3673, 0], options: ['About your food supplies...'] },
     jokul: { text: 'Talk to Jokul in the camp.', npc: 'mdaughter_jokul', at: [2811, 3681, 0] },
     bush: { text: 'Wearing gloves, pick a White Pearl from the thorny bushes in the mountains far to the south, near Burthorpe.', loc: 'mdaughter_white_pearl_bush', at: [2849, 3497, 0], items: ['gloves'] },
@@ -83,6 +84,7 @@ module.exports = {
       ['seen:food1 & !seen:food3', 'jokul'],
       ['!seen:food3', 'hamalFood'],
       ['have:guarantee', 'svidi2'],
+      ['var:brundt>=1 & !seen:rel50', 'brundt3'],
       ['have:halfRock', 'brundt2'],
       ['seen:rel30 & !seen:rel50', 'rock'],
       ['seen:rel20 & !seen:rel50', 'brundt'],
@@ -103,7 +105,7 @@ module.exports = {
   },
   sections: [
     { title: 'Starting off', steps: ['start', 'mud', 'tree', 'vault', 'pool'], items: ['rope', 'plank'] },
-    { title: 'Rellekka', steps: ['hamalRel', 'svidi', 'brundt', 'rock', 'brundt2', 'svidi2'], items: ['pickaxe'] },
+    { title: 'Rellekka', steps: ['hamalRel', 'svidi', 'brundt', 'rock', 'brundt2', 'svidi2', 'brundt3'], items: ['pickaxe'] },
     { title: 'Food', steps: ['hamalFood', 'jokul', 'bush', 'eat', 'seed', 'hamalDone'], items: ['gloves'] },
     { title: 'The Kendal', steps: ['pool2', 'cave', 'kendal', 'hamal3', 'ragnar', 'bury'], items: ['axe'] },
   ],

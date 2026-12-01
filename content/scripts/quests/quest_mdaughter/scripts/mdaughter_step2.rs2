@@ -226,9 +226,25 @@ if (%mdaughter_relations_var < 10) {
     ~chatnpc("<p,angry>Who is asking? You're an outerlander, aren't you?"); // ours: before Hamal sends you
     return;
 }
-if (inv_total(inv, mdaughter_safety_guarantee) > 0 & %mdaughter_relations_var < 50) {
+if (%mdaughter_relations_var >= 50) {
+    ~chatplayer("<p,quiz>Why aren't you in Rellekka yet?");
+    ~chatnpc("<p,neutral>I'll go in there, don't worry. I'm just waiting for the right moment.");
+    ~chatnpc("<p,neutral>You can go back to Hamal to tell him I'm on my way.");
+    return;
+}
+if (%mdaughter_brundt_done = 1) {
     ~chatplayer("<p,happy>Brundt gave me the guarantee of safe passage to give to you!");
     ~chatnpc("<p,neutral>Let me see that, I want to be sure it's authentic.");
+    if (inv_total(inv, mdaughter_safety_guarantee) = 0) {
+        if (inv_total(bank, mdaughter_safety_guarantee) > 0) {
+            ~chatplayer("<p,neutral>Well, I have it in the bank.");
+            ~chatnpc("<p,neutral>It's not much good for me there, is it?");
+        } else {
+            ~chatplayer("<p,sad>Oh, I seem to have lost it somewhere.");
+            ~chatnpc("<p,neutral>That doesn't help me much, does it?");
+        }
+        return;
+    }
     ~chatplayer("<p,neutral>Here you go.");
     inv_del(inv, mdaughter_safety_guarantee, 1);
     ~chatnpc("<p,neutral>Hmmm...");
@@ -237,15 +253,18 @@ if (inv_total(inv, mdaughter_safety_guarantee) > 0 & %mdaughter_relations_var < 
     %mdaughter_relations_var = 50;
     return;
 }
-if (%mdaughter_relations_var >= 50) {
-    ~chatnpc("<p,happy>Okay, this looks valid enough. I'll go and talk to Brundt."); // ours: his last words again
-    return;
-}
 if (%mdaughter_relations_var >= 20) {
     ~chatplayer("<p,quiz>Weren't you on your way to Rellekka?");
     ~chatnpc("<p,quiz>Weren't you on your way to get me a guarantee of safe passage into Rellekka?");
     if (%mdaughter_relations_var < 30) {
         ~chatplayer("<p,neutral>Oh yes, I almost forgot.");
+        return;
+    }
+    if (inv_total(inv, mdaughter_half_rock) > 0) {
+        ~chatplayer("<p,neutral>Well, I split this rock in your camp in two, you see, and I'm going to give half of it to Brundt so he will speak to you.");
+        ~chatnpc("<p,shock>What, you broke our stone in two?");
+        ~chatnpc("<p,angry>You'd better have the permission of Hamal to do this, outerlander.");
+        ~chatplayer("<p,neutral>Uhm... of course I do.");
         return;
     }
     ~chatplayer("<p,neutral>Brundt doesn't want to talk to any representative until your tribe gives back some rock or other.");
@@ -281,14 +300,25 @@ if (~p_choice2("Aren't you supposed to be a ferocious warrior?", 1, "Can't I per
 
 // ---------------------------------------------------------------- Brundt (hooked in viking_brundt.rs2)
 [proc,md_brundt]()(boolean)
-if (%mdaughter_quest_var < ^md_asleif_tasks | %mdaughter_relations_var < 10 | %mdaughter_relations_var >= 50) return(false);
-if (%mdaughter_brundt_done = 1 & inv_total(inv, mdaughter_safety_guarantee) > 0) return(false);
+if (%mdaughter_quest_var < ^md_asleif_tasks | %mdaughter_relations_var < 10 | %mdaughter_hamal_relations_done = 1) return(false);
 if (~p_choice2("Ask about the mountain camp.", 1, "Ask about anything else.", 2) = 2) return(false);
+if (%mdaughter_relations_var >= 50) {
+    ~chatplayer("<p,quiz>Did you meet with the representative from the mountain camp yet?");
+    ~chatnpc("<p,neutral>No, we're still waiting for him, but I'm sure he'll be here in due time.");
+    ~chatnpc("<p,neutral>Perhaps you should go back to their chieftain to tell him about the meeting.");
+    ~chatplayer("<p,happy>Good idea.");
+    return(true);
+}
 if (%mdaughter_brundt_done = 1) {
-    // ours: the guarantee again, if it was lost before Svidi had it
-    ~chatplayer("<p,quiz>Can I have that guarantee of safe passage, then, to give to the representative?");
-    ~chatnpc("<p,neutral>Oh yes, here it is.");
-    ~md_give_guarantee;
+    ~chatplayer("<p,quiz>Did you meet with the representative from the mountain camp yet?");
+    ~chatnpc("<p,quiz>No, we haven't seen him yet. Did you give him that safe passage guarantee yet?");
+    if (~obj_gettotal(mdaughter_safety_guarantee) = 0) {
+        ~chatplayer("<p,sad>I'm afraid to say that I lost it.");
+        ~chatnpc("<p,neutral>Okay, here's another, try not to lose it this time.");
+        ~md_give_guarantee;
+        return(true);
+    }
+    ~chatplayer("<p,neutral>No, I still need to give him that.");
     return(true);
 }
 if (inv_total(inv, mdaughter_half_rock) > 0) {
@@ -386,15 +416,24 @@ inv_add(inv, mdaughter_half_rock, 1);
 [oplocu,mdaughter_ancient_rock_splitting]
 mes("Someone else just had the same idea!");
 
-// the tent door: the guard stops you on the way out with half a rock
+// the tent door (2799-2800,3665, on the north side of its square: the tent is to the south): the
+// guard stops you on the way out with half a rock (the OSRS wiki's transcript). Inside was taken as
+// below 3665, so from the door square inside he never asked and the door always said "into".
 [oploc1,mdaughter_rocktent_door] @md_rocktent_door;
 [oploc1,mdaughter_rocktent_doorl] @md_rocktent_door;
 
 [label,md_rocktent_door]
-if (coordz(coord) < 3665 & inv_total(inv, mdaughter_half_rock) > 0 & npc_find(coord, mdaughter_ancientrock_guard, 8, 0) = true) {
-    ~chatnpc("<p,angry>What do you have there, outerlander? It's not our rock, is it?");
-    ~chatplayer("<p,neutral>No, of course not! See? It's a completely different rock, it's much smaller.");
-    ~chatnpc("<p,neutral>Alright, you be on your way then.");
+if (coordz(coord) <= ^md_rocktent_door_z) {
+    if (inv_total(inv, mdaughter_half_rock) > 0 & npc_find(coord, mdaughter_ancientrock_guard, 8, 0) = true) {
+        ~chatnpc("<p,angry>What do you have there, outerlander? It's not our rock, is it?");
+        ~chatplayer("<p,neutral>No, of course not! See? It's a completely different rock, it's much smaller.");
+        ~chatnpc("<p,neutral>Alright, you be on your way then.");
+    }
+} else {
+    mes("You go into the peculiar looking tent.");
 }
-if (coordz(coord) >= 3665) mes("You go into the peculiar looking tent.");
 ~eascape_door_walk;
+
+// the guard outside the tent (the OSRS wiki's Guard (Mountain Camp) transcript)
+[opnpc1,mdaughter_ancientrock_guard]
+~chatnpc("<p,neutral>Feel free to come in and see the highlight of our culture, outerlander.");

@@ -971,3 +971,32 @@ console.log('quest helper overlay: ok');
   const missing = Object.keys(prog).filter((k) => !gs[k]);
   assert.deepStrictEqual(missing, [], `quests with no Quest Helper guide: ${missing.join(', ')}`);
 }
+
+{
+  // EASCape: Mountain Daughter (1 Dec 2026). Brundt has the half rock (%mdaughter_brundt_done) but
+  // the safety guarantee was lost: back to Brundt for another (mdaughter_step2.rs2), not to the
+  // ancient rock, which has nothing more to give. Food done, so only the Rellekka steps are left.
+  const q = quest('mdaughter', 'quests/quest_mdaughter/configs/mdaughter.constant');
+  q.set('stage', 'md_asleif_tasks').set('food', 3);
+  q.set('rel', 30);
+  assert.strictEqual(q.step(), 'rock', 'Brundt wants the rock');
+  assert.strictEqual(q.step(['halfRock']), 'brundt2', 'half a rock: to Brundt');
+  q.set('brundt', 1);
+  assert.strictEqual(q.step(['guarantee']), 'svidi2', 'the guarantee: to Svidi');
+  assert.strictEqual(q.step(), 'brundt3', 'the guarantee lost: Brundt gives another');
+  q.set('rel', 50);
+  assert.strictEqual(q.step(), 'hamalDone', 'Svidi has it: back to Hamal');
+}
+
+{
+  // EASCape: Spirits of the Elid (1 Dec 2026). The northern cupboard gives each robe you don't
+  // have, torn or mended (elid_nardah.rs2): with only the top, the cupboard again for the bottoms.
+  const q = quest('elid', 'quests/quest_elid/configs/elid.constant');
+  q.set('stage', 'elid_read_ballad');
+  assert.strictEqual(q.step(), 'cupboard');
+  assert.strictEqual(q.step(['tornTop']), 'cupboard', 'only the top: search again for the bottoms');
+  assert.strictEqual(q.step(['tornTop', 'tornBottom']), 'mend');
+  assert.strictEqual(q.step(['robeTop', 'tornBottom']), 'mend', 'one mended, one still torn');
+  assert.strictEqual(q.step(['robeTop', 'robeBottom']), 'key');
+}
+console.log('Mountain Daughter and Spirits of the Elid guides: ok');
