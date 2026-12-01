@@ -769,6 +769,14 @@ if (npc_find(coord, dwarf_rock_avatar_archer_yellow, 25, 0) = true) npc_del;
 [ai_opplayer2,dwarf_rock_avatar_mage] ~bar_avatar_shoot(null, earthblast_travel, ^magic_style);
 [ai_opplayer2,dwarf_rock_avatar_mage_green] ~bar_avatar_shoot(null, earthblast_travel, ^magic_style);
 [ai_opplayer2,dwarf_rock_avatar_mage_yellow] ~bar_avatar_shoot(null, earthblast_travel, ^magic_style);
+// EASCape: and again while waiting between shots; with no applayer2 script they shot once and
+// then stood still (the shot puts them in applayer2 until their next attack is due)
+[ai_applayer2,dwarf_rock_avatar_archer] ~bar_avatar_shoot(troll_rock_launch, troll_rock_travel, ^ranged_style);
+[ai_applayer2,dwarf_rock_avatar_archer_green] ~bar_avatar_shoot(troll_rock_launch, troll_rock_travel, ^ranged_style);
+[ai_applayer2,dwarf_rock_avatar_archer_yellow] ~bar_avatar_shoot(troll_rock_launch, troll_rock_travel, ^ranged_style);
+[ai_applayer2,dwarf_rock_avatar_mage] ~bar_avatar_shoot(null, earthblast_travel, ^magic_style);
+[ai_applayer2,dwarf_rock_avatar_mage_green] ~bar_avatar_shoot(null, earthblast_travel, ^magic_style);
+[ai_applayer2,dwarf_rock_avatar_mage_yellow] ~bar_avatar_shoot(null, earthblast_travel, ^magic_style);
 
 [proc,bar_avatar_shoot](spotanim $launch, spotanim $travel, int $style)
 if (%npc_action_delay > map_clock) {
