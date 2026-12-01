@@ -264,6 +264,11 @@ switch_int(%tutorial) {
     case default : ~tutorialstep("Oops! Unhandled Tutorial Step.", "Please contact a server admin for assistance.||tutorial_progress value <tostring(%tutorial)>");
 }
 
+// Lost City 274: no wielding these on Tutorial Island before the Combat Instructor says
+[opheld2,bronze_dagger] @tutorial_island_equip(last_slot);
+[opheld2,bronze_axe] @tutorial_island_equip(last_slot);
+[opheld2,bronze_pickaxe] @tutorial_island_equip(last_slot);
+
 [label,tutorial_island_equip](int $slot)
 if (%tutorial < ^newbie_combat_instructor_worn_inventory) {
     ~mesbox("You'll be told how to equip items later.");
@@ -277,8 +282,7 @@ if (%tutorial = ^newbie_combat_instructor_worn_inventory & $weapon = bronze_dagg
     ~set_tutorial_progress;
 }
 
-@levelrequire_attack(1, $slot);
-if_settab(null, ^tab_combat_options);
+~equip($slot);
 
 [proc,tutorial_has_obj_on_person](namedobj $obj)(boolean)
 if (inv_total(inv, $obj) > 0 | inv_total(worn, $obj) > 0) {

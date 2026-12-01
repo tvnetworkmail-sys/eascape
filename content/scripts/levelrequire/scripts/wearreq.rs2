@@ -1,0 +1,118 @@
+// The levels (and quests) needed to wear or wield an item. The requirements are data
+// (levelrequire/configs/wearreq.dbrow, made by tools/wearreq/build.py from the OSRS wiki, Lost City and
+// 2009scape); [proc,equip] asks here first, so every way of equipping an item checks them.
+//
+// Base levels, not boosted ones: Lost City's levelrequire scripts (stat_base), 2009scape's
+// ItemDefinition.hasRequirement (getStaticLevel), and the OSRS wiki ("Players cannot equip items that require
+// a base level they don't have", Temporary skill boost). An item already worn stays worn.
+//
+// The words: "You are not a high enough level to use this item." and "You need to have a(n) <skill> level of
+// <n>." are Lost City's (levelrequire.rs2, OSRS messages; its Iban's staff cites a 2006 video for them).
+
+[proc,wearreq_check](obj $obj)(boolean)
+db_find(wearreq:obj, $obj);
+def_dbrow $row = db_findnext;
+if ($row = null) {
+    return(true);
+}
+if (db_getfieldcount($row, wearreq:quest) > 0) {
+    if (~wearreq_quest(db_getfield($row, wearreq:quest, 0), $row) = false) {
+        return(false);
+    }
+}
+def_int $i = 0;
+def_stat $stat;
+def_int $level;
+while ($i < db_getfieldcount($row, wearreq:req)) {
+    $stat, $level = db_getfield($row, wearreq:req, $i);
+    if (stat_base($stat) < $level) {
+        if (db_getfieldcount($row, wearreq:mes) > 0) {
+            if (db_getfieldcount($row, wearreq:mes_only) = 0) {
+                mes("You are not a high enough level to use this item.");
+            }
+            mes(db_getfield($row, wearreq:mes, 0));
+        } else {
+            // each missing level in its own words (Lost City's Iban's staff, Recruitment Drive's initiate armour)
+            mes("You are not a high enough level to use this item.");
+            mes("You need to have <~wearreq_a($stat)> <~stat_name($stat)> level of <tostring($level)>.");
+        }
+        return(false);
+    }
+    $i = calc($i + 1);
+}
+return(true);
+
+[proc,wearreq_a](stat $stat)(string)
+if ($stat = attack | $stat = agility) {
+    return("an");
+}
+return("a");
+
+// The quests some items need first: Lost City's levelrequire.rs2 procs and their words (its "todo confirm")
+[proc,wearreq_quest](int $quest, dbrow $row)(boolean)
+def_string $first = "";
+if (db_getfieldcount($row, wearreq:quest_mes) > 0) {
+    $first = db_getfield($row, wearreq:quest_mes, 0);
+}
+switch_int ($quest) {
+    case 1 :
+        if (%dragonquest < ^dragon_complete) {
+            mes(~wearreq_or($first, "You have not earned the right to wear this yet."));
+            mes("You need to complete the Dragon Slayer quest first.");
+            return(false);
+        }
+    case 2 :
+        if (%heroquest < ^hero_complete) {
+            mes(~wearreq_or($first, "You have not earned the right to wield this yet."));
+            mes("You need to complete the Heroes' Guild entry quest.");
+            return(false);
+        }
+    case 3 :
+        if (%legendsquest < ^legends_complete) {
+            mes(~wearreq_or($first, "You have not earned the right to wear this yet."));
+            mes("You need to complete the Legends' Quest.");
+            return(false);
+        }
+    case 4 :
+        if (%zanaris < ^zanaris_complete) {
+            mes(~wearreq_or($first, "You have not earned the right to wear this yet."));
+            mes("You need to complete the Lost City of Zanaris Quest.");
+            return(false);
+        }
+    case 5 :
+        if (%regicide_quest < ^regicide_complete) {
+            mes(~wearreq_or($first, "You have not earned the right to wear this yet."));
+            mes("You need to complete the Regicide quest.");
+            return(false);
+        }
+    case 6 :
+        if (%viking < ^viking_complete) {
+            mes(~wearreq_or($first, "Only Fremenniks are worthy of wearing this helm."));
+            mes("You need to complete The Fremennik Trials first.");
+            return(false);
+        }
+    case 7 :
+        if (%mm_main < ^mm_complete) {
+            mes(~wearreq_or($first, "You have not earned the right to wear this yet."));
+            mes("You need to complete the Monkey Madness quest.");
+            return(false);
+        }
+    case 8 :
+        if (%rd_main < ^recruitmentdrive_complete) {
+            mes(~wearreq_or($first, "Only Temple Knight initiates may wear this armour."));
+            return(false);
+        }
+    case 9 : // EASCape: crystal_equipment.rs2's words, as Lost City's
+        if (%roving_elves_quest < ^roving_complete) {
+            mes(~wearreq_or($first, "You have not earned the right to wear this yet."));
+            mes("You need to complete the Roving Elves quest.");
+            return(false);
+        }
+}
+return(true);
+
+[proc,wearreq_or](string $given, string $otherwise)(string)
+if (string_length($given) > 0) {
+    return($given);
+}
+return($otherwise);
