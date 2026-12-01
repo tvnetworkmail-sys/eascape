@@ -157,27 +157,6 @@ else ~chatnpc("<p,neutral>I am very sorry <~get_viking_name>, but I will require
 
 // ---------------------------------------------------------------------------------------------
 // Wearing it: the helm, body and legs need 40 Defence (and 40 Ranged for spined, 40 Magic for
-// skeletal) and The Fremennik Trials done; the gloves and boots need nothing (the OSRS wiki).
-// The rings, the Seercull (50 Ranged) and the mud battlestaff (30 Attack and Magic) are the
-// Dagannoth Kings' (the OSRS wiki).
-[opheld2,dagganoth_melee_helm] @wb_wear_fremennik(1, last_slot);
-[opheld2,dagganoth_melee_body] @wb_wear_fremennik(1, last_slot);
-[opheld2,dagganoth_melee_legs] @wb_wear_fremennik(1, last_slot);
-[opheld2,dagganoth_ranged_helm] @wb_wear_fremennik(2, last_slot);
-[opheld2,dagganoth_ranged_body] @wb_wear_fremennik(2, last_slot);
-[opheld2,dagganoth_ranged_legs] @wb_wear_fremennik(2, last_slot);
-[opheld2,dagganoth_mage_helm] @wb_wear_fremennik(3, last_slot);
-[opheld2,dagganoth_mage_body] @wb_wear_fremennik(3, last_slot);
-[opheld2,dagganoth_mage_legs] @wb_wear_fremennik(3, last_slot);
-[opheld2,daganoth_cave_magic_shortbow] @levelrequire_ranged(50, last_slot);
-[opheld2,mud_battlestaff] @levelrequire_magic_and_attack(30, 30, last_slot);
-
-[label,wb_wear_fremennik](int $kind, int $slot)
-if (%viking < ^viking_complete) {
-    mes("Only Fremenniks are worthy of wearing this armour."); // ours: the helm's message (levelrequire_viking_quest) for the whole set
-    mes("You need to complete The Fremennik Trials first.");
-    return;
-}
-if ($kind = 2) @levelrequire_ranged_and_defence(40, 40, $slot);
-if ($kind = 3) @levelrequire_magic_and_defence(40, 40, $slot);
-@levelrequire_defence(40, $slot);
+// skeletal) and The Fremennik Trials done ("Only Fremenniks are worthy of wearing this armour.", ours);
+// the gloves and boots need nothing; the Seercull 50 Ranged, the mud battlestaff 30 Attack and Magic
+// (the OSRS wiki). All checked with every other item's in levelrequire/configs/wearreq.dbrow.

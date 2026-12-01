@@ -844,20 +844,7 @@ else if ($r < 90) obj_add(npc_coord, coins, calc(5 + random(200)), ^lootdrop_dur
 else if ($r < 92) obj_add(npc_coord, ~randomjewel, ^lootdrop_duration);
 
 // the defenders' requirements (wiki): bronze and iron none, steel 5, black 10, mithril 20,
-// adamant 30, rune 40 Attack and Defence
-[opheld2,steel_defender] @wg_defender_require(5, last_slot);
-[opheld2,black_defender] @wg_defender_require(10, last_slot);
-[opheld2,mithril_defender] @wg_defender_require(20, last_slot);
-[opheld2,adamant_defender] @wg_defender_require(30, last_slot);
-[opheld2,rune_defender] @wg_defender_require(40, last_slot);
-
-[label,wg_defender_require](int $level, int $slot)
-if (stat_base(attack) < $level | stat_base(defence) < $level) {
-    mes("You are not a high enough level to use this item.");
-    mes("You need to have an Attack level of <tostring($level)> and a Defence level of <tostring($level)>.");
-    return;
-}
-~equip($slot);
+// adamant 30, rune 40 Attack and Defence: checked in levelrequire/configs/wearreq.dbrow
 
 // ================================================================ dying, logging in and out
 // killed by your own armour: it's lost (Shanomi: "If kill you the armour does, also lose armour you will.")

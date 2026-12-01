@@ -543,18 +543,7 @@ switch_int (~p_choice5($jobs, 1, "Can you explain the Gaze of Saradomin to me?",
 }
 
 // ---------------------------------------------------------------- the initiate armour
-// The OSRS wiki: Recruitment Drive, 20 Defence and 10 Prayer
-[opheld2,basic_tk_helm] @rcd_initiate_wear(last_slot);
-[opheld2,basic_tk_body] @rcd_initiate_wear(last_slot);
-[opheld2,basic_tk_legs] @rcd_initiate_wear(last_slot);
-
-[label,rcd_initiate_wear](int $slot)
-if (%rd_main >= ^rcd_complete & stat_base(prayer) < 10) {
-    mes("You are not a high enough level to use this item.");
-    mes("You need to have a Prayer level of 10.");
-    return;
-}
-@levelrequire_recruitmentdrive_defence(20, $slot);
+// The OSRS wiki: Recruitment Drive, 20 Defence and 10 Prayer (levelrequire/configs/wearreq.dbrow)
 
 // ---------------------------------------------------------------- the journal
 // 2009scape RecruitmentDrive.drawJournal's words

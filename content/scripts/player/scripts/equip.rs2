@@ -18,6 +18,9 @@ if (p_finduid(uid) = true) {
         mes("[DEBUG]: No wearpos set on <oc_debugname($obj)>");
         return;
     }
+    if (~wearreq_check($obj) = false) { // the levels (and quests) the item needs (levelrequire/scripts/wearreq.rs2)
+        return;
+    }
     if (~duel_arena_equip_check($obj) = false) {
         return;
     }

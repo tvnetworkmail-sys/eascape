@@ -161,42 +161,5 @@ def_int $left = sub(multiply(~crystal_tenths($obj), 250), $used);
 mes("Your crystal <$kind> has <tostring($left)> <$what> left before it reverts to a seed.");
 
 // ---------------------------------------------------------------- wearing them
-[opheld2,roving_crystal_bow_new] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_1000] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_900] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_800] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_700] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_600] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_500] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_400] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_300] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_200] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_bow_100] @crystal_wear(ranged, last_slot);
-[opheld2,roving_crystal_shield_new] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_1000] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_900] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_800] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_700] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_600] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_500] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_400] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_300] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_200] @crystal_wear(defence, last_slot);
-[opheld2,roving_crystal_shield_100] @crystal_wear(defence, last_slot);
-
-[label,crystal_wear](stat $stat, int $slot)
-if (%roving_elves_quest < ^roving_complete) {
-    mes("You have not earned the right to wear this yet.");
-    mes("You need to complete the Roving Elves quest."); // ours (as levelrequire.rs2's)
-    return;
-}
-if (stat_base($stat) < 70 | stat_base(agility) < 50) {
-    mes("You are not a high enough level to use this item.");
-    if ($stat = ranged) {
-        mes("You need to have a Ranged level of 70 and an Agility level of 50.");
-    } else {
-        mes("You need to have a Defence level of 70 and an Agility level of 50.");
-    }
-    return;
-}
-~equip($slot);
+// Roving Elves done, then 70 Ranged (bow) or 70 Defence (shield) and 50 Agility: checked with every
+// other item's in levelrequire/configs/wearreq.dbrow.

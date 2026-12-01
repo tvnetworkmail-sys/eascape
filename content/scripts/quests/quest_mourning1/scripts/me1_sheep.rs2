@@ -125,12 +125,9 @@ inv_add(inv, ~me1_toad_of(%mourning_gun_ammo), 1);
 %mourning_gun_ammo = ^me1_ammo_none;
 mes("You take the toad out of the firing chamber."); // ours
 
-// Wield: 60 Ranged and only when loaded (the OSRS wiki; ours: the messages)
+// Wield: only when loaded (ours: the message); its 60 Ranged (the OSRS wiki) is in
+// levelrequire/configs/wearreq.dbrow, with the words it had here ("You need a Ranged level of 60 to wield this.")
 [opheld2,mourning_paint_gun]
-if (stat_base(ranged) < 60) {
-    mes("You need a Ranged level of 60 to wield this.");
-    return;
-}
 if (%mourning_gun_ammo = ^me1_ammo_none) {
     mes("You need to load the device with a dye-filled toad before you can wield it.");
     return;

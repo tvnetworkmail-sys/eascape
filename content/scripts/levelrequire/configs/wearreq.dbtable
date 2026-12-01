@@ -1,0 +1,14 @@
+// The levels (and quests) needed to wear or wield an item: one row per obj, made by tools/wearreq/build.py.
+// Server-side only: the client never sees it. Checked by [proc,wearreq_check] (levelrequire/scripts/wearreq.rs2).
+[wearreq]
+column=obj,obj,INDEXED,REQUIRED
+// each level needed (base level, as Lost City and 2009scape check, and the OSRS wiki's "hard requirement")
+column=req,stat,int,LIST
+// a quest that must be done first (codes in [proc,wearreq_quest])
+column=quest,int
+// the quest message's first line, where the item has its own words
+column=quest_mes,string
+// the second line under "You are not a high enough level to use this item." (none: each missing level's own)
+column=mes,string
+// 1: mes is the only line
+column=mes_only,int
