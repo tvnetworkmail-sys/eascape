@@ -651,6 +651,10 @@ switch_int (random(4)) {
 [oploc1,dwarf_firewall_centre_straight] @bar_jump_fire;
 [oploc1,dwarf_firewall_centre_diagonal] @bar_jump_fire;
 
+// EASCape: across the flame by its shape. A straight wall sits on one edge of its square, so you
+// cross that edge (onto its square, or off it the way it faces); a diagonal one fills its square,
+// so you land on the far side of it. It used to land two squares on for a straight wall, into
+// the rock, or nowhere when you stood on its square.
 [label,bar_jump_fire]
 def_int $dx = 0;
 def_int $dz = 0;
@@ -658,8 +662,32 @@ if (coordx(coord) < coordx(loc_coord)) $dx = 1;
 if (coordx(coord) > coordx(loc_coord)) $dx = -1;
 if (coordz(coord) < coordz(loc_coord)) $dz = 1;
 if (coordz(coord) > coordz(loc_coord)) $dz = -1;
-p_telejump(movecoord(loc_coord, $dx, 0, $dz));
+def_coord $dest = movecoord(loc_coord, $dx, 0, $dz);
+if (loc_shape = wall_straight) {
+    if ($dx = 0 & $dz = 0) {
+        // on its square: out over the edge it stands on (angle 0 west, 1 north, 2 east, 3 south)
+        switch_int (loc_angle) {
+            case 0 : $dest = movecoord(loc_coord, -1, 0, 0);
+            case 1 : $dest = movecoord(loc_coord, 0, 0, 1);
+            case 2 : $dest = movecoord(loc_coord, 1, 0, 0);
+            case 3 : $dest = movecoord(loc_coord, 0, 0, -1);
+        }
+    } else {
+        $dest = loc_coord;
+    }
+}
+if (map_blocked($dest) = true) {
+    mes("You can't jump through the flames from here."); // ours
+    return;
+}
+p_telejump($dest);
 mes("You jump through the wall of flame."); // ours
+
+// EASCape: anyone left inside the rock or a flame (by the old jump) comes out at login
+[proc,bar_login]
+if (~bar_in_rock = true & map_blocked(coord) = true) {
+    p_telejump(map_findsquare(coord, 1, 3, ^map_findsquare_none));
+}
 
 [oploc2,dwarf_firewall_centre_straight] @bar_being;
 [oploc2,dwarf_firewall_centre_diagonal] @bar_being;
@@ -714,7 +742,10 @@ if ($kind = 0) {
     if ($tier = 1) $type = dwarf_rock_avatar_archer_green;
     if ($tier = 2) $type = dwarf_rock_avatar_archer_yellow;
 }
-npc_add(movecoord(coord, -2, 0, 0), $type, 800);
+// EASCape: on a free square near you (two west could be inside the rock)
+def_coord $at = movecoord(coord, -2, 0, 0);
+if (map_blocked($at) = true) $at = map_findsquare(coord, 1, 3, ^map_findsquare_lineofwalk);
+npc_add($at, $type, 800);
 npc_setmode(opplayer2);
 
 [proc,bar_avatar_near]()(boolean)
