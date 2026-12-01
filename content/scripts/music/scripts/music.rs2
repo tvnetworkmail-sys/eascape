@@ -87,7 +87,8 @@ midi_song(db_getfield($song, music:track, 0));
 [label,music_playbyregion](coord $coord)
 // EASCape: every map square's entry comes through here, so a wilderness overlay left open when its
 // square's exit never ran (a queue cleared by a death or teleport) is closed outside the wilderness
-if (%wilderness = ^true & ~wilderness_level(coord) = 0) ~wilderness_exit;
+// (p_finduid: the music tab's Auto button comes here too, without the access the exit needs)
+if (%wilderness = ^true & ~wilderness_level(coord) = 0 & p_finduid(uid) = true) ~wilderness_exit;
 // first, search for the song linked to this mapsquare
 def_int $map_x = calc(coordx($coord) / 64 * 64);
 def_int $map_z = calc(coordz($coord) / 64 * 64);
