@@ -291,7 +291,7 @@ switch_int ($c) {
 // The north-western cupboard (3420,2930) has the torn robes (the OSRS wiki's Cupboard (Nardah):
 // "only the northern cupboard after partial completion"; "You cannot get another set ... if you
 // already have a set of torn robes or Robes of Elidinis in your possession (including in the
-// bank)"). Ours: from the quest's start; the empty-handed message.
+// bank)"), each piece on its own. Ours: from the quest's start; the empty-handed message.
 [oploc1,elid_cupboard_closed] ~elid_cupboard_open(elid_cupboard_open);
 [oploc1,elid_cupboard_closed_withrobes] ~elid_cupboard_open(elid_cupboard_open_withrobes);
 [oploc3,elid_cupboard_open] ~elid_cupboard_shut(elid_cupboard_closed);
@@ -303,15 +303,27 @@ if (%elidquest < ^elid_started | %elidquest >= ^elid_complete) {
     mes("You search the cupboard but find nothing.");
     return;
 }
-if (~elid_has(elid_robetop_torn) = true | ~elid_has(elid_robebottoms_torn) = true | ~elid_has(elid_robetop) = true | ~elid_has(elid_robebottoms) = true) {
+// Each piece on its own (the RS wiki: "Only if neither the torn nor repaired versions are owned";
+// the OSRS wiki's quick guide: click to continue "or you must search it twice"): leaving after
+// the top's box used to strand you without the bottoms, as the old any-piece check then found
+// you already had a robe.
+def_boolean $top = true;
+def_boolean $bottoms = true;
+if (~elid_has(elid_robetop_torn) = true | ~elid_has(elid_robetop) = true) $top = false;
+if (~elid_has(elid_robebottoms_torn) = true | ~elid_has(elid_robebottoms) = true) $bottoms = false;
+if ($top = false & $bottoms = false) {
     mes("You search the cupboard but find nothing.");
     return;
 }
 anim(human_pickuptable, 0);
-~elid_give(elid_robetop_torn, 1);
-~objbox(elid_robetop_torn, "You find a torn robe top.", 250, 0, ^objbox_height);
-~elid_give(elid_robebottoms_torn, 1);
-~objbox(elid_robebottoms_torn, "You find some torn robe bottoms.", 250, 0, ^objbox_height);
+if ($top = true) {
+    ~elid_give(elid_robetop_torn, 1);
+    ~objbox(elid_robetop_torn, "You find a torn robe top.", 250, 0, ^objbox_height);
+}
+if ($bottoms = true) {
+    ~elid_give(elid_robebottoms_torn, 1);
+    ~objbox(elid_robebottoms_torn, "You find some torn robe bottoms.", 250, 0, ^objbox_height);
+}
 
 [proc,elid_cupboard_open](loc $open)
 p_arrivedelay;

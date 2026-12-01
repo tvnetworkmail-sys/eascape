@@ -14,6 +14,12 @@ else if ($stage >= ^lt_dug) %lost_tribe_quest = 4;
 else if ($stage > 0) %lost_tribe_quest = 1;
 else %lost_tribe_quest = 0;
 
+// EASCape: the cache's lost_tribe varp isn't saved, so after logging in the cellar wall went back
+// to the shelves (0) and the hole, Sigmund, Kazgar and the goblin emotes with it: set it again from
+// %lt_stage at login (as 2009scape's quests send their getConfig at login)
+[proc,lt_login]
+if (%lt_stage > 0) ~lt_set(%lt_stage);
+
 [proc,lt_give](namedobj $obj)
 if (inv_freespace(inv) > 0) {
     inv_add(inv, $obj, 1);
