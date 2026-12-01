@@ -664,16 +664,13 @@ if (coordz(coord) < coordz(loc_coord)) $dz = 1;
 if (coordz(coord) > coordz(loc_coord)) $dz = -1;
 def_coord $dest = movecoord(loc_coord, $dx, 0, $dz);
 if (loc_shape = wall_straight) {
-    if ($dx = 0 & $dz = 0) {
-        // on its square: out over the edge it stands on (angle 0 west, 1 north, 2 east, 3 south)
-        switch_int (loc_angle) {
-            case 0 : $dest = movecoord(loc_coord, -1, 0, 0);
-            case 1 : $dest = movecoord(loc_coord, 0, 0, 1);
-            case 2 : $dest = movecoord(loc_coord, 1, 0, 0);
-            case 3 : $dest = movecoord(loc_coord, 0, 0, -1);
-        }
-    } else {
-        $dest = loc_coord;
+    // which side of its edge you're on (angle 0 west, 1 north, 2 east, 3 south), and over it
+    $dest = loc_coord;
+    switch_int (loc_angle) {
+        case 0 : if (coordx(coord) >= coordx(loc_coord)) $dest = movecoord(loc_coord, -1, 0, 0);
+        case 1 : if (coordz(coord) <= coordz(loc_coord)) $dest = movecoord(loc_coord, 0, 0, 1);
+        case 2 : if (coordx(coord) <= coordx(loc_coord)) $dest = movecoord(loc_coord, 1, 0, 0);
+        case 3 : if (coordz(coord) >= coordz(loc_coord)) $dest = movecoord(loc_coord, 0, 0, -1);
     }
 }
 if (map_blocked($dest) = true) {
