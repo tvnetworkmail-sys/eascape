@@ -69,7 +69,7 @@ inv_setslot(inv, $use_slot, oc_param($used_with, next_obj_stage), 1); //new empt
 [oplocu,_watersource]
 switch_obj (last_useitem) {
     case bucket_empty, jug_empty, vial_empty, bowl_empty, goldbowl_empty, goldbowlbless_empty, fishbowl_empty : @fill_container_water(last_useitem); // EASCape: fishbowl (2009scape WaterSourceListener)
-    case watering_can_0, watering_can_1, watering_can_2, watering_can_3, watering_can_4, watering_can_5, watering_can_6, watering_can_7 : @fill_watering_can(last_useitem);
+    case watering_can_0, watering_can_1, watering_can_2, watering_can_3, watering_can_4, watering_can_5, watering_can_6, watering_can_7 : @fill_watering_can_source(last_useitem, lowercase(loc_name));
     case default : ~displaymessage(^dm_default);
 }
 
@@ -83,7 +83,7 @@ switch_obj (last_useitem) {
     // EASCape: wells fill the other containers and watering cans too, as any water source does
     // (2006Scape, Fillables.java: wells are water sources for jugs, vials, bowls and watering cans)
     case jug_empty, vial_empty, bowl_empty : @fill_container_water(last_useitem);
-    case watering_can_0, watering_can_1, watering_can_2, watering_can_3, watering_can_4, watering_can_5, watering_can_6, watering_can_7 : @fill_watering_can(last_useitem);
+    case watering_can_0, watering_can_1, watering_can_2, watering_can_3, watering_can_4, watering_can_5, watering_can_6, watering_can_7 : @fill_watering_can_source(last_useitem, lowercase(loc_name));
     case default : ~displaymessage(^dm_default);
 }
 
@@ -137,3 +137,13 @@ inv_setslot(inv, $itemslot, oc_param($wateritem, next_obj_stage), 1);
 [label,fill_watering_can](obj $watering_can)
 inv_del(inv, $watering_can, 1);
 inv_add(inv, watering_can_8, 1);
+
+// at a water source or well: filled like a vial, with the same animation, sound and message
+// (Void Filling: anim "take", "You fill the watering can from the <source>"; 2009scape
+// WaterSourceListener: animation 832, human_pickuptable, for the watering can too)
+[label,fill_watering_can_source](obj $watering_can, string $source_name)
+inv_del(inv, $watering_can, 1);
+inv_add(inv, watering_can_8, 1);
+anim(human_pickuptable, 0);
+sound_synth(tap_fill, 1, 0);
+mes("You fill the watering can from the <$source_name>.");
