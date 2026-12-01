@@ -156,6 +156,24 @@ return(true);
 db_find(farming_crop:index, $crop);
 return(db_findnext);
 
+// the patch a seed grows in, with its article, for "You can only plant ... in <this>." (2009scape
+// plantPatch: "a vegetable patch" for an allotment, else the patch's name with a or an)
+[proc,farming_patchtype_article](int $type)(string)
+switch_int ($type) {
+    case 1 : return("a vegetable patch");
+    case 2 : return("a flower patch");
+    case 3 : return("a herb patch");
+    case 5 : return("a tree patch");
+    case 6 : return("a fruit tree patch");
+    case 7 : return("a bush patch");
+    case 8 : return("a cactus patch");
+    case 9 : return("a belladonna patch");
+    case 10 : return("a mushroom patch");
+    case 11 : return("a calquat patch");
+    case 12 : return("a spirit tree patch");
+}
+return("a hops patch");
+
 [proc,farming_patch_name](int $patch)(string)
 switch_int (~farming_patch_type($patch)) {
     case 1 : return("allotment");
@@ -438,12 +456,12 @@ def_int $amount = db_getfield($row, farming_crop:seeds, 0);
 def_string $seeds = lowercase(oc_name($seed));
 if ($amount > 1) $seeds = "<$seeds>s";
 def_string $patchname = ~farming_patch_name($patch);
-if (db_getfield($row, farming_crop:patchtype, 0) ! ~farming_patch_type($patch)) {
-    if (~farming_patch_type($patch) = 1) {
-        ~mesbox("You can only plant <$seeds> in an <$patchname>.");
-    } else {
-        ~mesbox("You can only plant <$seeds> in a <$patchname>.");
-    }
+def_int $needs = db_getfield($row, farming_crop:patchtype, 0);
+if ($needs ! ~farming_patch_type($patch)) {
+    // 2009scape UseWithPatchHandler.plantPatch: the seed's own name, plural, and the patch it
+    // grows in ("You can only plant onion seeds in a vegetable patch.", "... marigold seeds in a
+    // flower patch."); it named the patch you used it on (Void's wording)
+    ~mesbox("You can only plant <lowercase(oc_name($seed))>s in <~farming_patchtype_article($needs)>.");
     return;
 }
 if (~farming_state($patch) ! 0) {
@@ -482,7 +500,18 @@ if (inv_total(inv, $seed) < $amount) {
     mes("You need <tostring($amount)> <$seeds> to grow those.");
     return;
 }
-inv_del(inv, $seed, $amount);
+if ($spade = true) {
+    // a sapling leaves its plant pot behind (2009scape plantPatch), in the slot the sapling was
+    // in (the owner's rule)
+    if (inv_getobj(inv, last_useslot) = $seed) {
+        inv_setslot(inv, last_useslot, plantpot_empty, 1);
+    } else {
+        inv_del(inv, $seed, $amount);
+        inv_add(inv, plantpot_empty, 1);
+    }
+} else {
+    inv_del(inv, $seed, $amount);
+}
 if ($spade = true) {
     anim(human_dig, 0);
     sound_synth(digspade, 1, 0);
@@ -491,7 +520,9 @@ if ($spade = true) {
     sound_synth(farming_dibbing, 1, 0);
 }
 p_delay(2);
-if ($amount = 1) {
+if ($spade = true) {
+    mes("You plant the <lowercase(oc_name($seed))> in the <$patchname>."); // 2009scape: "the" for saplings
+} else if ($amount = 1) {
     mes("You plant a <lowercase(oc_name($seed))> in the <$patchname>.");
 } else {
     mes("You plant <tostring($amount)> <$seeds> in the <$patchname>.");
@@ -696,7 +727,12 @@ while (~farming_harvestable($patch, ~farming_state($patch)) = true) {
         anim(null, 0);
         return;
     }
-    anim(human_dig, 0);
+    // 2009scape CropHarvester: herbs are picked (2282, picking_low), not dug; flowers too (the
+    // owner's call; 2009scape gives flowers 2292, farming_pick_mushroom)
+    switch_int (~farming_patch_type($patch)) {
+        case 2, 3 : anim(picking_low, 0);
+        case default : anim(human_dig, 0);
+    }
     p_delay(1);
     inv_add(inv, $produce, 1);
     ~got_farming_picked($patch); // EASCape: Garden of Tranquillity: Elstan's marigolds (quest_garden/got_farmers.rs2)
@@ -711,7 +747,8 @@ while (~farming_harvestable($patch, ~farming_state($patch)) = true) {
         } else if (calc(($key / 100) % 10) ! 5 | ~farming_set_state($patch, calc($key / 1000), 5, calc($key % 100 + 1)) = false) {
             mes("The <~farming_patch_name($patch)> is now empty.");
             ~farming_empty($patch);
-            anim(null, 0);
+            // the last pick or dig plays out (2009scape CropHarvester doesn't stop it); it was cut
+            // off at once, so a one-harvest herb patch showed no picking at all
             return;
         }
     }

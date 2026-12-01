@@ -304,7 +304,8 @@ switch_obj ($can) {
         return;
 }
 def_namedobj $less = ~farming_can_less($can);
-anim(farming_watering, 0);
+// no animation for a seedling (2009scape SeedOnPlantPot.waterSeedling has none; it was the
+// patch-watering one)
 sound_synth(farming_watering, 1, 0);
 inv_del(inv, $can, 1);
 inv_add(inv, $less, 1);
