@@ -47,7 +47,7 @@ if ($s >= ^gd_consortium) {
 [proc,gd_login]
 ~gd_statue;
 // ours: logged out in the middle of the meeting, you come back at Veldaban's headquarters
-if (inzone(0_31_70_0_0, 3_31_70_63_63, coord) = true) p_telejump(0_44_159_10_37);
+if (inzone(0_31_70_0_0, 3_31_70_63_63, coord) = true) p_telejump(0_44_159_10_38);
 // ours: an errand's time is the server's clock, so after a restart it would never run out (or run
 // out at once); give it its whole time again
 if (%gd_task_item > 0) {
@@ -192,7 +192,8 @@ if_openoverlay(null);
 ~fade_out;
 p_delay(2);
 ~gd_crash_clear;
-p_telejump(0_44_159_10_37);
+// ours: the floor square in front of Veldaban (10,39); 10,37 was on the barracks bed at 9,37
+p_telejump(0_44_159_10_38);
 facesquare(0_44_159_10_39);
 p_delay(1);
 ~fade_in;
@@ -335,7 +336,12 @@ while ($level < 4) {
 }
 return(null);
 
-// ours: where everyone stands (the table is at 9-12,12-15 of the room, its west door at 2,14)
+// ours: where everyone stands. The round table is four 2x2 pieces at 9-12,12-15 of the room (its
+// west door at 2,14; the pieces don't block, and the round top leaves their corners free). The
+// directors stand in a ring at its rim, one at each corner of the pieces and one on each side, as
+// in the OSRS wiki's picture of the meeting; they keep still (defaultmode=none in their configs)
+// and each faces the table's centre, the corner between 10,13 and 11,14, by facing the square
+// straight across it (21-x,27-z). Red Axe comes in to the south side.
 [label,gd_meeting](coord $b)
 if_close;
 ~fade_out;
@@ -343,20 +349,20 @@ p_delay(2);
 p_telejump(movecoord($b, 3, 0, 13));
 npc_add(movecoord($b, 3, 0, 14), dwarf_city_black_guard_leader_cutscene, 500);
 npc_facesquare(movecoord($b, 10, 0, 13));
-npc_add(movecoord($b, 8, 0, 15), dwarf_city_director_purple_pewter_cutscene_alt, 500);
-npc_facesquare(movecoord($b, 10, 0, 13));
-npc_add(movecoord($b, 8, 0, 13), dwarf_city_director_blue_opal_cutscene, 500);
-npc_facesquare(movecoord($b, 10, 0, 13));
-npc_add(movecoord($b, 10, 0, 16), dwarf_city_director_yellow_fortune_cutscene, 500);
-npc_facesquare(movecoord($b, 10, 0, 13));
-npc_add(movecoord($b, 12, 0, 16), dwarf_city_director_green_gemstone_cutscene, 500);
-npc_facesquare(movecoord($b, 10, 0, 13));
-npc_add(movecoord($b, 13, 0, 15), dwarf_city_director_white_chisel_cutscene, 500);
-npc_facesquare(movecoord($b, 10, 0, 13));
-npc_add(movecoord($b, 13, 0, 13), dwarf_city_director_silver_cog_cutscene, 500);
-npc_facesquare(movecoord($b, 10, 0, 13));
-npc_add(movecoord($b, 10, 0, 11), dwarf_city_director_brown_engine_cutscene, 500);
-npc_facesquare(movecoord($b, 10, 0, 13));
+npc_add(movecoord($b, 9, 0, 15), dwarf_city_director_purple_pewter_cutscene_alt, 500);
+npc_facesquare(movecoord($b, 12, 0, 12));
+npc_add(movecoord($b, 8, 0, 14), dwarf_city_director_blue_opal_cutscene, 500);
+npc_facesquare(movecoord($b, 13, 0, 13));
+npc_add(movecoord($b, 11, 0, 16), dwarf_city_director_yellow_fortune_cutscene, 500);
+npc_facesquare(movecoord($b, 10, 0, 11));
+npc_add(movecoord($b, 12, 0, 15), dwarf_city_director_green_gemstone_cutscene, 500);
+npc_facesquare(movecoord($b, 9, 0, 12));
+npc_add(movecoord($b, 13, 0, 14), dwarf_city_director_white_chisel_cutscene, 500);
+npc_facesquare(movecoord($b, 8, 0, 13));
+npc_add(movecoord($b, 12, 0, 12), dwarf_city_director_silver_cog_cutscene, 500);
+npc_facesquare(movecoord($b, 9, 0, 15));
+npc_add(movecoord($b, 9, 0, 12), dwarf_city_director_brown_engine_cutscene, 500);
+npc_facesquare(movecoord($b, 12, 0, 15));
 npc_add(movecoord($b, 15, 0, 9), dwarf_city_evil_cat_cutscene_sleeping, 500);
 facesquare(movecoord($b, 10, 0, 13));
 p_delay(1);
@@ -378,9 +384,12 @@ if (npc_find(movecoord($b, 15, 0, 9), dwarf_city_evil_cat_cutscene_sleeping, 2, 
     npc_walk(movecoord($b, 18, 0, 14));
 }
 npc_add(movecoord($b, 18, 0, 13), dwarf_city_director_red_axe_cutscene, 500);
-npc_walk(movecoord($b, 12, 0, 11));
+npc_walk(movecoord($b, 11, 0, 11));
 p_delay(4);
 if (npc_find(movecoord($b, 18, 0, 14), dwarf_city_evil_cat_cutscene_awake, 3, 0) = true) npc_del;
+if (npc_find(movecoord($b, 11, 0, 11), dwarf_city_director_red_axe_cutscene, 3, 0) = true) {
+    npc_facesquare(movecoord($b, 10, 0, 16));
+}
 ~chatnpc_specific("Red Axe Director", dwarf_city_director_red_axe_cutscene, "<p,angry>Enough of this, everyone! This bickering is pointless.");
 ~chatnpc_specific("Red Axe Director", dwarf_city_director_red_axe_cutscene, "<p,neutral>The Red Axe is the largest and wealthiest mining company, we have all rights here!");
 if (%dwarfrock_quest >= ^bar_complete) {
@@ -404,9 +413,9 @@ anim(emote_bow, 0);
 p_delay(2);
 ~chatnpc_specific("Red Axe Director", dwarf_city_director_red_axe_cutscene, "<p,angry>A human, at a Consortium meeting? What is this?");
 ~chatnpc_specific("Commander Veldaban", dwarf_city_black_guard_leader_cutscene, "<p,neutral>This human helped to rebuild the statue. <text_gender("He deserves", "She deserves")> this honour, surely?");
-if (npc_find(movecoord($b, 8, 0, 15), dwarf_city_director_purple_pewter_cutscene_alt, 1, 0) = true) npc_say("Aye.");
-if (npc_find(movecoord($b, 12, 0, 16), dwarf_city_director_green_gemstone_cutscene, 1, 0) = true) npc_say("Aye.");
-if (npc_find(movecoord($b, 13, 0, 13), dwarf_city_director_silver_cog_cutscene, 1, 0) = true) npc_say("Aye.");
+if (npc_find(movecoord($b, 9, 0, 15), dwarf_city_director_purple_pewter_cutscene_alt, 1, 0) = true) npc_say("Aye.");
+if (npc_find(movecoord($b, 12, 0, 15), dwarf_city_director_green_gemstone_cutscene, 1, 0) = true) npc_say("Aye.");
+if (npc_find(movecoord($b, 12, 0, 12), dwarf_city_director_silver_cog_cutscene, 1, 0) = true) npc_say("Aye.");
 p_delay(2);
 ~chatnpc_specific("Purple Pewter Director", dwarf_city_director_purple_pewter_cutscene_alt, "<p,neutral>Well then... instead of flipping a coin, why don't we let the human decide?");
 ~chatnpc_specific("Brown Engine Director", dwarf_city_director_brown_engine_cutscene, "<p,happy>Amusing, I accept!");
@@ -415,7 +424,7 @@ p_delay(2);
 ~chatnpc_specific("Commander Veldaban", dwarf_city_black_guard_leader_cutscene, "<p,quiz>Well then, <displayname>, what is it going to be?");
 ~chatplayer("<p,neutral>I choose...");
 ~chatplayer("<p,happy>The <~gd_company_name(%gd_chosen)>!");
-if (npc_find(movecoord($b, 12, 0, 11), dwarf_city_director_red_axe_cutscene, 3, 0) = true) {
+if (npc_find(movecoord($b, 11, 0, 11), dwarf_city_director_red_axe_cutscene, 3, 0) = true) {
     npc_walk(movecoord($b, 18, 0, 14));
 }
 ~chatnpc_specific("Red Axe Director", dwarf_city_director_red_axe_cutscene, "<p,angry>You'll regret this, all of you!");
@@ -436,7 +445,7 @@ p_delay(4);
 ~fade_out;
 p_delay(2);
 cam_reset;
-p_telejump(0_44_159_10_37);
+p_telejump(0_44_159_10_38);
 p_delay(1);
 ~fade_in;
 p_delay(2);
@@ -492,7 +501,9 @@ stat_advance(magic, 15000);
 stat_advance(thieving, 15000);
 ~gd_give(dwarf_meeting_notes1);
 session_log(^log_adventure, "Quest complete: The Giant Dwarf");
-~send_quest_complete(questlist:giantdwarf, dwarf_quest_complete_icon, 100, ^gd_questpoints, "You have completed\\nThe Giant Dwarf!", "2 Quest Points|2,500 Crafting XP|2,500 Mining XP|2,500 Smithing XP|1,500 Firemaking XP|1,500 Magic XP|1,500 Thieving XP");
+// the statue at the scale every quest scroll uses (250, as in Lost City's quests); at 100 the cache's
+// 2dzoom of 4240 drew it a few pixels high
+~send_quest_complete(questlist:giantdwarf, dwarf_quest_complete_icon, 250,^gd_questpoints, "You have completed\\nThe Giant Dwarf!", "2 Quest Points|2,500 Crafting XP|2,500 Mining XP|2,500 Smithing XP|1,500 Firemaking XP|1,500 Magic XP|1,500 Thieving XP");
 
 [proc,gd_give](namedobj $obj)
 if (inv_freespace(inv) > 0 | (oc_stackable($obj) = true & inv_total(inv, $obj) > 0)) {
