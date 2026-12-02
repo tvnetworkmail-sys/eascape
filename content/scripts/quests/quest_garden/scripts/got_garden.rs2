@@ -143,9 +143,19 @@ return(true);
 // ---------------------------------------------------------------- growing
 // called at every Farming growth tick (skill_farming/farming.rs2 ~farming_grow), offline too
 [proc,got_grow](int $minute)
-if (%garden_quest < ^got_started) return;
-def_int $p = 2;
+def_int $p = 1;
 def_int $v;
+// weeds grow back on a patch with nothing sown in it, a stage a growth tick (5 minutes), as on
+// Farming's own patches (the OSRS wiki, Weeds: "Weeds will grow in any patch that does not have
+// anything else growing in it"; the RuneScape wiki: "Weeds grow every 5 minutes."). Not the orchid
+// pots (8 and 9), which have no weeds.
+while ($p <= 7) {
+    $v = ~got_patch_get($p);
+    if ($v > 0 & $v <= ^got_patch_weeded) ~got_patch_set($p, calc($v - 1));
+    $p = calc($p + 1);
+}
+if (%garden_quest < ^got_started) return;
+$p = 2;
 while ($p <= 9) {
     $v = ~got_patch_get($p);
     if ($v >= ^got_patch_sown & $v < ^got_patch_grown) ~got_patch_set($p, calc($v + 1));
