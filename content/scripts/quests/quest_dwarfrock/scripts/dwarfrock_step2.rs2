@@ -417,10 +417,17 @@ if (%dwarfrock_quest < ^bar_find_schematics) {
     ~chatnpc("<p,happy>Hic!"); // ours
     return;
 }
-if (~obj_gettotal(dwarf_rock_schematic2) > 0 | %dwarfrock_schematics_solved = 1) {
+if (~obj_gettotal(dwarf_rock_schematic2) > 0 | %dwarfrock_schematics_solved = 1 | %dwarfrock_quest >= ^bar_inside) {
     ~chatplayer("<p,happy>Thanks for that schematic.");
     ~chatnpc("<p,quiz>Sho have you been shot out of a cannon yet?");
-    ~chatplayer("<p,neutral>No, fortunately not.");
+    // the wikis' transcripts only have the reply from before Dondakan fires you into the rock
+    if (%dwarfrock_quest < ^bar_inside) {
+        ~chatplayer("<p,neutral>No, fortunately not.");
+        return;
+    }
+    // EASCape: once you've been fired into the rock (no source has these lines)
+    ~chatplayer("<p,sad>Yes, unfortunately. Right into a solid rock, too.");
+    ~chatnpc("<p,laugh>Haha! It worked! I knew it would work!");
     return;
 }
 ~chatplayer("<p,quiz>I'm looking for schematics to modify the dwarven multicannon to fire a human. Can you help?");
