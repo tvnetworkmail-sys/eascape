@@ -770,10 +770,15 @@ const PlayerOps: CommandHandlers = {
         const [com, obj, scale] = state.popInts(3);
 
         check(com, NumberNotNull);
-        check(obj, ObjTypeValid);
+        const objType: ObjType = check(obj, ObjTypeValid);
         check(scale, NumberNotNull);
 
-        state.activePlayer.write(new IfSetObject(com, obj, scale));
+        // EASCape: a noted item shows as its unnoted item (ours, 2 Dec 2026). A note is drawn
+        // from the item's sprite only in an inventory; as a model in an item box it came out
+        // blank (Wanted!'s Savant handing over noted rune essence), so every item box shows
+        // the item itself, as one would expect to see it.
+        const shown = objType.certtemplate >= 0 && objType.certlink >= 0 ? objType.certlink : obj;
+        state.activePlayer.write(new IfSetObject(com, shown, scale));
     },
 
     [ScriptOpcode.IF_SETTABACTIVE]: state => {
