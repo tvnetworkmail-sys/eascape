@@ -297,6 +297,13 @@ mes("You pick the Kelda hops."); // ours
 if (%forget_quest < ^ft_hops) ~ft_set(^ft_hops);
 anim(null, 0);
 
+// weeds grow back on the empty patch, a stage at every Farming growth tick (5 minutes), as on
+// Farming's own patches (skill_farming/farming.rs2 ~farming_grow). The OSRS wiki, Weeds: "Weeds will
+// grow in any patch that does not have anything else growing in it"; the RuneScape wiki: "Weeds grow
+// every 5 minutes." The raked patch stayed clear for good before.
+[proc,ft_patch_weeds_grow]
+if (%forget_farming > 0 & %forget_farming <= ^ft_patch_weeded) %forget_farming = sub(%forget_farming, 1);
+
 // the timers start again when you log in (ft_start.rs2 ~ft_login)
 [proc,ft_growth_login]
 if (%forget_farming >= ^ft_patch_seeds & %forget_farming < ^ft_patch_grown) settimer(ft_hops_grow, ^ft_grow_ticks);
