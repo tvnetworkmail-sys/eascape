@@ -19,3 +19,68 @@ if (~swamp_cave_in_dark(coord) = true & calc(inv_totalcat(inv, light_source_lit)
 }
 inv_setslot(inv, last_slot, $unlit, 1);
 mes("You extinguish the flame.");
+
+// EASCape: lights going out on their own in the dark places (~swamp_cave_in_dark: the Lumbridge
+// Swamp Caves, The Lost Tribe's tunnels and the Dorgeshuun mine, the genie's cave west of Nardah),
+// looked at from their darkness timer (area_lumbridge/lumbridge_swamp_caves.rs2). The RuneScape
+// wiki, Light sources: "Some light sources can go out on their own. For instance, a candle could be
+// doused by a minor gust of cave wind ... Bullseye lanterns ... are examples of light sources that
+// will never go out"; Oil lantern: "When an oil lantern is lit, the fire will eventually go out."
+// No source gives the chances or the messages: both are ours (the owner's rule: every light but the
+// bullseye lantern and the torch, more often the lower its Firemaking level). Every 50 ticks (30
+// seconds) each lit one in the pack has a 1 in (20 + 4 x its level) chance: a candle (level 1) about
+// every 12 minutes, a candle lantern (4) 18, an oil lamp (12) 34, an oil lantern (26) 62, a sapphire
+// lantern (49) 108. It goes back to its unlit form, as when you extinguish it, and a tinderbox
+// lights it again.
+[proc,eascape_light_wind]
+if (calc(map_clock % 50) ! 0) return;
+~eascape_light_wind_roll;
+
+[proc,eascape_light_wind_roll]
+def_int $i = 0;
+def_obj $obj = null;
+def_int $level = 0;
+def_boolean $out = false;
+while ($i < inv_size(inv)) {
+    $obj = inv_getobj(inv, $i);
+    if ($obj ! null) {
+        $level = ~eascape_light_wind_level($obj);
+        if ($level > 0 & random(calc(20 + $level * 4)) = 0) {
+            inv_setslot(inv, $i, ~eascape_light_unlit($obj), 1);
+            if ($obj = lit_candle | $obj = lit_black_candle) {
+                mes("A gust of cave wind blows out your candle."); // ours
+            } else if ($obj = oil_lamp_lit) {
+                mes("A gust of cave wind blows out your lamp."); // ours
+            } else {
+                mes("Your lantern flickers and goes out."); // ours
+            }
+            $out = true;
+        }
+    }
+    $i = add($i, 1);
+}
+if ($out = true) ~swamp_cave_dark_refresh;
+
+// the Firemaking level a light needs (Void light_source.tables.toml, 2009scape LightSources), 0 for
+// the ones that don't go out on their own: the torch, the bullseye lantern and the bug lantern
+[proc,eascape_light_wind_level](obj $obj)(int)
+switch_obj ($obj) {
+    case lit_candle, lit_black_candle : return(1);
+    case candle_lantern_lit, candle_lantern_black_lit : return(4);
+    case oil_lamp_lit : return(12);
+    case oil_lantern_lit : return(26);
+    case tog_sapphire_lantern_lit : return(49);
+}
+return(0);
+
+[proc,eascape_light_unlit](obj $obj)(namedobj)
+switch_obj ($obj) {
+    case lit_candle : return(unlit_candle);
+    case lit_black_candle : return(unlit_black_candle);
+    case candle_lantern_lit : return(candle_lantern_unlit);
+    case candle_lantern_black_lit : return(candle_lantern_black_unlit);
+    case oil_lamp_lit : return(oil_lamp_unlit);
+    case oil_lantern_lit : return(oil_lantern_unlit);
+    case tog_sapphire_lantern_lit : return(tog_sapphire_lantern_unlit);
+}
+return(unlit_candle);
