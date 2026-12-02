@@ -47,7 +47,9 @@ const ObjConfigOps: CommandHandlers = {
         const [objId, scale] = state.popInts(2);
 
         const objType: ObjType = check(objId, ObjTypeValid);
-        const bounds = ObjModelBounds.get(objType.id, scale) ?? [0, 0, 0, 0];
+        // EASCape: a noted item is measured as its unnoted item, which is what if_setobject draws
+        const shownId = objType.certtemplate >= 0 && objType.certlink >= 0 ? objType.certlink : objType.id;
+        const bounds = ObjModelBounds.get(shownId, scale) ?? [0, 0, 0, 0];
         state.pushInt(bounds[0]);
         state.pushInt(bounds[1]);
         state.pushInt(bounds[2]);
