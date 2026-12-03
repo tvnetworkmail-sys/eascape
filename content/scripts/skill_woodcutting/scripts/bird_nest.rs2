@@ -1,10 +1,16 @@
 [proc,drop_bird_nest]
-def_namedobj $nest = bird_nest_ring;
-switch_int(random(5)) {
-    case 0 : $nest = bird_nest_egg_red;
-    case 1 : $nest = bird_nest_egg_green;
-    case 2 : $nest = bird_nest_egg_blue;
-    case 3 : $nest = bird_nest_seeds;
+// EASCape: out of 100, as Mod Ash gives it (OSRS wiki, Bird nest): "0 = red egg, 1 = blue egg,
+// 2 = green egg, 3-34 = ring, otherwise it's seeds". It was one in five for each of the five.
+def_namedobj $nest = bird_nest_seeds;
+def_int $roll = random(100);
+if ($roll = 0) {
+    $nest = bird_nest_egg_red;
+} else if ($roll = 1) {
+    $nest = bird_nest_egg_blue;
+} else if ($roll = 2) {
+    $nest = bird_nest_egg_green;
+} else if ($roll < 35) {
+    $nest = bird_nest_ring;
 }
 mes("A bird's nest falls out of the tree.");
 obj_add(map_findsquare(coord, 1, 1, ^map_findsquare_lineofwalk), $nest, 1, 50);
