@@ -76,7 +76,8 @@ if(inv_total(worn, excalibur) = 0) { // if this was queued we'll need to regain 
     } else if ($random < 46) {
         obj_add(npc_coord, ~randomherb, ^lootdrop_duration);
     } else if ($random < 64) {
-        obj_add(npc_coord, coins, 26, ^lootdrop_duration); // todo: seed drop table, can't find any sources for how much gp it would of been
+        // EASCape: the general seed drop table, 18/128 (OSRS wiki, Black Knight Titan)
+        obj_add(npc_coord, ~roll_general_seed_table(120), ^lootdrop_duration);
     } else if ($random < 78) {
         obj_add(npc_coord, coins, 38, ^lootdrop_duration);
     } else if ($random < 88) {
