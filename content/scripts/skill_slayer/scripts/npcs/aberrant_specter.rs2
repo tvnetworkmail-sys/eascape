@@ -91,5 +91,9 @@ if ($random < 3) {
     }
 } else if ($random < 91) {
     obj_add(npc_coord, ~randomjewel, ^lootdrop_duration);
-} 
-// todo: seed table
+} else if ($random < 110) {
+    // EASCape: the rare seed drop table, 19/128 (OSRS wiki, Aberrant spectre); the other 18/128 is nothing
+    obj_add(npc_coord, ~roll_rare_seed_table, ^lootdrop_duration);
+}
+// EASCape: hard clue, 1/128 (OSRS wiki, Aberrant spectre)
+~trail_hardcluedrop(128, npc_coord);

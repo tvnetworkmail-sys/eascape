@@ -112,3 +112,21 @@ else if ($roll < 994) {
         return (cactus_seed, 1);
     }
 }
+
+// EASCape: the rare seed drop table (OSRS wiki, Template:RareSeedDropLines), out of 1000: the wiki's
+// 1090 less potato cactus (70) and snape grass (20) seeds, which aren't in the game yet
+[proc,roll_rare_seed_table]()(namedobj, int)
+if (map_members = ^false) return (coins, 5);
+def_int $roll = random(1000);
+if ($roll < 216) return (toadflax_seed, 1);
+if ($roll < 364) return (irit_seed, 1);
+if ($roll < 507) return (belladonna_seed, 1);
+if ($roll < 610) return (poisonivy_bush_seed, 1);
+if ($roll < 711) return (avantoe_seed, 1);
+if ($roll < 807) return (cactus_seed, 1);
+if ($roll < 876) return (kwuarm_seed, 1);
+if ($roll < 922) return (snapdragon_seed, 1);
+if ($roll < 954) return (cadantine_seed, 1);
+if ($roll < 977) return (lantadyme_seed, 1);
+if ($roll < 991) return (dwarf_weed_seed, 1);
+return (torstol_seed, 1);
