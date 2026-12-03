@@ -118,6 +118,7 @@ return(0);
 // back to Keldagrim, by the tunnel (2926,10159)
 [label,ft_leave_mines]
 if (~p_choice2_header("Yes.", 1, "No.", 2, "Return to Keldagrim?") = 2) return;
+~ft_crouch(false); // EASCape: never leave crouching
 if_close;
 ~fade_out;
 p_delay(2);
@@ -515,6 +516,7 @@ if (loc_coord = 2_29_77_33_54) {
     }
     anim(human_crawl_ready_for_forget, 0);
     p_delay(1);
+    ~ft_crouch(false); // EASCape: stand up again (the crouch stayed if the talk was cut short)
     if (%forget_quest = ^ft_listen) {
         ~ft_set(^ft_puzzle2);
         ~ft_chasm_reset;
