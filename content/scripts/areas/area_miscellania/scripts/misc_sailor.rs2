@@ -13,6 +13,11 @@ if ($choice = 2) {
 // EASCape: the boat sails the way you're going (it always sailed to Miscellania)
 [proc,misc_longship_sail](coord $dest, string $mes, seq $journey)
 if_openmain(misc_shipjourney);
+// EASCape: drawn from further back (zoom 1200, not the cache's 926), so the whole scroll fits on
+// the screen; at 926 its near corner ran off the top left of the screen and it was cut off
+if_setangle(misc_shipjourney:com_1, 271, 63, 1200);
+if_setangle(misc_shipjourney:com_2, 271, 63, 1200);
+if_setangle(misc_shipjourney:com_6, 271, 63, 1200);
 if_setanim(misc_shipjourney:com_6, $journey);
 ~music_jingle("quick sail");
 mes("You board the longship...");
