@@ -64,14 +64,16 @@ if (inv_total(inv, elid_key) = 0) {
     mes("The doors are locked."); // ours
     return;
 }
-if (inv_total(worn, elid_robetop) = 0 | inv_total(worn, elid_robebottoms) = 0 | (%elidquest < ^elid_complete & (%elidquest < ^elid_ballad | inv_total(inv, elid_ballad) = 0))) {
+// EASCape: the ballad in your pack is enough (the OSRS wiki asks only for it), whatever stage the
+// quest has recorded; a lower recorded stage was refusing players who had everything
+if (inv_total(worn, elid_robetop) = 0 | inv_total(worn, elid_robebottoms) = 0 | (%elidquest < ^elid_complete & inv_total(inv, elid_ballad) = 0)) {
     ~mesbox("The ancestral key seems to fit the lock perfectly, but for some reason the doors still won't open.");
     ~chatplayer("<p,confused>That's odd. I wonder what I can have forgotten.");
     return;
 }
 mes("You use your ancestral key to unlock the doors.");
 sound_synth(SE_waterdoor_unlock, 1, 0);
-if (%elidquest >= ^elid_ballad & %elidquest < ^elid_doors) ~elid_set(^elid_doors);
+if (%elidquest >= ^elid_started & %elidquest < ^elid_doors) ~elid_set(^elid_doors);
 ~eascape_door_walk;
 
 // the doors to the lake open once the three channels run (the RS wiki); ours: the message
