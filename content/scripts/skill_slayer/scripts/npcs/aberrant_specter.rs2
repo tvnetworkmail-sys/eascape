@@ -43,7 +43,11 @@ if(inv_total(worn, slayer_nosepeg) = 0) {
     stat_drain(defence, 0, 40);
     stat_drain(prayer, 0, 40);
 }
-if (~npc_player_hit_roll(^magic_style) = true | inv_total(worn, slayer_nosepeg) = 0) {
+// EASCape: Protect from Magic blocks it while you wear the nose peg (OSRS wiki: they attack with
+// Magic; without the nose peg the attack "will always hit, even through Protection Prayers")
+if (inv_total(worn, slayer_nosepeg) > 0 & ~check_protect_prayer(^magic_style) = true) {
+    queue(combat_damage_player, calc($duration / 30), 0);
+} else if (~npc_player_hit_roll(^magic_style) = true | inv_total(worn, slayer_nosepeg) = 0) {
     queue(combat_damage_player, calc($duration / 30), $damage);
 } else {
     queue(combat_damage_player, calc($duration / 30), 0);
