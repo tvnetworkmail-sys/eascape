@@ -130,3 +130,45 @@ if ($roll < 954) return (cadantine_seed, 1);
 if ($roll < 977) return (lantadyme_seed, 1);
 if ($roll < 991) return (dwarf_weed_seed, 1);
 return (torstol_seed, 1);
+
+// EASCape: the allotment seed drop table (OSRS wiki, Template:AllotmentSeedDropLines), out of 127:
+// the wiki's 128 less snape grass seed, which isn't in the game yet
+[proc,roll_allotment_seed_table]()(namedobj, int)
+if (map_members = ^false) return (coins, 5);
+def_int $roll = random(127);
+if ($roll < 64) return (potato_seed, calc(randominc(3) + 1));
+if ($roll < 96) return (onion_seed, calc(randominc(2) + 1));
+if ($roll < 112) return (cabbage_seed, calc(randominc(2) + 1));
+if ($roll < 120) return (tomato_seed, calc(randominc(1) + 1));
+if ($roll < 124) return (sweetcorn_seed, calc(randominc(1) + 1));
+if ($roll < 126) return (strawberry_seed, 1);
+return (watermelon_seed, 1);
+
+// EASCape: the uncommon seed drop table (OSRS wiki, Template:UncommonSeedDropLines), less snape
+// grass (40) and potato cactus (8) seeds, which aren't in the game yet
+[proc,roll_uncommon_seed_table]()(namedobj, int)
+if (map_members = ^false) return (coins, 5);
+def_int $roll = random(998);
+if ($roll < 137) return (limpwurt_seed, 1);
+if ($roll < 268) return (strawberry_seed, 1);
+if ($roll < 393) return (marrentill_seed, 1);
+if ($roll < 485) return (jangerberry_bush_seed, 1);
+if ($roll < 570) return (tarromin_seed, 1);
+if ($roll < 653) return (wildblood_hop_seed, 1);
+if ($roll < 716) return (watermelon_seed, 1);
+if ($roll < 772) return (harralander_seed, 1);
+if ($roll < 811) return (ranarr_seed, 1);
+if ($roll < 845) return (whiteberry_bush_seed, 1);
+if ($roll < 874) return (mushroom_seed, 1);
+if ($roll < 901) return (toadflax_seed, 1);
+if ($roll < 919) return (belladonna_seed, 1);
+if ($roll < 937) return (irit_seed, 1);
+if ($roll < 950) return (poisonivy_bush_seed, 1);
+if ($roll < 962) return (avantoe_seed, 1);
+if ($roll < 974) return (cactus_seed, 1);
+if ($roll < 983) return (kwuarm_seed, 1);
+if ($roll < 988) return (snapdragon_seed, 1);
+if ($roll < 992) return (cadantine_seed, 1);
+if ($roll < 995) return (lantadyme_seed, 1);
+if ($roll < 997) return (dwarf_weed_seed, 1);
+return (torstol_seed, 1);

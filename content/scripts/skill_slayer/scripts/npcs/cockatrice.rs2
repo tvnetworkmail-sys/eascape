@@ -29,8 +29,9 @@ if ($random < 21) {
     obj_add(npc_coord, coins, 42, ^lootdrop_duration);
 } else if ($random < 69) {
     obj_add(npc_coord, coins, 1, ^lootdrop_duration);
-} else if ($random < 87) { // seed table
-    obj_add(npc_coord, coins, 42, ^lootdrop_duration);
+} else if ($random < 87) {
+    // EASCape: the general seed drop table, 18/128 (OSRS wiki, Cockatrice)
+    obj_add(npc_coord, ~roll_general_seed_table(37), ^lootdrop_duration);
 } else if ($random < 93) {
     obj_add(npc_coord, naturerune, 2, ^lootdrop_duration);
 } else if ($random < 97) {
