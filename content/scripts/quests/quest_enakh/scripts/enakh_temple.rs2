@@ -1,8 +1,8 @@
 // EASCape: Enakhra's Lament, the temple. Words from the owner's video of the quest; the steps from the
-// RuneScape and OSRS wikis' walkthroughs; anything else is marked "ours". The cutscenes are shown as
-// their lines of speech, a page every few seconds (ours: the actors aren't put on).
+// RuneScape and OSRS wikis' walkthroughs; anything else is marked "ours". The cutscenes themselves
+// (camera, actors, spells, jingles) are in enakh_cutscenes.rs2.
 
-// a cutscene line: speaker, head, text (the video's cutscene pages run on their own)
+// a cutscene line: speaker, head, text (the video's cutscene pages run on their own, no click)
 [proc,enakh_cs](string $name, npc $head, string $text)
 split_init($text, 380, 4, q8_full);
 def_int $page = 0;
@@ -145,30 +145,10 @@ else if ($which = 3) %enakh_left_leglock = 1;
 else %enakh_right_leglock = 1;
 ~mesbox("You place the <$what> in the lock. It fits exactly.");
 ~chatplayer("<p,shock>Ow, my head...");
-def_int $opened = calc(%enakh_left_armlock + %enakh_right_armlock + %enakh_left_leglock + %enakh_right_leglock);
-~enakh_vision($opened);
+// each door has its own vision (the RS wiki's transcript; the OSRS wiki: go anticlockwise to see
+// them in order), in the grey copy of the temple (enakh_cutscenes.rs2)
+~enakh_door_vision($which);
 ~eascape_door_walk;
-
-// the visions of the temple's past, one for each door you open (the video's order)
-[proc,enakh_vision](int $n)
-if ($n = 1) {
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,happy>At last, it's complete. A temple fit for my lord.");
-} else if ($n = 2) {
-    ~enakh_cs("Knight", enakh_cutscene_knight, "<p,angry>All right, men, destroy that evil sorceress... and her temple with her!");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,angry>You will never have this temple - it belongs to my lord!");
-    ~enakh_cs("Knight", enakh_cutscene_knight, "<p,angry>F-for Avarrocka!");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,laugh>Ah ha ha ha ha!");
-    ~enakh_cs("Knight", enakh_cutscene_knight, "<p,shock>Aaaaaargh!");
-} else if ($n = 3) {
-    ~enakh_cs("Akthanakos", enakh_akthanakos_mahjarrat, "<p,quiz>Well, why would Zamorak want a temple? You said he needed weapons instead.");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,sad>I wish I'd never supported him.");
-    ~enakh_cs("Akthanakos", enakh_akthanakos_mahjarrat, "<p,happy>So you've seen sense? You'll join our side?");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,neutral>Of course.");
-} else {
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,neutral>Surely this would make a good weapon...");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,angry>No, no! Curse it, that doesn't work!");
-}
-if_close;
 
 // ================================================================ the sigils
 [oploc1,enakh_pedestal_sigil_z] @enakh_take_sigil(enakh_sigil_z, %enakh_z_door);
@@ -279,14 +259,10 @@ if (last_useitem = enakh_stone_head_akthanakos & %enakh_pedestal_head = 0) {
     inv_del(inv, enakh_stone_head_akthanakos, 1);
     %enakh_pedestal_head = 1;
     ~mesbox("You place the stone head into the hollow. It fits exactly.");
-    ~chatplayer("<p,shock>Ow, not another headache...");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,happy>But it's still a nice temple, isn't it?");
-    ~enakh_cs("Akthanakos", enakh_akthanakos_mahjarrat, "<p,quiz>Wait... What is this?");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,laugh>Ha ha ha. You believed me, didn't you?");
-    ~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,angry>I would never desert my lord!");
-    if_close;
     if (%enakh_quest < ^enakh_head_placed) %enakh_quest = ^enakh_head_placed;
     %enakh_where_is_lazim = ^enakh_lazim_pedestal;
+    ~chatplayer("<p,shock>Ow, not another headache...");
+    ~enakh_vision(5); // the betrayal at the pedestal (enakh_cutscenes.rs2)
     return;
 }
 ~displaymessage(^dm_default);
@@ -658,23 +634,15 @@ if (last_useitem = enakh_sandstone_large) {
 [label,enakh_akthanakos_freed]
 ~chatnpc("<p,happy>Thank you. Thank you very much for all your help.");
 ~chatnpc("<p,happy>I can feel Enakhra's control over me fading. Finally, I can be free from this imprisonment...");
-%enakh_akthanakos_form = 1;
+if_close;
+~enakh_boneguard_crumbles; // enakh_cutscenes.rs2
 ~chatnpc_specific("Akthanakos", enakh_akthanakos_freed, "<p,happy>After thousands of years... finally, I am no longer her slave.");
 ~chatnpc_specific("Akthanakos", enakh_akthanakos_freed, "<p,neutral>As thanks for your help, young man, please take this amulet of mine.");
 ~chatplayer("<p,quiz>Wow. Er, what does it do?");
 ~chatnpc_specific("Akthanakos", enakh_akthanakos_freed, "<p,neutral>It allows you to understand the speech of the Ugthanki, my patron animals, and other camels.");
-// the end: Enakhra blows the wall down and the two face each other (the video's words)
-%enakh_largewall_multivar = 4;
-sound_synth(cave_collapse_1, 1, 0);
-%enakh_enakhra_form = 0;
-~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,angry>After so many years, why didn't you just give up?");
-~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,angry>Now my lord will punish you for destroying his weapon.");
-~enakh_cs("Akthanakos", enakh_akthanakos_freed, "<p,laugh>Ha ha... in that case, I'm sure lord Zaros will be happy to intervene.");
-%enakh_enakhra_form = 1;
-%enakh_akthanakos_form = 2;
-~enakh_cs("Enakhra", enakh_enakhra_mahjarrat, "<p,angry>I'll be waiting for you in the north, Akthanakos.");
-~enakh_cs("Akthanakos", enakh_akthanakos_mahjarrat, "<p,neutral>It'll be a pleasure to fight you once more...");
-if_close;
+// the end: Enakhra blows the wall down and the two face each other (the video's words; the
+// cutscene in enakh_cutscenes.rs2)
+~enakh_ending;
 ~enakh_complete;
 
 [proc,enakh_complete]
