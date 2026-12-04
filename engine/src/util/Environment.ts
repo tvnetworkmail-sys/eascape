@@ -54,7 +54,6 @@ export default {
     // limit login attempts
     NODE_RATELIMIT_ADDRESS_LOGIN: tryParseInt(process.env.NODE_RATELIMIT_ADDRESS_LOGIN, 30), // ip (60s)
     NODE_RATELIMIT_DEVICE_LOGIN: tryParseInt(process.env.NODE_RATELIMIT_DEVICE_LOGIN, 5), // uid+ip (15s)
-    NODE_CLIENT_TOKEN: tryParseBoolean(process.env.NODE_CLIENT_TOKEN, true), // EASCape: only the official client's current or previous release may log in (util/ClientToken.ts)
 
     /// login server
     LOGIN_SERVER: tryParseBoolean(process.env.LOGIN_SERVER, false),

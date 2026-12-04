@@ -93,7 +93,7 @@ import {
     trackSessionEventsPublished
 } from '#/server/Metrics.js';
 import Environment from '#/util/Environment.js';
-import { cleanDeviceId, isValidClientToken } from '#/util/ClientToken.js';
+import { cleanDeviceId } from '#/util/DeviceId.js';
 import { fromBase37, toBase37, toSafeName } from '#/util/JString.js';
 import LinkList from '#/datastruct/LinkList.js';
 import { printDebug, printError, printInfo, printWarning } from '#/util/Logger.js';
@@ -2264,15 +2264,8 @@ class World {
                 return;
             }
 
-            // EASCape: the official client's release token and its device id, before the RSA block
-            // (util/ClientToken.ts). Anything else (Lost City's client) is told the game was updated.
-            const clientToken = World.loginBuf.g4s();
+            // EASCape: the client's device id, before the RSA block (util/DeviceId.ts)
             const deviceId = cleanDeviceId(World.loginBuf.gjstr());
-            if (Environment.NODE_CLIENT_TOKEN && !isValidClientToken(clientToken)) {
-                client.send(Uint8Array.from([6]));
-                client.close();
-                return;
-            }
 
             World.loginBuf.rsadec(priv);
 

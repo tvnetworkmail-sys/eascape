@@ -123,6 +123,12 @@ export type input_report = {
 export type ipban = {
     ip: string;
 };
+export type device_ban = {
+    device_id: string;
+    reason: string | null;
+    staff_id: number | null;
+    created: Generated<string>;
+};
 export type private_chat = {
     id: Generated<number>;
     account_id: number;
@@ -190,6 +196,7 @@ export type DB = {
     bot_detect_state: bot_detect_state;
     bot_input_sample: bot_input_sample;
     bot_suspect: bot_suspect;
+    device_ban: device_ban;
     friendlist: friendlist;
     hiscore: hiscore;
     hiscore_large: hiscore_large;
