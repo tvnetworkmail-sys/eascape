@@ -57,6 +57,7 @@ export default class OpNpcHandler extends ClientGameMessageHandler<OpNpc> {
             return false;
         }
 
+        player.activity.target(npcType.name); // EASCape: bot detection
         const trigger: ServerTriggerType = ServerTriggerType.APNPC1 + (message.op - 1);
         player.clearPendingAction();
         player.setInteraction(Interaction.ENGINE, npc, trigger);

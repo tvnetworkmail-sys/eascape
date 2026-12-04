@@ -6,6 +6,7 @@ export default class EventMouseMoveHandler extends ClientGameMessageHandler<Even
     handle(message: EventMouseMove, player: Player): boolean {
         player.input.mouseMove(message);
         player.botWatch.mouseMove(); // EASCape: in-game bot detection
+        player.inputPresence.mouseMove(message.data); // EASCape: bot detection, input presence
         return true;
     }
 }

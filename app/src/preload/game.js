@@ -7,9 +7,16 @@
 //     scaled to fit, forwards the in-page runtime's messages to the app and hosts the
 //     game-side half of plugins
 // If the top page itself holds the canvas (no iframe), it plays both roles.
-const { ipcRenderer } = require('electron');
+const { ipcRenderer, contextBridge } = require('electron');
 const path = require('path');
 const hotkeys = require('./hotkeys');
+
+// EASCape: this install's random device id (kept in a file by the main process), handed to the
+// game page so the client sends it at login (webclient/src/util/DeviceId.ts)
+try {
+  const deviceId = ipcRenderer.sendSync('device-id');
+  if (typeof deviceId === 'string' && deviceId) contextBridge.exposeInMainWorld('__eascapeDeviceId', deviceId);
+} catch (e) { /* the client falls back to its own localStorage id */ }
 
 const GAME_W = 765;
 const GAME_H = 503;

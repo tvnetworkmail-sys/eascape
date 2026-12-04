@@ -98,6 +98,13 @@ model session {
 
     uid Int
     ip  String?
+
+    device_id String? // EASCape: the client's own random id, sent at login
+
+    @@index([account_id])
+    @@index([ip])
+    @@index([timestamp])
+    @@index([device_id])
 }
 
 model session_log {
@@ -109,6 +116,9 @@ model session_log {
     coord      Int
     event      String
     event_type Int    @default(-1)
+
+    @@index([session_uuid, timestamp])
+    @@index([event, timestamp])
 }
 
 model session_wealth {
@@ -126,6 +136,9 @@ model session_wealth {
     recipient_session String?
     recipient_items   String?
     recipient_value   Int?
+
+    @@index([timestamp])
+    @@index([session_uuid])
 }
 
 model public_chat {
@@ -159,6 +172,8 @@ model report {
     coord    Int
     offender String
     reason   Int
+
+    @@index([offender])
 }
 
 model input_report {
@@ -168,4 +183,97 @@ model input_report {
     timestamp    DateTime
 
     data Bytes
+
+    @@index([session_uuid])
+}
+
+// EASCape: bot detection (the website scores these; the game only records)
+model bot_activity_sample {
+    id Int @id @default(autoincrement())
+
+    session_uuid String
+    timestamp    DateTime
+    coord        Int
+
+    actions    Int
+    gap_count  Int
+    gap_sum    Int
+    gap_sq_sum Int
+    pauses     Int
+    hist       String
+    targets    String
+    xp         String
+
+    @@index([timestamp])
+    @@index([session_uuid])
+}
+
+model bot_suspect {
+    account_id    Int       @id
+    score         Int
+    level         String
+    signals       String
+    signal_keys   String
+    status        String    @default("new")
+    status_note   String?
+    status_by     Int?
+    status_at     DateTime?
+    cleared_score Int?
+    cleared_keys  String?
+    reflagged     Int       @default(0)
+    first_flagged DateTime
+    updated       DateTime
+
+    @@index([status, score])
+}
+
+model bot_detect_state {
+    id                 Int       @id
+    last_run           DateTime?
+    duration_ms        Int       @default(0)
+    accounts           Int       @default(0)
+    accounts_with_data Int       @default(0)
+    samples            Int       @default(0)
+    baseline           String?
+}
+
+model player_activity {
+    id         Int      @id @default(autoincrement())
+    account_id Int
+    event      String
+    created    DateTime @default(now())
+
+    @@index([created], map: "player_activity_created_idx")
+}
+
+// EASCape: input presence and quality, one row per player per 10 minutes (InputPresence.ts)
+model bot_input_sample {
+    id Int @id @default(autoincrement())
+
+    session_uuid String
+    timestamp    DateTime
+    coord        Int
+    ticks        Int
+
+    actions      Int
+    input_level  String
+    mouse_moves  Int
+    mouse_points Int
+    mouse_travel Int
+    clicks       Int
+    camera       Int
+    focus        Int
+
+    clicks_still     Int
+    clicks_jump      Int
+    top_pixel_clicks Int
+    distinct_pixels  Int
+    click_gap_count  Int
+    click_gap_sum    Int
+    click_gap_sq_sum Int
+    active_ticks     Int
+    breaks           Int
+
+    @@index([timestamp])
+    @@index([session_uuid])
 }

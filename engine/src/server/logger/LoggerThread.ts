@@ -42,6 +42,20 @@ async function handleRequests(_parentPort: ParentPort, msg: any) {
             }
             break;
         }
+        case 'activity_sample': {
+            if (Environment.LOGGER_SERVER) {
+                const { samples } = msg;
+                await client.activitySample(samples);
+            }
+            break;
+        }
+        case 'input_sample': {
+            if (Environment.LOGGER_SERVER) {
+                const { samples } = msg;
+                await client.inputSample(samples);
+            }
+            break;
+        }
         case 'report': {
             if (Environment.LOGGER_SERVER) {
                 const { session_uuid, coord, offender, reason } = msg;

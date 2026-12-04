@@ -40,6 +40,27 @@ export default class LoggerClient extends InternalClient {
         );
     }
 
+    // EASCape: bot detection (ActivityTracker), and input presence and quality (InputPresence)
+    public async activitySample(samples: unknown[]) {
+        await this.connect();
+
+        if (!this.ws || !this.wsr || !this.wsr.checkIfWsLive()) {
+            return;
+        }
+
+        this.ws.send(JSON.stringify({ type: 'activity_sample', samples }));
+    }
+
+    public async inputSample(samples: unknown[]) {
+        await this.connect();
+
+        if (!this.ws || !this.wsr || !this.wsr.checkIfWsLive()) {
+            return;
+        }
+
+        this.ws.send(JSON.stringify({ type: 'input_sample', samples }));
+    }
+
     public async report(session_uuid: string, coord: number, offender: string, reason: number) {
         await this.connect();
 

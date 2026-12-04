@@ -41,6 +41,7 @@ export default class OpObjHandler extends ClientGameMessageHandler<OpObj> {
             return false;
         }
 
+        player.activity.target(type.name); // EASCape: bot detection
         const trigger: ServerTriggerType = ServerTriggerType.APOBJ1 + (message.op - 1);
         player.clearPendingAction();
         player.setInteraction(Interaction.ENGINE, obj, trigger);

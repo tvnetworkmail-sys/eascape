@@ -1,6 +1,8 @@
 import { WebSocket, WebSocketServer } from 'ws';
 
 import { db, toDbDate } from '#/db/query.js';
+import type { ActivitySample } from '#/engine/entity/tracking/ActivityTracker.js';
+import type { InputSample } from '#/engine/entity/tracking/InputPresence.js';
 import { SessionLog } from '#/engine/entity/tracking/SessionLog.js';
 import { WealthTransactionEvent } from '#/engine/entity/tracking/WealthEvent.js';
 import Environment from '#/util/Environment.js';
@@ -53,6 +55,20 @@ export default class LoggerServer {
                             }));
 
                             await db.insertInto('session_wealth').values(schemaEvents).execute();
+                            break;
+                        }
+                        case 'activity_sample': {
+                            const samples: ActivitySample[] = msg.samples;
+                            const rows = samples.map(x => ({ ...x, timestamp: toDbDate(x.timestamp), hist: x.hist.join(','), targets: JSON.stringify(x.targets), xp: JSON.stringify(x.xp) }));
+
+                            await db.insertInto('bot_activity_sample').values(rows).execute();
+                            break;
+                        }
+                        case 'input_sample': {
+                            const samples: InputSample[] = msg.samples;
+                            const rows = samples.map(x => ({ ...x, timestamp: toDbDate(x.timestamp) }));
+
+                            await db.insertInto('bot_input_sample').values(rows).execute();
                             break;
                         }
                         case 'report': {

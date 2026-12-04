@@ -33,6 +33,7 @@ import VarPlayerType from '#/cache/config/VarPlayerType.js';
 import VarSharedType from '#/cache/config/VarSharedType.js';
 import { CrcBuffer32, makeCrcs } from '#/cache/CrcTable.js';
 import WordEnc from '#/cache/wordenc/WordEnc.js';
+import { CoordGrid } from '#/engine/CoordGrid.js';
 import { BlockWalk } from '#/engine/entity/BlockWalk.js';
 import { EntityLifeCycle } from '#/engine/entity/EntityLifeCycle.js';
 import { NpcList } from '#/engine/entity/EntityList.js';
@@ -49,6 +50,8 @@ import Player from '#/engine/entity/Player.js';
 import { PlayerLoading } from '#/engine/entity/PlayerLoading.js';
 import { EntityQueueState, PlayerQueueType } from '#/engine/entity/PlayerQueueRequest.js';
 import { PlayerStat } from '#/engine/entity/PlayerStat.js';
+import type { ActivitySample } from '#/engine/entity/tracking/ActivityTracker.js';
+import type { InputSample } from '#/engine/entity/tracking/InputPresence.js';
 import { SessionLog } from '#/engine/entity/tracking/SessionLog.js';
 import { WealthTransactionEvent, WealthEvent } from '#/engine/entity/tracking/WealthEvent.js';
 import GameMap, { changeLocCollision, changeNpcCollision, changeBlockCollision, changePlayerOccCollision } from '#/engine/GameMap.js';
@@ -90,6 +93,7 @@ import {
     trackSessionEventsPublished
 } from '#/server/Metrics.js';
 import Environment from '#/util/Environment.js';
+import { cleanDeviceId, isValidClientToken } from '#/util/ClientToken.js';
 import { fromBase37, toBase37, toSafeName } from '#/util/JString.js';
 import LinkList from '#/datastruct/LinkList.js';
 import { printDebug, printError, printInfo, printWarning } from '#/util/Logger.js';
@@ -175,6 +179,8 @@ class World {
     varsString: string[] = [];
 
     sessionLogs: SessionLog[] = [];
+    activitySamples: ActivitySample[] = []; // EASCape: bot detection, posted to the logger with the session logs
+    inputSamples: InputSample[] = []; // EASCape: bot detection, input presence and quality (10 minutes each)
     wealthTransactionGroup: Map<string, WealthTransactionEvent> = new Map();
     wealthTransactions: WealthTransactionEvent[] = [];
 
@@ -439,6 +445,18 @@ class World {
             if (tick % World.PLAYER_COORDLOGRATE === 0 && tick > 0) {
                 for (const player of this.playerLoop.all()) {
                     player.addSessionLog(LoggerEventType.MODERATOR, 'Server check in');
+
+                    // EASCape: bot detection, one row per player per 5 minutes
+                    const coord = CoordGrid.packCoord(player.level, player.x, player.z);
+                    const sample = player.activity.sampleIfDue(tick, player.session, Date.now(), coord);
+                    if (sample) {
+                        this.activitySamples.push(sample);
+                    }
+                    // and one row of input presence and quality per 10 minutes
+                    const input = player.inputPresence.sampleIfDue(tick, player.session, Date.now(), coord);
+                    if (input) {
+                        this.inputSamples.push(input);
+                    }
                 }
             }
 
@@ -450,6 +468,24 @@ class World {
                 });
 
                 this.sessionLogs = [];
+            }
+
+            if (this.activitySamples.length > 0) {
+                this.loggerThread.postMessage({
+                    type: 'activity_sample',
+                    samples: this.activitySamples
+                });
+
+                this.activitySamples = [];
+            }
+
+            if (this.inputSamples.length > 0) {
+                this.loggerThread.postMessage({
+                    type: 'input_sample',
+                    samples: this.inputSamples
+                });
+
+                this.inputSamples = [];
             }
 
             if (this.wealthTransactionGroup.size > 0) {
@@ -1663,6 +1699,15 @@ class World {
         player.isActive = false;
 
         player.addSessionLog(LoggerEventType.MODERATOR, 'Logged out');
+        const logoutCoord = CoordGrid.packCoord(player.level, player.x, player.z);
+        const lastSample = player.activity.sampleNow(this.currentTick, player.session, Date.now(), logoutCoord);
+        if (lastSample) {
+            this.activitySamples.push(lastSample);
+        }
+        const lastInput = player.inputPresence.sampleNow(this.currentTick, player.session, Date.now(), logoutCoord);
+        if (lastInput) {
+            this.inputSamples.push(lastInput);
+        }
         this.flushPlayer(player);
 
         this.friendThread.postMessage({
@@ -1956,6 +2001,7 @@ class World {
                 const player = PlayerLoading.load(username, new Packet(save), client);
 
                 player.session = client.uuid;
+                player.deviceId = client.deviceId; // EASCape: staff link and ban devices
                 player.reconnecting = reconnecting;
                 player.staffModLevel = staffmodlevel ?? 0;
                 player.lowMemory = lowMemory;
@@ -2218,6 +2264,16 @@ class World {
                 return;
             }
 
+            // EASCape: the official client's release token and its device id, before the RSA block
+            // (util/ClientToken.ts). Anything else (Lost City's client) is told the game was updated.
+            const clientToken = World.loginBuf.g4s();
+            const deviceId = cleanDeviceId(World.loginBuf.gjstr());
+            if (Environment.NODE_CLIENT_TOKEN && !isValidClientToken(clientToken)) {
+                client.send(Uint8Array.from([6]));
+                client.close();
+                return;
+            }
+
             World.loginBuf.rsadec(priv);
 
             if (World.loginBuf.g1() !== 10) {
@@ -2283,6 +2339,7 @@ class World {
 
             const safeName = toSafeName(username);
 
+            client.deviceId = deviceId;
             this.loginRequests.set(client.uuid, client);
             this.loginThread.postMessage({
                 type: 'player_login',
@@ -2291,6 +2348,7 @@ class World {
                 username: safeName,
                 password,
                 uid,
+                deviceId, // EASCape: stored on the session (staff link and ban devices)
                 lowMemory,
                 reconnecting: client.opcode === 18,
                 hasSave: client.opcode === 18 ? typeof this.getPlayerByUsername(username) !== 'undefined' : false

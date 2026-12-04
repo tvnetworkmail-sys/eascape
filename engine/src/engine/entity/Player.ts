@@ -32,7 +32,9 @@ import { PlayerLoading } from '#/engine/entity/PlayerLoading.js';
 import { PlayerQueueRequest, PlayerQueueType, QueueType, ScriptArgument } from '#/engine/entity/PlayerQueueRequest.js';
 import { PlayerStat, PlayerStatEnabled, PlayerStatFree, PlayerStatNameMap } from '#/engine/entity/PlayerStat.js';
 import InputTracking from '#/engine/entity/tracking/InputTracking.js';
+import ActivityTracker from '#/engine/entity/tracking/ActivityTracker.js';
 import BotWatch from '#/engine/entity/tracking/BotWatch.js';
+import InputPresence from '#/engine/entity/tracking/InputPresence.js';
 import { WealthEventParams } from '#/engine/entity/tracking/WealthEvent.js';
 import { changeNpcCollision, changePlayerOccCollision, findNaivePath, reachedEntity, reachedLoc, reachedObj } from '#/engine/GameMap.js';
 import { Inventory, InventoryListener } from '#/engine/Inventory.js';
@@ -321,6 +323,9 @@ export default class Player extends PathingEntity {
     session: string = 'headless';
     input: InputTracking;
     botWatch: BotWatch; // EASCape: in-game bot detection
+    activity: ActivityTracker = new ActivityTracker(); // EASCape: bot detection
+    inputPresence: InputPresence = new InputPresence(); // EASCape: bot detection, input presence and quality
+    deviceId: string = ''; // EASCape: the client's own random id, sent at login (staff link and ban devices)
 
     slot: number = -1;
     uid: number = -1;
@@ -2050,6 +2055,7 @@ export default class Player extends PathingEntity {
 
         const multi = allowMulti ? Environment.NODE_XPRATE : 1;
         this.stats[stat] += xp * multi;
+        this.activity.xp(stat, xp); // EASCape: bot detection (before the world's multiplier)
         this.appXp(stat); // 2006RS-2: the app's Idle Notifier
 
         // cap to 200m, this is represented as "2 billion" because we use 32-bit signed integers and divide by 10 to give us a decimal point

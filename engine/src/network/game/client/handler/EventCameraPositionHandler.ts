@@ -5,6 +5,7 @@ import EventCameraPosition from '#/network/game/client/model/EventCameraPosition
 export default class EventCameraPositionHandler extends ClientGameMessageHandler<EventCameraPosition> {
     handle(message: EventCameraPosition, player: Player): boolean {
         player.input.cameraPosition(message);
+        player.inputPresence.cameraMove(); // EASCape: bot detection, input presence
         return true;
     }
 }

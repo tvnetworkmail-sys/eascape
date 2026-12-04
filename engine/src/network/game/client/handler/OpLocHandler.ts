@@ -55,6 +55,7 @@ export default class OpLocHandler extends ClientGameMessageHandler<OpLoc> {
             return false;
         }
 
+        player.activity.target(locType.name); // EASCape: bot detection
         const trigger: ServerTriggerType = ServerTriggerType.APLOC1 + (message.op - 1);
         player.clearPendingAction();
         player.setInteraction(Interaction.ENGINE, loc, trigger);

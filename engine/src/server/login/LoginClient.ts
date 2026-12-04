@@ -27,7 +27,7 @@ export class LoginClient extends InternalClient {
         );
     }
 
-    public async playerLogin(username: string, password: string, uid: number, socket: string, remoteAddress: string, reconnecting: boolean, hasSave: boolean) {
+    public async playerLogin(username: string, password: string, uid: number, socket: string, remoteAddress: string, reconnecting: boolean, hasSave: boolean, deviceId: string = '') {
         await this.connect();
 
         if (!this.ws || !this.wsr || !this.wsr.checkIfWsLive()) {
@@ -44,6 +44,7 @@ export class LoginClient extends InternalClient {
             socket,
             remoteAddress,
             uid,
+            deviceId, // EASCape: stored on the session
             username,
             password,
             reconnecting,

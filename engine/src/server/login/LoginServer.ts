@@ -167,6 +167,7 @@ export default class LoginServer {
                             .execute();
                     } else if (type === 'player_login') {
                         const { nodeMembers, replyTo, username, password, uid, socket, remoteAddress, reconnecting, hasSave } = msg;
+                        const deviceId: string | null = typeof msg.deviceId === 'string' && msg.deviceId.length > 0 ? msg.deviceId.slice(0, 36) : null; // EASCape: staff link and ban devices
                         const safeName = toSafeName(username);
 
                         if (this.loginRequests.has(safeName)) {
@@ -272,7 +273,8 @@ export default class LoginServer {
                                         world: nodeId,
                                         timestamp: toDbDate(nodeTime),
                                         uid,
-                                        ip: remoteAddress
+                                        ip: remoteAddress,
+                                        device_id: deviceId
                                     })
                                     .execute();
 
@@ -342,7 +344,8 @@ export default class LoginServer {
                                     world: nodeId,
                                     timestamp: toDbDate(nodeTime),
                                     uid,
-                                    ip: remoteAddress
+                                    ip: remoteAddress,
+                                    device_id: deviceId
                                 })
                                 .execute();
 

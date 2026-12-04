@@ -5,7 +5,8 @@ import EventMouseClick from '#/network/game/client/model/EventMouseClick.js';
 export default class EventMouseClickHandler extends ClientGameMessageHandler<EventMouseClick> {
     handle(message: EventMouseClick, player: Player): boolean {
         player.input.mouseClick(message);
-        player.botWatch.click(message.info); // EASCape: in-game bot detection
+        // EASCape: in-game bot detection, and input presence and quality
+        player.botWatch.click(message.info, player.inputPresence.click(message.info));
         return true;
     }
 }
