@@ -1,0 +1,755 @@
+// Runeversi, added to the Burthorpe Games Rooms with Runesquares in the update of 30 January 2006:
+// "the Prince's version of Reversi, and uses the standard rules" (the update's news post). "A rune
+// may only be placed if it captures one or more of your opponent's runes... trap them between two
+// of your runes... across a horizontal row of runes, a vertical column of runes, a diagonal line
+// of runes or a combination of these. The winner is the player with the most pieces... the same
+// number of runes on the board then the game is a tie" (runescape.wiki, Burthorpe Games Room).
+// Standard Reversi also has a player with no move pass, and the game end when neither can move.
+// Built as Runelink and Draughts are (boardgames_runelink.rs2): the same challenge, options,
+// table, timer, draw, resign and spectating, and as Runesquares (boardgames_runesquares.rs2).
+//
+// The board is the cache's (boardgames_runeversi.if, was inter_349): an 8 x 8 inventory over a
+// chequered board, with a button on every square (square_0-63, row n / 8, column n % 8).
+// The four runes it starts with (first player's on the e4/d5 diagonal), the messages, the
+// game-over texts and the spot you go back to are ours.
+
+[if_button,boardgames_runeversi_options:challenge]
+%boardgames_closinginterface = 1;
+if_close;
+if (.finduid(%duel2accept) = false) {
+    ~reset_boardgames_varp;
+    %duel2accept = null;
+    mes("That player is no longer available.");
+    return;
+}
+if (.busy = true) {
+    ~reset_boardgames_varp;
+    %duel2accept = null;
+    mes("Other player is busy at the moment.");
+    return;
+}
+if (~in_games_room(.coord) = false) {
+    ~reset_boardgames_varp;
+    %duel2accept = null;
+    mes("Other player has left the area.");
+    return;
+}
+
+if(.%duel2accept = uid) {
+    if(inzone(^runeversi_challengeroom_start_coord, ^runeversi_challengeroom_end_coord, coord) = true) {
+        %boardgames_challengeroom = 1;
+        .%boardgames_challengeroom = 1;
+    } else {
+        %boardgames_challengeroom = 0;
+        .%boardgames_challengeroom = 0;
+    }
+
+    ~boardgames_table_setup;
+
+    if(%boardgames_tablenum = -1) {
+        ~reset_boardgames_varp;
+        %duel2accept = null;
+        return;
+    }
+    if_openoverlay(null);
+    set_skill_level(0);
+    ~update_bas;
+    .if_openoverlay(null);
+    .set_skill_level(0);
+    ~.update_bas;
+    ~init_runeversi_boardsetup;
+    ~.init_runeversi_boardsetup;
+    ~first_runeversi_turn;
+} else {
+    %boardgames_closinginterface = 0;
+    mes("Sending challenge...");
+    ~send_boardgames_challenge_request;
+}
+
+[if_button,boardgames_runeversi:offer_draw]
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+
+if (%boardgames_drawrequested = 1) {
+    ~runeversi_process_draw;
+} else {
+    if_settext(boardgames_runeversi:status2, "Asking opponent for a draw...");
+    .if_settext(boardgames_runeversi:status2, "Your opponent asked for a draw.");
+    .%boardgames_drawrequested = 1;
+}
+
+[proc,init_runeversi_boardsetup]
+%boardgames_ingame = 1;
+%boardgames_viewing = 0;
+%boardgames_drawrequested = 0;
+%boardgames_closemode = ^boardgames_loss;
+%boardgames_numturns = 0;
+minimap_toggle(1);
+
+%boardgames_closinginterface = 1;
+if_openmain(boardgames_runeversi);
+%boardgames_closinginterface = 0;
+
+if_setobject(boardgames_runeversi:p1_rune, ~get_boardgames_rune_obj(%boardgames_piece), 72);
+if_setobject(boardgames_runeversi:p2_rune, ~get_boardgames_rune_obj(.%boardgames_piece), 72);
+if (%boardgames_rankedgame = 1) {
+    if_settext(boardgames_runeversi:p1_name, "<displayname> (<tostring(%boardgames_runeversi_rank)>)");
+    if_settext(boardgames_runeversi:p2_name, "<.displayname> (<tostring(.%boardgames_runeversi_rank)>)");
+} else {
+    if_settext(boardgames_runeversi:p1_name, "<displayname>");
+    if_settext(boardgames_runeversi:p2_name, "<.displayname>");
+}
+
+inv_clear(boardgames_boardinv);
+~boardgames_hide_tabs;
+inv_transmit(boardgames_boardinv, boardgames_runeversi:boardinv);
+
+[proc,.init_runeversi_boardsetup]
+.%boardgames_ingame = 1;
+.%boardgames_viewing = 0;
+.%boardgames_drawrequested = 0;
+.%boardgames_control = 1;
+.%boardgames_closemode = ^boardgames_loss;
+.%boardgames_numturns = 0;
+.minimap_toggle(1);
+
+.%boardgames_closinginterface = 1;
+.if_openmain(boardgames_runeversi);
+.%boardgames_closinginterface = 0;
+
+.if_setobject(boardgames_runeversi:p1_rune, ~get_boardgames_rune_obj(%boardgames_piece), 72);
+.if_setobject(boardgames_runeversi:p2_rune, ~get_boardgames_rune_obj(.%boardgames_piece), 72);
+if (.%boardgames_rankedgame = 1) {
+    .if_settext(boardgames_runeversi:p1_name, "<displayname> (<tostring(%boardgames_runeversi_rank)>)");
+    .if_settext(boardgames_runeversi:p2_name, "<.displayname> (<tostring(.%boardgames_runeversi_rank)>)");
+} else {
+    .if_settext(boardgames_runeversi:p1_name, "<displayname>");
+    .if_settext(boardgames_runeversi:p2_name, "<.displayname>");
+}
+
+.inv_clear(boardgames_boardinv);
+~.boardgames_hide_tabs;
+.inv_transmit(boardgames_boardinv, boardgames_runeversi:boardinv);
+
+[proc,first_runeversi_turn]
+if_setanim(boardgames_runeversi:sandtimer, null);
+if_setanim(boardgames_runeversi:sandtimer, ~get_sandtimer_seq);
+.if_setanim(boardgames_runeversi:sandtimer, null);
+.if_setanim(boardgames_runeversi:sandtimer, ~get_sandtimer_seq);
+
+if (random(2) = 0) {
+    %boardgames_myturn = 1;
+    .%boardgames_myturn = 0;
+    if_settext(boardgames_runeversi:turn_name, "<displayname>");
+    .if_settext(boardgames_runeversi:turn_name, "<displayname>");
+    if_settext(boardgames_runeversi:status1, "You move first!");
+    .if_settext(boardgames_runeversi:status1, "");
+    softtimer(runeversi_force_move, ~get_sandtimer_interval);
+    softtimer(boardgames_sitting_anim, ~random_range(5,9));
+} else {
+    %boardgames_myturn = 0;
+    .%boardgames_myturn = 1;
+    if_settext(boardgames_runeversi:turn_name, "<.displayname>");
+    .if_settext(boardgames_runeversi:turn_name, "<.displayname>");
+    .if_settext(boardgames_runeversi:status1, "You move first!");
+    if_settext(boardgames_runeversi:status1, "");
+    .softtimer(runeversi_force_move, ~get_sandtimer_interval);
+    .softtimer(boardgames_sitting_anim, ~random_range(5,9));
+}
+if_settext(boardgames_runeversi:status2, "");
+if_settext(boardgames_runeversi:winner, "");
+.if_settext(boardgames_runeversi:status2, "");
+.if_settext(boardgames_runeversi:winner, "");
+
+// the four runes in the middle (ours: the player moving first has the e4/d5 diagonal)
+def_namedobj $first = ~get_boardgames_piece(%boardgames_piece);
+def_namedobj $second = ~get_boardgames_piece(.%boardgames_piece);
+if (%boardgames_myturn = 0) {
+    $first = ~get_boardgames_piece(.%boardgames_piece);
+    $second = ~get_boardgames_piece(%boardgames_piece);
+}
+~runeversi_setslot(27, $second);
+~runeversi_setslot(28, $first);
+~runeversi_setslot(35, $first);
+~runeversi_setslot(36, $second);
+
+// a square was clicked
+[proc,runeversi_click](int $slot)
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+if (%boardgames_ingame = 0 | %boardgames_viewing = 1) {
+    return;
+}
+if (%boardgames_myturn = 0) {
+    if_settext(boardgames_runeversi:status1, "It is not your turn!");
+    return;
+}
+if (inv_getobj(boardgames_boardinv, $slot) ! null) {
+    if_settext(boardgames_runeversi:status1, "That square is already taken."); // ours
+    return;
+}
+if (~runeversi_legal($slot, ~get_boardgames_piece(%boardgames_piece), ~get_boardgames_piece(.%boardgames_piece)) = false) {
+    if_settext(boardgames_runeversi:status1, "You must trap an opponent's rune."); // ours
+    return;
+}
+~runeversi_make_move($slot);
+
+[proc,runeversi_make_move](int $slot)
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+clearsofttimer(boardgames_sitting_anim);
+clearsofttimer(runeversi_force_move);
+def_namedobj $mine = ~get_boardgames_piece(%boardgames_piece);
+def_namedobj $theirs = ~get_boardgames_piece(.%boardgames_piece);
+
+// the rune goes down, and every line of the other player's runes it traps turns over
+def_int $dir = 0;
+def_int $dr = 0;
+def_int $dc = 0;
+def_int $n = 0;
+def_int $i = 0;
+while ($dir < 8) {
+    $dr, $dc = ~runeversi_dir($dir);
+    $n = ~runeversi_count($slot, $dr, $dc, $mine, $theirs);
+    $i = 1;
+    while ($i <= $n) {
+        ~runeversi_setslot(add($slot, add(multiply(multiply($dr, $i), 8), multiply($dc, $i))), $mine);
+        $i = add($i, 1);
+    }
+    $dir = add($dir, 1);
+}
+~runeversi_setslot($slot, $mine);
+anim(human_sittingdown_move, 0);
+
+if (%boardgames_numturns < 4) {
+    %boardgames_numturns = add(%boardgames_numturns, 1);
+    .%boardgames_numturns = add(.%boardgames_numturns, 1);
+}
+%boardgames_drawrequested = 0;
+.%boardgames_drawrequested = 0;
+
+// standard rules: a player who cannot move passes, and when neither can the game is over
+if (~runeversi_has_move($theirs, $mine) = true) {
+    ~next_runeversi_turn;
+} else if (~runeversi_has_move($mine, $theirs) = true) {
+    ~runeversi_pass;
+} else {
+    ~runeversi_process_end;
+}
+
+// puts $piece on square $slot for both players
+[proc,runeversi_setslot](int $slot, namedobj $piece)
+inv_setslot(boardgames_boardinv, $slot, $piece, 1);
+if (.finduid(%duel2accept) = true) {
+    .inv_setslot(boardgames_boardinv, $slot, $piece, 1);
+}
+
+// the eight ways a line can run from a square: (rows, columns)
+[proc,runeversi_dir](int $dir)(int, int)
+switch_int ($dir) {
+    case 0 : return (-1, -1);
+    case 1 : return (-1, 0);
+    case 2 : return (-1, 1);
+    case 3 : return (0, -1);
+    case 4 : return (0, 1);
+    case 5 : return (1, -1);
+    case 6 : return (1, 0);
+    case default : return (1, 1);
+}
+
+// how many of $theirs a rune of $mine on $slot would trap going ($dr, $dc): a run of theirs
+// that ends on one of $mine, else 0
+[proc,runeversi_count](int $slot, int $dr, int $dc, namedobj $mine, namedobj $theirs)(int)
+def_int $row = add(divide($slot, 8), $dr);
+def_int $col = add(modulo($slot, 8), $dc);
+def_int $count = 0;
+def_obj $piece = null;
+while ($row >= 0 & $row < 8 & $col >= 0 & $col < 8) {
+    $piece = inv_getobj(boardgames_boardinv, add(multiply($row, 8), $col));
+    if ($piece = $mine) {
+        return ($count);
+    }
+    if ($piece ! $theirs) {
+        return (0);
+    }
+    $count = add($count, 1);
+    $row = add($row, $dr);
+    $col = add($col, $dc);
+}
+return (0);
+
+// true if a rune of $mine may go on $slot: it is empty and traps at least one of $theirs
+[proc,runeversi_legal](int $slot, namedobj $mine, namedobj $theirs)(boolean)
+if (inv_getobj(boardgames_boardinv, $slot) ! null) {
+    return (false);
+}
+def_int $dir = 0;
+def_int $dr = 0;
+def_int $dc = 0;
+while ($dir < 8) {
+    $dr, $dc = ~runeversi_dir($dir);
+    if (~runeversi_count($slot, $dr, $dc, $mine, $theirs) > 0) {
+        return (true);
+    }
+    $dir = add($dir, 1);
+}
+return (false);
+
+[proc,runeversi_has_move](namedobj $mine, namedobj $theirs)(boolean)
+def_int $slot = 0;
+while ($slot < 64) {
+    if (~runeversi_legal($slot, $mine, $theirs) = true) {
+        return (true);
+    }
+    $slot = add($slot, 1);
+}
+return (false);
+
+// the other player has no move, so it is this player's turn again
+[proc,runeversi_pass]
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+if_settext(boardgames_runeversi:status1, "Your opponent must pass!"); // ours
+.if_settext(boardgames_runeversi:status1, "You cannot move, so you pass."); // ours
+if_settext(boardgames_runeversi:status2, "");
+.if_settext(boardgames_runeversi:status2, "");
+if_setanim(boardgames_runeversi:sandtimer, null);
+if_setanim(boardgames_runeversi:sandtimer, ~get_sandtimer_seq);
+.if_setanim(boardgames_runeversi:sandtimer, null);
+.if_setanim(boardgames_runeversi:sandtimer, ~get_sandtimer_seq);
+softtimer(runeversi_force_move, ~get_sandtimer_interval);
+softtimer(boardgames_sitting_anim, ~random_range(5,9));
+
+[proc,next_runeversi_turn]
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+
+if (%boardgames_myturn = 1) {
+    %boardgames_myturn = 0;
+    .%boardgames_myturn = 1;
+    if_settext(boardgames_runeversi:turn_name, "<.displayname>");
+    .if_settext(boardgames_runeversi:turn_name, "<.displayname>");
+    .softtimer(runeversi_force_move, ~get_sandtimer_interval);
+    .softtimer(boardgames_sitting_anim, ~random_range(5,9));
+    .anim(human_sittingdown_ready, 0);
+} else {
+    %boardgames_myturn = 1;
+    .%boardgames_myturn = 0;
+    if_settext(boardgames_runeversi:turn_name, "<displayname>");
+    .if_settext(boardgames_runeversi:turn_name, "<displayname>");
+    softtimer(runeversi_force_move, ~get_sandtimer_interval);
+    softtimer(boardgames_sitting_anim, ~random_range(5,9));
+    anim(human_sittingdown_ready, 0);
+}
+
+if_setanim(boardgames_runeversi:sandtimer, null);
+if_setanim(boardgames_runeversi:sandtimer, ~get_sandtimer_seq);
+.if_setanim(boardgames_runeversi:sandtimer, null);
+.if_setanim(boardgames_runeversi:sandtimer, ~get_sandtimer_seq);
+
+if_settext(boardgames_runeversi:status1, "");
+.if_settext(boardgames_runeversi:status1, "");
+if_settext(boardgames_runeversi:status2, "");
+.if_settext(boardgames_runeversi:status2, "");
+
+// neither player can move: more runes wins, the same number is a draw
+[proc,runeversi_process_end]
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+def_int $mine = inv_total(boardgames_boardinv, ~get_boardgames_piece(%boardgames_piece));
+def_int $theirs = inv_total(boardgames_boardinv, ~get_boardgames_piece(.%boardgames_piece));
+if ($mine > $theirs) {
+    ~runeversi_process_result(^boardgames_win, ^runeversi_normal_end);
+} else if ($mine < $theirs) {
+    ~runeversi_process_result(^boardgames_loss, ^runeversi_normal_end);
+} else {
+    ~runeversi_process_result(^boardgames_draw, ^runeversi_normal_end);
+}
+
+[proc,runeversi_process_draw]
+~runeversi_process_result(^boardgames_draw, ^runeversi_draw_agreed);
+
+// $result is how it went for the player running this (win, loss or draw); the ranks change as
+// Draughts' and Runelink's do, in a ranked game that went past the first few moves
+[proc,runeversi_process_result](int $result, int $reason)
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+clearsofttimer(runeversi_force_move);
+.clearsofttimer(runeversi_force_move);
+%boardgames_closereason = $reason;
+.%boardgames_closereason = $reason;
+%boardgames_viewing = 1;
+.%boardgames_viewing = 1;
+
+def_int $p1_rank = %boardgames_runeversi_rank;
+def_int $p2_rank = .%boardgames_runeversi_rank;
+def_int $rank_change = 0;
+def_boolean $ranked = false;
+if (%boardgames_rankedgame = 1 & %boardgames_numturns > 3) {
+    $ranked = true;
+}
+
+if ($result = ^boardgames_win) {
+    %boardgames_closemode = ^boardgames_win;
+    .%boardgames_closemode = ^boardgames_loss;
+    $rank_change = ~calculate_rank_change($p2_rank, $p1_rank);
+    if ($ranked = true) {
+        %boardgames_runeversi_rank = min(add(%boardgames_runeversi_rank, $rank_change), 60000);
+        .%boardgames_runeversi_rank = max(sub(.%boardgames_runeversi_rank, $rank_change), 1);
+    }
+} else if ($result = ^boardgames_loss) {
+    %boardgames_closemode = ^boardgames_loss;
+    .%boardgames_closemode = ^boardgames_win;
+    $rank_change = ~calculate_rank_change($p1_rank, $p2_rank);
+    if ($ranked = true) {
+        .%boardgames_runeversi_rank = min(add(.%boardgames_runeversi_rank, $rank_change), 60000);
+        %boardgames_runeversi_rank = max(sub(%boardgames_runeversi_rank, $rank_change), 1);
+    }
+} else {
+    %boardgames_closemode = ^boardgames_draw;
+    .%boardgames_closemode = ^boardgames_draw;
+}
+
+~runeversi_game_end($rank_change, $p1_rank, $p2_rank, $ranked);
+~.runeversi_game_end($rank_change, $p1_rank, $p2_rank, $ranked);
+
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+def_int $mine = inv_total(boardgames_boardinv, ~get_boardgames_piece(%boardgames_piece));
+def_int $theirs = inv_total(boardgames_boardinv, ~get_boardgames_piece(.%boardgames_piece));
+if ($result = ^boardgames_win) {
+    ~update_runeversi_spectators("<displayname> has won!", "<tostring($mine)> runes to <tostring($theirs)>.");
+} else if ($result = ^boardgames_loss) {
+    ~update_runeversi_spectators("<.displayname> has won!", "<tostring($theirs)> runes to <tostring($mine)>.");
+} else if ($reason = ^runeversi_draw_agreed) {
+    ~update_runeversi_spectators("It's a draw!", "A draw was agreed.");
+} else {
+    ~update_runeversi_spectators("It's a draw!", "<tostring($mine)> runes each.");
+}
+
+// the game-over texts for one player (as Runelink's); the runes are counted from the board
+[proc,runeversi_end_texts](int $rank_change, boolean $ranked, int $mine, int $theirs)
+if (%boardgames_closemode = ^boardgames_draw) {
+    ~music_jingle("boardgames draw");
+    if_settext(boardgames_runeversi_view:winner, "It's a draw!");
+    if (%boardgames_closereason = ^runeversi_draw_agreed) {
+        if_settext(boardgames_runeversi_view:status1, "A draw was agreed.");
+    } else {
+        if_settext(boardgames_runeversi_view:status1, "<tostring($mine)> runes each."); // ours
+    }
+    if_settext(boardgames_runeversi_view:status2, "");
+    return;
+}
+if (%boardgames_closemode = ^boardgames_win) {
+    ~music_jingle("boardgames victory");
+    if_settext(boardgames_runeversi_view:winner, "You win!");
+} else {
+    ~music_jingle("boardgames defeat");
+    if_settext(boardgames_runeversi_view:winner, "You lose!");
+}
+if (%boardgames_closereason = ^runeversi_normal_end) {
+    if_settext(boardgames_runeversi_view:status1, "<tostring($mine)> runes to <tostring($theirs)>."); // ours
+} else {
+    if_settext(boardgames_runeversi_view:status1, "Player resigned.");
+}
+if ($ranked = true & %boardgames_closemode = ^boardgames_win) {
+    if_settext(boardgames_runeversi_view:status2, "Rank change: +<tostring($rank_change)>");
+} else if ($ranked = true) {
+    if_settext(boardgames_runeversi_view:status2, "Rank change: -<tostring($rank_change)>");
+} else {
+    if_settext(boardgames_runeversi_view:status2, "");
+}
+
+[proc,.runeversi_end_texts](int $rank_change, boolean $ranked, int $mine, int $theirs)
+if (.%boardgames_closemode = ^boardgames_draw) {
+    ~.music_jingle("boardgames draw");
+    .if_settext(boardgames_runeversi_view:winner, "It's a draw!");
+    if (.%boardgames_closereason = ^runeversi_draw_agreed) {
+        .if_settext(boardgames_runeversi_view:status1, "A draw was agreed.");
+    } else {
+        .if_settext(boardgames_runeversi_view:status1, "<tostring($mine)> runes each."); // ours
+    }
+    .if_settext(boardgames_runeversi_view:status2, "");
+    return;
+}
+if (.%boardgames_closemode = ^boardgames_win) {
+    ~.music_jingle("boardgames victory");
+    .if_settext(boardgames_runeversi_view:winner, "You win!");
+} else {
+    ~.music_jingle("boardgames defeat");
+    .if_settext(boardgames_runeversi_view:winner, "You lose!");
+}
+if (.%boardgames_closereason = ^runeversi_normal_end) {
+    .if_settext(boardgames_runeversi_view:status1, "<tostring($mine)> runes to <tostring($theirs)>."); // ours
+} else {
+    .if_settext(boardgames_runeversi_view:status1, "Player resigned.");
+}
+if ($ranked = true & .%boardgames_closemode = ^boardgames_win) {
+    .if_settext(boardgames_runeversi_view:status2, "Rank change: +<tostring($rank_change)>");
+} else if ($ranked = true) {
+    .if_settext(boardgames_runeversi_view:status2, "Rank change: -<tostring($rank_change)>");
+} else {
+    .if_settext(boardgames_runeversi_view:status2, "");
+}
+
+[proc,runeversi_game_end](int $rank_change, int $p1_rank, int $p2_rank, boolean $ranked)
+%boardgames_viewing = 1;
+if_close;
+if(p_finduid(uid) = false) {
+    return;
+}
+p_teleport(movecoord(^runeversi_room_tele_coord, ~random_range(-3, 3), %boardgames_challengeroom, ~random_range(-3, 3)));
+anim(null, 0);
+~setup_runeversi_view($p1_rank, $p2_rank);
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+~runeversi_end_texts($rank_change, $ranked, inv_total(boardgames_boardinv, ~get_boardgames_piece(%boardgames_piece)), inv_total(boardgames_boardinv, ~get_boardgames_piece(.%boardgames_piece)));
+
+[proc,.runeversi_game_end](int $rank_change, int $p1_rank, int $p2_rank, boolean $ranked)
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+.%boardgames_viewing = 1;
+.if_close;
+if (.p_finduid(.uid) = false) {
+    return;
+}
+.p_teleport(movecoord(^runeversi_room_tele_coord, ~random_range(-3, 3), .%boardgames_challengeroom, ~random_range(-3, 3)));
+.anim(null, 0);
+~.setup_runeversi_view($p1_rank, $p2_rank);
+~.runeversi_end_texts($rank_change, $ranked, inv_total(boardgames_boardinv, ~get_boardgames_piece(.%boardgames_piece)), inv_total(boardgames_boardinv, ~get_boardgames_piece(%boardgames_piece)));
+
+[proc,setup_runeversi_view](int $p1_rank, int $p2_rank)
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+
+if_openmain(boardgames_runeversi_view);
+if_setobject(boardgames_runeversi_view:p1_rune, ~get_boardgames_rune_obj(%boardgames_piece), 72);
+if_setobject(boardgames_runeversi_view:p2_rune, ~get_boardgames_rune_obj(.%boardgames_piece), 72);
+
+if (%boardgames_rankedgame = 1) {
+    if_settext(boardgames_runeversi_view:p1_name, "<displayname> (<tostring($p1_rank)>)");
+    if_settext(boardgames_runeversi_view:p2_name, "<.displayname> (<tostring($p2_rank)>)");
+} else {
+    if_settext(boardgames_runeversi_view:p1_name, "<displayname>");
+    if_settext(boardgames_runeversi_view:p2_name, "<.displayname>");
+}
+
+inv_transmit(boardgames_boardinv, boardgames_runeversi_view:boardinv);
+
+[proc,.setup_runeversi_view](int $p1_rank, int $p2_rank)
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+
+.if_openmain(boardgames_runeversi_view);
+.if_setobject(boardgames_runeversi_view:p1_rune, ~get_boardgames_rune_obj(%boardgames_piece), 72);
+.if_setobject(boardgames_runeversi_view:p2_rune, ~get_boardgames_rune_obj(.%boardgames_piece), 72);
+
+if (%boardgames_rankedgame = 1) {
+    .if_settext(boardgames_runeversi_view:p1_name, "<displayname> (<tostring($p1_rank)>)");
+    .if_settext(boardgames_runeversi_view:p2_name, "<.displayname> (<tostring($p2_rank)>)");
+} else {
+    .if_settext(boardgames_runeversi_view:p1_name, "<displayname>");
+    .if_settext(boardgames_runeversi_view:p2_name, "<.displayname>");
+}
+
+.inv_transmit(boardgames_boardinv, boardgames_runeversi_view:boardinv);
+
+// closing the board: after a game this tidies up; during one it is resigning (the Resign button
+// closes it, and so does logging out), and the other player wins, as in Runelink
+[queue,boardgames_runeversi_game_end]
+clearsofttimer(runeversi_force_move);
+clearsofttimer(boardgames_sitting_anim);
+minimap_toggle(0);
+~initalltabs;
+
+if(loc_find(~get_boardgames_table_coord(%boardgames_tablenum), boardgames_table_runeversi) = true) {
+    loc_change(boardgames_table_runeversi, 1);
+}
+
+if(loc_find(coord, boardgames_barstool_invis) = true) {
+    loc_change(boardgames_barstool_invis, 1);
+}
+
+if (%boardgames_viewing = 0) {
+    // ours: both players marked out of the game straight away, so if both close the board in the
+    // same tick (both logging out) only the first one resigns
+    %boardgames_viewing = 1;
+    if (.finduid(%duel2accept) = false) {
+        return;
+    }
+    if (.%boardgames_viewing = 1) {
+        return;
+    }
+    .%boardgames_viewing = 1;
+    p_delay(0);
+    if (.finduid(%duel2accept) = false) {
+        return;
+    }
+
+    if(loc_find(.coord, boardgames_barstool_invis) = true) {
+        loc_change(boardgames_barstool_invis, 1);
+    }
+
+    .clearsofttimer(runeversi_force_move);
+    .clearsofttimer(boardgames_sitting_anim);
+
+    %boardgames_closereason = ^runeversi_resigned;
+    .%boardgames_closereason = ^runeversi_resigned;
+    .%boardgames_closemode = ^boardgames_win;
+    .%boardgames_viewing = 1;
+    %boardgames_closemode = ^boardgames_loss;
+    %boardgames_viewing = 1;
+
+    def_int $winner_rank = .%boardgames_runeversi_rank;
+    def_int $loser_rank = %boardgames_runeversi_rank;
+    def_int $rank_change = ~calculate_rank_change($loser_rank, $winner_rank);
+    def_boolean $ranked = false;
+    if (%boardgames_rankedgame = 1 & %boardgames_numturns > 3) {
+        $ranked = true;
+        .%boardgames_runeversi_rank = min(add(.%boardgames_runeversi_rank, $rank_change), 60000);
+        %boardgames_runeversi_rank = max(sub(%boardgames_runeversi_rank, $rank_change), 1);
+    }
+
+    ~.runeversi_game_end($rank_change, $loser_rank, $winner_rank, $ranked);
+
+    p_teleport(movecoord(^runeversi_room_tele_coord, ~random_range(-3, 3), %boardgames_challengeroom, ~random_range(-3, 3)));
+    anim(null, 0);
+    ~setup_runeversi_view($loser_rank, $winner_rank);
+    ~runeversi_end_texts($rank_change, $ranked, 0, 0);
+
+    ~update_runeversi_spectators("<.displayname> wins!", "Player resigned.");
+}
+
+[softtimer,runeversi_force_move]
+~runeversi_find_and_force_move;
+
+// out of time: a rune is put down for the player, on a square it may go, at random, as
+// Runelink drops a rune
+[proc,runeversi_find_and_force_move]
+clearsofttimer(runeversi_force_move);
+if (%boardgames_myturn = 0 | %boardgames_viewing = 1) {
+    return;
+}
+if (.finduid(%duel2accept) = false) {
+    return;
+}
+def_namedobj $mine = ~get_boardgames_piece(%boardgames_piece);
+def_namedobj $theirs = ~get_boardgames_piece(.%boardgames_piece);
+def_int $start = random(64);
+def_int $tries = 0;
+while ($tries < 64) {
+    def_int $pick = modulo(add($start, $tries), 64);
+    if (~runeversi_legal($pick, $mine, $theirs) = true) {
+        ~runeversi_make_move($pick);
+        return;
+    }
+    $tries = add($tries, 1);
+}
+
+[if_close,boardgames_runeversi]
+queue(boardgames_runeversi_game_end, 0, 0);
+
+[if_close,boardgames_runeversi_options]
+if (%boardgames_closinginterface = 0) {
+    %duel2accept = null;
+    ~reset_boardgames_varp;
+}
+
+[if_close,boardgames_runeversi_view]
+%duel2accept = null;
+clearsofttimer(boardgames_close_spectate);
+~reset_boardgames_varp;
+minimap_toggle(0);
+
+// View-game: the board as it stands, kept up to date while you watch
+[oploc1,boardgames_table_runeversi]
+%boardgames_viewing = 1;
+minimap_toggle(1);
+huntall(loc_coord, 1, 0);
+while (.huntnext = true) {
+    if(.%boardgames_viewing = 0 & .%boardgames_ingame = 1) {
+        if(.%boardgames_control = 1) {
+            %boardgames_tablenum = .%boardgames_tablenum;
+            if_setobject(boardgames_runeversi_view:p2_rune, ~get_boardgames_rune_obj(.%boardgames_piece), 72);
+            if (.%boardgames_rankedgame = 1) {
+                if_settext(boardgames_runeversi_view:p2_name, "<.displayname> (<tostring(.%boardgames_runeversi_rank)>)");
+            } else {
+                if_settext(boardgames_runeversi_view:p2_name, "<.displayname>");
+            }
+            invother_transmit(.uid, boardgames_boardinv, boardgames_runeversi_view:boardinv);
+        } else {
+            if_setobject(boardgames_runeversi_view:p1_rune, ~get_boardgames_rune_obj(.%boardgames_piece), 72);
+            if (.%boardgames_rankedgame = 1) {
+                if_settext(boardgames_runeversi_view:p1_name, "<.displayname> (<tostring(.%boardgames_runeversi_rank)>)");
+            } else {
+                if_settext(boardgames_runeversi_view:p1_name, "<.displayname>");
+            }
+        }
+    }
+}
+if_settext(boardgames_runeversi_view:status1, "");
+if_settext(boardgames_runeversi_view:status2, "");
+if_settext(boardgames_runeversi_view:winner, "");
+if_openmain(boardgames_runeversi_view);
+
+[proc,update_runeversi_spectators](string $winner_msg, string $status_msg)
+huntall(~get_boardgames_table_coord(%boardgames_tablenum), 1, 0);
+while (.huntnext = true) {
+    if (.%boardgames_viewing = 1 & .%boardgames_ingame = 0) {
+        .if_settext(boardgames_runeversi_view:winner, $winner_msg);
+        .if_settext(boardgames_runeversi_view:status1, $status_msg);
+        //automatically closes after 15 ticks
+        .softtimer(boardgames_close_spectate, 15);
+    }
+}
+
+// the experienced players' room upstairs: a Runeversi rank of 1500, as for the other games
+[oploc1,boardgames_runeversi_ladderup_experienced]
+if(%boardgames_runeversi_rank < 1500) {
+    mes("You need a Runeversi rank of at least 1500 to climb this ladder.");
+    return;
+}
+~climb_ladder(movecoord(coord, 0, 1, 0), true);
+
+[oploc1,boardgames_runeversi_ladderdown_experienced]
+~climb_ladder(movecoord(coord, 0, -1, 0), false);
+
+// the door is on the room's west side (m34_77: 1 48 22, angle 0), so coming in is from the west
+[oploc1,boardgames_runeversi_door_experienced]
+if(%boardgames_runeversi_rank < 1500 & coordx(coord) < coordx(loc_coord)) {
+    mes("You need a Runeversi rank of at least 1500 to pass through this door.");
+    return;
+}
+~eascape_door_walk;
+
+[zone,0_34_77_48_16]
+if_openoverlay(boardgames_runeversi_overlay);
+set_skill_level(%boardgames_runeversi_rank);
+~update_bas;
+
+[zoneexit,0_34_77_48_16]
+if_openoverlay(null);
+set_skill_level(0);
+~update_bas;
+
+[zone,1_34_77_48_16]
+if_openoverlay(boardgames_runeversi_overlay);
+set_skill_level(%boardgames_runeversi_rank);
+~update_bas;
+
+[zoneexit,1_34_77_48_16]
+if_openoverlay(null);
+set_skill_level(0);
+~update_bas;
