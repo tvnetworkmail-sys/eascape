@@ -1,0 +1,195 @@
+// The talking camels of Al Kharid and Sophanem, and the camulet (Enakhra's Lament) as an amulet of
+// camel-speak: worn, it lets you understand them.
+//
+// Where they are (our maps): Al the Camel outside the Al Kharid bank, Elly, Ollie and Cam to the
+// north (by Ali Morrisane's stall, the glider and the oasis), Alice east of Ellis' tannery and
+// Neferti in her paddock in Sophanem. Alice shows as a plain camel until desert_alkharid_alis_visible
+// is set (OSRS wiki: until Rogue Trader, which we don't have yet), so her lines are here for then.
+// Plain camels have no Talk-to in the 377 cache (OSRS wiki: added 30 October 2006), so they stay as
+// they are.
+//
+// Sources: the OSRS wiki transcripts of each camel, era-checked against the RuneScape wiki ones and
+// the RuneScape wiki's old Al the Camel and Camel pages; Void (AlTheCamel.kt) and 2009scape
+// (AlTheCamelDialogue.java) for the shape: Talk-to makes you say one of three insults, then the
+// camel answers with one of three game messages, or, with a camulet worn, in words.
+// Left out as later than Enakhra's Lament (23 January 2006):
+// - the "What would you like to do?" menu and "Ask the camel about its dung." (camels giving dung
+//   on request came with My Arm's Big Adventure, 2007; RuneScape wiki Camulet and Ugthanki dung
+//   pages). The old wiki pages describe Talk-to going straight to the insult, as here.
+// - Elly's "Emir's Arena" (an OSRS rename, 2022): she says the Duel Arena.
+// - Neferti's Beneath Cursed Sands lines (OSRS, 2021-22): she has the first OSRS transcript's
+//   lines (April 2021), which match the RuneScape wiki's.
+// - the cramulet, Treasure Trails and Desert Diary bits of the transcripts.
+// Chatheads: the camels' own head models from the cache (head1/head2). The cache has no chat
+// animations for camels, so their lines carry no expression and the head stays still. The player's
+// expressions are ours (EASCape): the transcripts don't give them.
+
+[opnpc1,al_the_camel]
+~camel_insult;
+if (~camel_understood = false) return;
+if (%al_camel_poems = 0) @al_camel_first;
+~chatnpc("Oh, it's you again. Have you come back to listen to my poems?");
+switch_int (~p_choice2("I'd love to!", 1, "No, thank you.", 2)) {
+    case 1 :
+        ~chatplayer("<p,happy>I'd love to!");
+        ~chatnpc("That's so kind of you. Which one would you like to hear?");
+        ~chatnpc("'Shall I compare thee to a desert's day' is my finest yet, but I've also composed others.");
+        switch_int (~p_choice2("Listen to 'Shall I compare thee to a desert's day'.", 1, "Listen to 'This Is Just To Say'.", 2)) {
+            case 1 :
+                ~chatnpc("That's my favourite poem. Ahem...");
+                ~chatnpc("Shall I compare thee to a desert's day? Thou art drier and more rough-skinned.");
+                ~chatnpc("Rough sandstorms shake the cactuses away And summer's heat defers to autumn wind.");
+                ~chatnpc("Sometimes too hot the eye of heaven shines, With Guthix' gold complexion often dimmed;");
+                ~chatnpc("And every fair from fair sometime declines, By chance or desert's changing course untrimmed...");
+                ~chatnpc("But thine eternal desert shall not fade Nor lose possession of that sand thou owest;");
+                ~chatnpc("Nor Zamorak brag thou art in his shades, When in eternal lines to sand thou growest,");
+                ~chatnpc("So long as camels breathe or eyes can see, So long lives this, and this gives life to thee.");
+                ~chatnpc("Ah, Elly, how beautiful you are.");
+            case 2 :
+                ~chatnpc("I wrote this poem when I went to the oasis to nibble at a tree, then discovered I'd left nothing for Elly to nibble. I was distraught.");
+                ~chatnpc("This Is Just To Say");
+                ~chatnpc("I have nibbled the cacti that were by the oasis,");
+                ~chatnpc("and which you were probably saving for lunch.");
+                ~chatnpc("Forgive me, they were delicious, so crunchy and so cold.");
+                ~chatnpc("I wonder if she's forgiven me for eating her snack.");
+        }
+        if (%al_camel_poems = 1) @al_camel_advice;
+    case 2 :
+        ~chatplayer("<p,neutral>No, thank you.");
+        ~chatnpc("Ah, well. I shall return to writing poems to Elly's beauty.");
+}
+
+[label,al_camel_first]
+~chatnpc("Sorry, were you saying something to me?");
+~chatplayer("<p,neutral>No, er, nothing important.");
+~chatnpc("Never mind, it is unimportant when I have such important matters weighing on my soul.");
+~chatplayer("<p,quiz>How important can a camel's problems be?");
+~chatnpc("Well, you see, there is a camel called Elly. A beautiful, wondrous camel, with hide like spun gold and teeth that shine like an oasis.");
+~chatplayer("<p,confused>...I see.");
+~chatnpc("I've written many poems describing her beauty. Would you like to hear one?");
+~chatplayer("<p,neutral>It's all right, I'm...");
+~chatnpc("Shall I compare thee to a desert's day? Thou art drier and more rough-skinned.");
+~chatnpc("Rough sandstorms shake the cactuses away And summer's heat defers to autumn wind.");
+~chatplayer("<p,neutral>Look, I don't really have the time to...");
+~chatnpc("Sometimes too hot the eye of heaven shines, With Guthix' gold complexion often dimmed;");
+~chatnpc("And every fair from fair sometime declines, By chance or desert's changing course untrimmed...");
+~chatplayer("<p,angry>Please, stop.");
+~chatnpc("But I've only got six lines left!");
+~chatplayer("<p,angry>That's six too many. If I really want to hear your poetry, I'll tell you, okay?");
+%al_camel_poems = 1;
+~chatnpc("Very well. Come back and talk to me if you want to hear more.");
+
+[label,al_camel_advice]
+~chatplayer("<p,quiz>What does Elly think of your poems?");
+~chatnpc("She's never heard them.");
+~chatplayer("<p,quiz>Why not?");
+~chatnpc("I suspect she loves another - Ollie, another camel who roams with her to the north.");
+%al_camel_poems = 2;
+~chatnpc("So I shall stay here and compose poems for her.");
+if (~p_choice2("Why not tell her how you feel?", 1, "Well, best of luck with that.", 2) = 1) {
+    ~chatplayer("<p,quiz>Why not tell her how you feel?");
+    ~chatnpc("She seems happy enough as she is, and I have my poems to comfort me.");
+}
+~chatplayer("<p,neutral>Well, best of luck with that.");
+~chatnpc("If you want to hear my poems once more, please come back again.");
+
+[opnpc1,elly_the_camel]
+~camel_insult;
+if (~camel_understood = false) return;
+~chatnpc("Did you say something?");
+~chatplayer("<p,neutral>No, er, nothing important.");
+~chatnpc("Well, it's nice to have someone to talk to.");
+~chatnpc("Ollie is so remote, and I can't get up the courage to talk to him...");
+~chatplayer("<p,quiz>Who's Ollie?");
+~chatnpc("He's the camel wandering around near that glider.");
+~chatnpc("Isn't he so strong-looking and handsome?");
+~chatplayer("<p,confused>Er... he just looks like any other camel to me.");
+~chatnpc("How can you not see how wonderful he is?");
+~chatnpc("Why, he can cross the Kharidian Desert in three bounds, and he's so strong that he could haul the brick for the Duel Arena in only a day!");
+~chatplayer("<p,neutral>You're a camel, I'm not. Maybe you can see these things better.");
+~chatnpc("For someone who understands camel speech, you're not good at these things.");
+
+[opnpc1,ollie_the_camel]
+~camel_insult;
+if (~camel_understood = false) return;
+~chatnpc("What did you say?");
+~chatplayer("<p,neutral>Er, nothing important.");
+~chatnpc("Ah, a human. Do you know anything about flying?");
+~chatplayer("<p,confused>Flying?");
+~chatnpc("Yes, flying. It's a wonderful thing. I've seen this glider fly, and it's so elegant and fast.");
+~chatnpc("If I could fly, I wouldn't want to do anything else! I'd just fly around all day, swooping and soaring.");
+
+[opnpc1,cam_the_camel]
+~camel_insult;
+if (~camel_understood = false) return;
+~chatnpc("What was that?");
+~chatplayer("<p,neutral>Nothing important.");
+~chatnpc("The weather's really hot, don't you think?");
+~chatplayer("<p,quiz>Not hot for camels, surely?");
+~chatnpc("Are you joking? It's burning hot out here! Sitting by the oasis is the only way to stay cool.");
+~chatplayer("<p,neutral>I thought camels carried their own water in their humps.");
+~chatnpc("It's never enough. And it's always far too hot to go anywhere in the desert.");
+~chatnpc("Sometimes I wish I could go travelling in cooler places, like all those adventurers I see passing through here.");
+~chatplayer("<p,neutral>Well, adventuring's thirsty work as well.");
+~chatnpc("Oh, that's a pity.");
+~chatnpc("In that case, I'll just stay by this nice cool oasis.");
+
+// She is spawned as alice_the_camel_multinpc (a plain camel, with no Talk-to, until she shows).
+[opnpc1,alice_the_camel_multinpc] @alice_the_camel;
+[opnpc1,alice_the_camel] @alice_the_camel;
+
+[label,alice_the_camel]
+~camel_insult;
+if (~camel_understood = false) return;
+~chatnpc("What did you say?");
+~chatplayer("<p,neutral>Nothing, nothing.");
+~chatnpc("Well, don't interrupt me, I've got work to do.");
+~chatplayer("<p,quiz>Really? What sort of work?");
+~chatnpc("I'm participating in the construction of a shopping and sales extravaganza!");
+~chatplayer("<p,confused>...What?");
+~chatnpc("My masters have me hauling boxes around. There's not much to do at the moment, though.");
+~chatplayer("<p,quiz>Are your masters those men called Ali?");
+~chatnpc("Yes, that's them. They're traders working for Ali Morrisane.");
+~chatplayer("<p,quiz>So, what's it like working for your masters?");
+~chatnpc("It's hard work sometimes, but it could be worse.");
+~chatnpc("I heard about a pair of camels back in Pollnivneach who were poisoned!");
+~chatnpc("They say someone put spicy sauce in their food.");
+~chatplayer("<p,sad>Really? That's very cruel of whoever did it.");
+~chatnpc("I sincerely hope whoever did it was punished. Do they have no compassion for camels?");
+
+// OSRS wiki: you needn't stand next to her, as there is no way into her paddock.
+[apnpc1,neferti_the_camel]
+~camel_insult;
+if (~camel_understood = false) return;
+~chatnpc("What was that?");
+~chatplayer("<p,neutral>Er, nothing important.");
+~chatnpc("Wait, you're a human, aren't you? Have you come from outside this town?");
+~chatplayer("<p,neutral>Yes, I have.");
+~chatnpc("Oh, how wonderful! Does that mean I can finally leave this place and see the world outside?");
+~chatplayer("<p,quiz>Wouldn't your master have to take you?");
+~chatnpc("My master has the plague, and so he can't leave this town. Nor can anyone else. It's so boring here, and I'd like to travel.");
+~chatnpc("Travelling's what camels do best, you know.");
+~chatnpc("I don't suppose you could take me with you, could you?");
+~chatplayer("<p,quiz>Don't you have the plague as well?");
+~chatnpc("Well, I haven't turned funny colours yet, so probably not. Will you take me with you?");
+~chatplayer("<p,neutral>I don't really have space for a camel, sorry.");
+~chatnpc("Oh well. Come back some time, and bring me news of the rest of the world.");
+
+// One of three remarks, at random (all the transcripts).
+[proc,camel_insult]
+switch_int (random(3)) {
+    case 0 : ~chatplayer("<p,neutral>If I go near that camel, it'll probably bite my hand off.");
+    case 1 : ~chatplayer("<p,neutral>Mmm... looks like that camel would make a nice kebab.");
+    case default : ~chatplayer("<p,neutral>I wonder if that camel has fleas...");
+}
+
+// With the camulet worn you understand the camel; without it, it answers with one of three
+// messages, at random (the RuneScape wiki Camel page and Alice, Cam and Neferti transcripts).
+[proc,camel_understood]()(boolean)
+if (inv_total(worn, camulet) > 0) return(true);
+switch_int (random(3)) {
+    case 0 : mes("The camel tries to stamp on your foot, but you pull it back quickly.");
+    case 1 : mes("The camel turns its head and glares at you.");
+    case default : mes("The camel spits at you, and you jump back hurriedly.");
+}
+return(false);
