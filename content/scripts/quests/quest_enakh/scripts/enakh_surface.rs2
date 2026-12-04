@@ -324,6 +324,7 @@ if (last_useitem ! chisel & last_useitem ! enakh_chisel) {
     ~displaymessage(^dm_default);
     return;
 }
+if (~enakh_crafting = false) return;
 anim(enakh_player_chisel, 0); // ours: the animation
 p_delay(2);
 inv_del(inv, enakh_sandstone_huge_base+legs, 1);
@@ -335,6 +336,7 @@ if (last_useitem ! chisel & last_useitem ! enakh_chisel) {
     ~displaymessage(^dm_default);
     return;
 }
+if (~enakh_crafting = false) return;
 anim(enakh_player_chisel, 0);
 p_delay(2);
 inv_del(inv, enakh_sandstone_huge_body, 1);
@@ -367,6 +369,7 @@ if (last_useitem ! chisel & last_useitem ! enakh_chisel) {
     ~displaymessage(^dm_default);
     return;
 }
+if (~enakh_crafting = false) return;
 if (%enakh_quest = ^enakh_in_temple & %enakh_seen_pedestal = 1 & inv_total(inv, enakh_camel_mould_positive) > 0) @enakh_carve_akthanakos_head;
 if (%enakh_quest ! ^enakh_started | %enakh_statue_stage ! ^enakh_statue_chiselled | %enakh_choose_statue_head = 0) {
     ~displaymessage(^dm_default);
@@ -428,6 +431,7 @@ if (last_useitem = enakh_sandstone_crafted_body & $stage = ^enakh_statue_base) {
     return;
 }
 if ((last_useitem = chisel | last_useitem = enakh_chisel) & $stage = ^enakh_statue_body) {
+    if (~enakh_crafting = false) return;
     anim(enakh_player_chisel, 0);
     p_delay(2);
     %enakh_statue_stage = ^enakh_statue_chiselled;
@@ -534,3 +538,13 @@ mes("You manage to quarry some <db_getfield($data, mining_table:ore_name, 0)>.")
 if ($lvl <= $from) return($low);
 if ($lvl >= 99) return($high);
 return(calc($low + ($high - $low) * ($lvl - $from) / (99 - $from)));
+
+// EASCape: 50 Crafting (not boostable; the OSRS wiki's requirements) for the chisel work: carving the
+// statue's base, body and head, chiselling the statue, the camel head for the pedestal and trimming
+// the wall. Breaking blocks up and taking the fallen statue's limbs need no level. The message is ours.
+[proc,enakh_crafting]()(boolean)
+if (stat_base(crafting) < 50) {
+    mes("You need a Crafting level of 50 to do that.");
+    return(false);
+}
+return(true);
