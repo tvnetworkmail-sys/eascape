@@ -102,6 +102,10 @@ switch_int ($damagetype) {
 }
 
 [proc,player_in_combat_check]()(boolean)
+if (npc_type = chaoselemental) { // EASCape: the Chaos Elemental (20 February 2006) can't be fought for now
+    mes("You can't attack that.");
+    return(false);
+}
 if (~mm_wearing_greegree = true) { // from Lost City 289: Monkey Madness
     ~mesbox("You cannot attack as a monkey.");
     return(false);
