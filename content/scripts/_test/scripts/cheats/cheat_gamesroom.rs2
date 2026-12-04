@@ -1,0 +1,30 @@
+// EASCape: test commands for the Burthorpe Games Rooms (Runesquares and Runeversi, update of
+// 30 January 2006).
+
+// ::bgroom <n> - to the Games Rooms: 0 the main hall, 1 the Runesquares room, 2 the Runeversi
+// room, 3 the Runesquares room upstairs (experienced), 4 the Runeversi room upstairs. A new
+// account also gets its tutorial marked done, so it has all its tabs.
+[debugproc,bgroom](int $n)
+if (p_finduid(uid) = false) return;
+if (%tutorial < ^tutorial_complete) {
+    %tutorial = ^tutorial_complete;
+    ~initalltabs;
+}
+switch_int ($n) {
+    case 1 : p_telejump(0_34_77_12_19);
+    case 2 : p_telejump(0_34_77_51_19);
+    case 3 : p_telejump(1_34_77_12_19);
+    case 4 : p_telejump(1_34_77_51_19);
+    case default : p_telejump(0_34_77_32_32);
+}
+
+// ::bgrank <game> <rank> - sets your rank for a game: 0 Draughts, 1 Runelink, 2 Runesquares,
+// 3 Runeversi (1500 opens the experienced rooms)
+[debugproc,bgrank](int $game, int $rank)
+switch_int ($game) {
+    case 0 : %boardgames_draughts_rank = $rank;
+    case 1 : %boardgames_runelink_rank = $rank;
+    case 2 : %boardgames_runesquares_rank = $rank;
+    case 3 : %boardgames_runeversi_rank = $rank;
+}
+mes("Ranks: Draughts <tostring(%boardgames_draughts_rank)>, Runelink <tostring(%boardgames_runelink_rank)>, Runesquares <tostring(%boardgames_runesquares_rank)>, Runeversi <tostring(%boardgames_runeversi_rank)>.");

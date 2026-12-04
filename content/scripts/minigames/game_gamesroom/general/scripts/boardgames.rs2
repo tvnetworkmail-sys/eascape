@@ -77,6 +77,12 @@ if(%boardgames_draughts_rank < 1) {
 if(%boardgames_runelink_rank < 1) {
     %boardgames_runelink_rank = 1000;
 }
+if(%boardgames_runesquares_rank < 1) {
+    %boardgames_runesquares_rank = 1000;
+}
+if(%boardgames_runeversi_rank < 1) {
+    %boardgames_runeversi_rank = 1000;
+}
 set_player_op("Challenge", 1, ^false);
 @music_playbyregion(coord);
 
@@ -106,21 +112,7 @@ return(false);
 %boardgames_game = 1;
 %if1 = 1;
 
-// [if_button,boardgames_challenge:runesquares_radio]
-// %boardgames_game = 2;
-// %if1 = 2;
-
-// [if_button,boardgames_challenge:runesquares_text]
-// %boardgames_game = 2;
-// %if1 = 2;
-
-// [if_button,boardgames_challenge:runeversi_radio]
-// %boardgames_game = 3;
-// %if1 = 3;
-
-// [if_button,boardgames_challenge:runeversi_text]
-// %boardgames_game = 3;
-// %if1 = 3;
+// the 2006 challenge interface's buttons (all four games): minigames/boardgames/general/scripts/boardgames.rs2
 
 [if_button,boardgames_challenge_274:select]
 %boardgames_closinginterface = 1;
@@ -158,8 +150,8 @@ switch_int (%boardgames_timepermove) {
 switch_int (%boardgames_game) {
     case 0 : return ("Draughts");
     case 1 : return ("Runelink");
-    // case 2 : return ("Runesquares");
-    // case 3 : return ("Runeversi");
+    case 2 : return ("Runesquares");
+    case 3 : return ("Runeversi");
 }
 
 [proc,get_boardgames_rune_obj](int $choice)(obj)
@@ -195,20 +187,38 @@ switch_int ($choice) {
     case 12 : return (boardgames_runelink_soulrune);
 }
 
+// Runesquares and Runeversi: the 2006 cache added its own set of pieces with these games
+// (boardgames_firerune and on, objs 7096-7107), so they use those
+[proc,get_boardgames_piece](int $choice)(namedobj)
+switch_int ($choice) {
+    case 1 : return (boardgames_firerune);
+    case 2 : return (boardgames_waterrune);
+    case 3 : return (boardgames_earthrune);
+    case 4 : return (boardgames_airrune);
+    case 5 : return (boardgames_mindrune);
+    case 6 : return (boardgames_bodyrune);
+    case 7 : return (boardgames_naturerune);
+    case 8 : return (boardgames_chaosrune);
+    case 9 : return (boardgames_lawrune);
+    case 10 : return (boardgames_cosmicrune);
+    case 11 : return (boardgames_bloodrune);
+    case 12 : return (boardgames_soulrune);
+}
+
 [proc,get_boardgames_rank]()(string)
 switch_int (%boardgames_game) {
     case 0 : return (tostring(%boardgames_draughts_rank));
     case 1 : return (tostring(%boardgames_runelink_rank));
-    // case 2 : return (tostring(%boardgames_runesquares_rank));
-    // case 3 : return (tostring(%boardgames_runeversi_rank));
+    case 2 : return (tostring(%boardgames_runesquares_rank));
+    case 3 : return (tostring(%boardgames_runeversi_rank));
 }
 
 [proc,open_boardgames_options]
 switch_int (%boardgames_game) {
     case 0 : if_openmain(boardgames_draughts_options);
     case 1 : if_openmain(boardgames_runelink_options);
-    // case 2 : if_openmain(boardgames_runesquares_options);
-    // case 3 : if_openmain(boardgames_runeversi_options);
+    case 2 : if_openmain(boardgames_runesquares_options);
+    case 3 : if_openmain(boardgames_runeversi_options);
 }
 
 [proc,send_boardgames_challenge_request]
@@ -440,8 +450,8 @@ return (null, -1);
 switch_int (%boardgames_game) {
     case 0 : return (boardgames_table_draughts);
     case 1 : return (boardgames_table_runelink);
-    // case 2 : return (boardgames_table_runesquares);
-    // case 3 : return (boardgames_table_runeversi);
+    case 2 : return (boardgames_table_runesquares);
+    case 3 : return (boardgames_table_runeversi);
 }
 
 [softtimer,boardgames_close_spectate]
