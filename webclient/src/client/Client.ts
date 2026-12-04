@@ -1855,10 +1855,10 @@ export class Client extends GameShell {
                     this.loginout.p1(16);
                 }
 
-                // EASCape: this release's token and the device id go after the checksums, before the
-                // RSA block (engine World.ts, util/ClientToken.ts)
+                // EASCape: the device id goes after the checksums, before the RSA block (engine
+                // World.ts, util/DeviceId.ts)
                 const deviceId = getDeviceId();
-                this.loginout.p1(this.out.pos + 36 + 1 + 2 + 1 + 4 + deviceId.length + 1);
+                this.loginout.p1(this.out.pos + 36 + 1 + 2 + 1 + deviceId.length + 1);
                 this.loginout.p1(255);
                 this.loginout.p2(CLIENT_VERSION);
                 this.loginout.p1(Client.lowMem ? 1 : 0);
@@ -1867,7 +1867,6 @@ export class Client extends GameShell {
                     this.loginout.p4(this.jagChecksum[i]);
                 }
 
-                this.loginout.p4(Number(process.env.CLIENT_TOKEN));
                 this.loginout.pjstr(deviceId);
 
                 this.loginout.pdata(this.out.data, 0, this.out.pos);

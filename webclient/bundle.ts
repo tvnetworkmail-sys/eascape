@@ -10,9 +10,7 @@ const define = {
     // original key, used 2003-2010
     'process.env.LOGIN_RSAE': JSON.stringify(process.env.LOGIN_RSAE ?? '58778699976184461502525193738213253649000149147835990136706041084440742975821'),
     'process.env.LOGIN_RSAN': JSON.stringify(process.env.LOGIN_RSAN ?? '7162900525229798032761816791230527296329313291232324290237849263501208207972894053929065636522363163621000728841182238772712427862772219676577293600221789'),
-    'process.env.BUILD_TIME': JSON.stringify(new Date().toISOString()),
-    // EASCape: this release's login token (engine/src/util/ClientToken.ts; rotate-token.ts makes a new one)
-    'process.env.CLIENT_TOKEN': JSON.stringify(String(JSON.parse(fs.readFileSync(path.join(import.meta.dir, '..', 'engine', 'src', 'util', 'client-token.json'), 'utf8')).current))
+    'process.env.BUILD_TIME': JSON.stringify(new Date().toISOString())
 };
 
 // ----

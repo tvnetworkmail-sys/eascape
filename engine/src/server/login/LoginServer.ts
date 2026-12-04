@@ -194,6 +194,20 @@ export default class LoginServer {
                                 return;
                             }
 
+                            // EASCape: a banned device gets the same answer as a banned account
+                            if (deviceId !== null) {
+                                const deviceBan = await db.selectFrom('device_ban').select('device_id').where('device_id', '=', deviceId).executeTakeFirst();
+                                if (deviceBan) {
+                                    s.send(
+                                        JSON.stringify({
+                                            replyTo,
+                                            response: 5
+                                        })
+                                    );
+                                    return;
+                                }
+                            }
+
                             let account = await db
                                 .selectFrom('account')
                                 .leftJoin('account_login', join => join.onRef('account_id', '=', 'id').on('profile', '=', profile))

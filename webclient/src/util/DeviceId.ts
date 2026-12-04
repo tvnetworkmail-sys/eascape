@@ -1,5 +1,5 @@
 // EASCape: a random id for this device, sent at login so staff can link and ban devices
-// (engine util/ClientToken.ts cleanDeviceId). The app keeps it in a file and hands it to the page
+// (engine util/DeviceId.ts; banned devices: device_ban). The app keeps it in a file and hands it to the page
 // (app/src/preload/game.js, window.__eascapeDeviceId); a browser keeps it in localStorage. It
 // carries nothing about the player or the computer.
 
