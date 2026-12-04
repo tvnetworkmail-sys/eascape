@@ -1,0 +1,432 @@
+// EASCape: Enakhra's Lament's cutscenes: the four visions behind the limb doors, the fifth at the
+// pedestal, the Boneguard turning into Akthanakos, the ending, and the fall into the temple.
+//
+// From the sources:
+// - the words: the owner's video (kept as they were); what happens between them: the OSRS wiki's
+//   transcript ("Open door to the north/north-west/south-west/south-east", "Using the stone head
+//   (cavity) on the pedestal", "Enakhra cutscene", "Using the head on the statue after confirming
+//   it with Lazim") and quest page ("Cutscenes"), and the RS wiki's transcript ("Right-Arm Door
+//   Flashback" and so on: each vision belongs to its door, not to how many doors you've opened).
+// - the grey copy of the temple the visions play in: the 377 cache's level 3 of the temple's
+//   map square (48_145), built from the enakh_b+w_* locs (its own pedestal and limb doors);
+//   "Everything went grey..." (the RS wiki's transcript).
+// - the actors, all from the 377 cache: enakh_cutscene_enakhra/akthanakos/knight/skeleton (grey
+//   versions for the visions), enakh_cutscene_bonepile, enakh_light_prison (the ice block, as on
+//   Pentyn), and its grey spell spotanims enakh_blood_blitz_travel, enakh_spell_blood_barrage_impact,
+//   enakh_ice_burst_travel, enakh_ice_barrage_impact and enakh_shadow_blitz_travel; for the end
+//   enakh_enakhra_hooded/mahjarrat, enakh_akthanakos_boneguard/freed/mahjarrat,
+//   enakhenakhra_transform_start/finish, enakh_enakhra_transform_spotanim and the Boneguard's
+//   enakh_boneguard_large_death; for the fall enakh_fall_hole and enakh_player_get_up.
+// - the jingles: the OSRS wiki's File: pages name them lament_cutscene_1-6 (cache ids 125-130):
+//   1 "A Temple For My Lord", 2 "Failed Weapons", 3 "The Avarrockians", 4 "Zamorakian Lie",
+//   5 "Entrapment", 6 "Akthanakos Freed". In our cache they are midi_455-459 (the five 2:55
+//   Lament variations, 90 BPM, sitar, pan flute, choir, tubular bells: the wiki's infoboxes) and
+//   midi_557 (the longer ending one). Each goes with its scene by its name (the wiki's pages say
+//   which scene each plays in).
+// Ours: where everyone stands in each room, the camera's places and heights, the spells' casting
+// animations (zaros_casting / zaros_vertical_casting) and teleports (wanted_teleport, the cache's
+// Ancient Magicks teleport), and how long things take.
+//
+// Safety (as the Hand in the Sand's sandpit): nothing here waits for a click; the lines show for a
+// few seconds each while you can't move. The actors are temporary NPCs that vanish by themselves
+// after ^enakh_actor_life even if the script never gets to remove them, and they stand on the
+// grey level 3 that only someone in a vision sees (the ending's and the fall's are short-lived
+// next to the real NPCs). Logged out mid-scene, [proc,enakh_login] takes you off level 3 and puts
+// Enakhra and Akthanakos back; the camera, minimap and disguise reset on login anyway.
+
+// ---------------------------------------------------------------- the tools
+// an actor that stands where it's put (npc_setmode(none): no wandering)
+[proc,enakh_actor](coord $at, npc $type, coord $face)(npc_uid)
+npc_add($at, $type, ^enakh_actor_life);
+npc_setmode(none);
+npc_facesquare($face);
+return(npc_uid);
+
+[proc,enakh_act_anim](npc_uid $a, seq $seq)
+if (npc_finduid($a) = true) npc_anim($seq, 0);
+
+[proc,enakh_act_face](npc_uid $a, coord $c)
+if (npc_finduid($a) = true) npc_facesquare($c);
+
+[proc,enakh_act_walk](npc_uid $a, coord $c)
+if (npc_finduid($a) = true) npc_walk($c);
+
+[proc,enakh_act_spot](npc_uid $a, spotanim $s, int $height)
+if (npc_finduid($a) = true) spotanim_npc($s, $height, 0);
+
+[proc,enakh_act_del](npc_uid $a)
+if (npc_finduid($a) = true) npc_del;
+
+// a new type keeps the actor but gives it a new uid
+[proc,enakh_act_type](npc_uid $a, npc $type)(npc_uid)
+if (npc_finduid($a) = false) return($a);
+npc_changetype($type, ^enakh_actor_life);
+return(npc_uid);
+
+// an Ancient-style teleport, in or out (ours: the cache's wanted_teleport)
+[proc,enakh_act_teleport](npc_uid $a, coord $to)
+if (npc_finduid($a) = false) return;
+npc_anim(zaros_vertical_casting, 0);
+spotanim_npc(wanted_teleport, 0, 0);
+sound_synth(teleport_all, 1, 0);
+p_delay(1);
+if (npc_finduid($a) = false) return;
+npc_tele($to);
+spotanim_npc(wanted_teleport, 0, 0);
+
+[proc,enakh_act_vanish](npc_uid $a)
+if (npc_finduid($a) = false) return;
+npc_anim(zaros_vertical_casting, 0);
+spotanim_npc(wanted_teleport, 0, 0);
+sound_synth(teleport_all, 1, 0);
+
+// one actor casts at another: the casting animation, the spell's flight and where it lands
+// (delays in client cycles, as projanim and spotanim take them)
+[proc,enakh_act_cast](npc_uid $from, npc_uid $to, seq $anim, spotanim $travel, spotanim $impact, int $delay)
+if (npc_finduid($to) = false) return;
+def_coord $dest = npc_coord;
+if (npc_finduid($from) = false) return;
+npc_facesquare($dest);
+npc_anim($anim, 0);
+def_int $flight = calc(30 + distance(npc_coord, $dest) * 5);
+projanim_npc(npc_coord, $to, $travel, 43, 31, $delay, calc($delay + $flight), 16, 64);
+if (npc_finduid($to) = true) spotanim_npc($impact, 0, calc($delay + $flight));
+
+// into a vision: hidden, in the grey copy of the temple above, the camera on the scene
+[proc,enakh_vision_begin](coord $at, coord $cam, int $camheight, coord $look, int $lookheight)
+if_close;
+~fade_out;
+p_delay(2);
+minimap_toggle(2);
+p_transmogrify(desert_treasure_invisible_npc);
+p_telejump($at);
+cam_moveto($cam, $camheight, 0, 100);
+cam_lookat($look, $lookheight, 0, 100);
+p_delay(1);
+~fade_in;
+p_delay(1);
+if_openoverlay(null);
+
+[proc,enakh_vision_end](coord $back)
+if_close;
+~fade_out;
+p_delay(2);
+cam_reset;
+p_transmogrify(null);
+minimap_toggle(0);
+p_telejump($back);
+p_delay(1);
+~fade_in;
+p_delay(1);
+if_openoverlay(null);
+
+// the vision for a limb door (the RS wiki's transcript: right arm, right leg, left arm, left leg)
+[proc,enakh_door_vision](int $which)
+// $which: 1 left arm (south-west), 2 right arm (north-east), 3 left leg (north-west), 4 right leg (south-east)
+if ($which = 2) ~enakh_vision(1);
+else if ($which = 3) ~enakh_vision(2);
+else if ($which = 1) ~enakh_vision(3);
+else ~enakh_vision(4);
+
+// the visions, in the story's order: 1 the temple finished, 2 the knights, 3 Akthanakos's visit,
+// 4 the failed weapon, 5 the betrayal at the pedestal
+[proc,enakh_vision](int $n)
+def_coord $back = coord;
+if ($n = 1) ~enakh_vision_temple;
+else if ($n = 2) ~enakh_vision_knights;
+else if ($n = 3) ~enakh_vision_visit;
+else if ($n = 4) ~enakh_vision_weapon;
+else ~enakh_vision_betrayal;
+~enakh_vision_end($back);
+
+// 1: in the grey north room, Enakhra cheers at her lord's symbol (the OSRS wiki: "cheering at the
+// completion of the temple for her lord"; its picture: arms raised, her back to us)
+[proc,enakh_vision_temple]
+~enakh_vision_begin(3_48_145_18_56, 3_48_145_21_56, 650, 3_48_145_15_58, 150);
+midi_jingle("midi_455"); // lament_cutscene_1, "A Temple For My Lord"
+def_npc_uid $enakhra = ~enakh_actor(3_48_145_19_58, enakh_cutscene_enakhra, 3_48_145_14_59);
+~enakh_act_walk($enakhra, 3_48_145_16_58);
+p_delay(2);
+~enakh_act_face($enakhra, 3_48_145_14_59);
+~enakh_act_anim($enakhra, emote_cheer);
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,happy>At last, it's complete. A temple fit for my lord.");
+~enakh_act_anim($enakhra, emote_cheer);
+p_delay(8);
+~enakh_act_del($enakhra);
+
+// 2: four Knights of Avarrocka in the grey west room; Enakhra teleports in (the RS wiki), kills
+// three with a blood spell (the OSRS wiki's picture: blood barrage splashes) and freezes the
+// fourth in ice (the transcript: "casts a spell that freezes the final knight")
+[proc,enakh_vision_knights]
+~enakh_vision_begin(3_48_145_8_14, 3_48_145_14_15, 700, 3_48_145_7_17, 150);
+midi_jingle("midi_457"); // lament_cutscene_3, "The Avarrockians"
+def_npc_uid $k1 = ~enakh_actor(3_48_145_6_15, enakh_cutscene_knight, 3_48_145_7_19);
+def_npc_uid $k2 = ~enakh_actor(3_48_145_8_15, enakh_cutscene_knight, 3_48_145_7_19);
+def_npc_uid $k3 = ~enakh_actor(3_48_145_7_14, enakh_cutscene_knight, 3_48_145_7_19);
+def_npc_uid $k4 = ~enakh_actor(3_48_145_7_13, enakh_cutscene_knight, 3_48_145_7_19);
+~enakh_act_walk($k1, 3_48_145_6_16);
+~enakh_act_walk($k2, 3_48_145_8_16);
+~enakh_act_walk($k3, 3_48_145_7_15);
+~enakh_act_walk($k4, 3_48_145_7_16);
+~enakh_cs("Knight", enakh_cutscene_knight, "<p,angry>All right, men, destroy that evil sorceress... and her temple with her!");
+def_npc_uid $enakhra = ~enakh_actor(3_48_145_7_19, enakh_cutscene_enakhra, 3_48_145_7_16);
+~enakh_act_anim($enakhra, zaros_vertical_casting); // ours: she appears as she teleports in
+sound_synth(teleport_all, 1, 0);
+~enakh_act_face($k1, 3_48_145_7_19);
+~enakh_act_face($k2, 3_48_145_7_19);
+~enakh_act_face($k3, 3_48_145_7_19);
+~enakh_act_face($k4, 3_48_145_7_19);
+p_delay(1);
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,angry>You will never have this temple - it belongs to my lord!");
+// three of them fall to her blood spell
+~enakh_act_cast($enakhra, $k1, zaros_casting, enakh_blood_blitz_travel, enakh_spell_blood_barrage_impact, 20);
+~enakh_act_cast($enakhra, $k2, zaros_casting, enakh_blood_blitz_travel, enakh_spell_blood_barrage_impact, 25);
+~enakh_act_cast($enakhra, $k3, zaros_casting, enakh_blood_blitz_travel, enakh_spell_blood_barrage_impact, 30);
+~enakh_act_face($enakhra, 3_48_145_7_15);
+p_delay(1);
+~enakh_act_anim($k1, human_death);
+~enakh_act_anim($k2, human_death);
+~enakh_act_anim($k3, human_death);
+~enakh_cs("Knight", enakh_cutscene_knight, "<p,shock>F-for Avarrocka!");
+~enakh_act_del($k1);
+~enakh_act_del($k2);
+~enakh_act_del($k3);
+~enakh_act_anim($enakhra, emote_laugh);
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,laugh>Ah ha ha ha ha!");
+// the last one frozen where he stands
+~enakh_act_cast($enakhra, $k4, zaros_casting, enakh_ice_burst_travel, enakh_ice_barrage_impact, 20);
+p_delay(1);
+.loc_add(3_48_145_7_16, enakh_light_prison, 0, centrepiece_straight, ^enakh_actor_life);
+~enakh_cs("Knight", enakh_cutscene_knight, "<p,shock>Aaaaaargh!");
+p_delay(2);
+~enakh_act_del($k4);
+~enakh_act_del($enakhra);
+if (.loc_find(3_48_145_7_16, enakh_light_prison) = true) .loc_del(1);
+
+// 3: Akthanakos visits her in the grey south room; she pretends to agree, he walks out and she
+// laughs (the transcript: "Akthanakos walks away and Enakhra laughs")
+[proc,enakh_vision_visit]
+~enakh_vision_begin(3_48_145_45_4, 3_48_145_43_9, 650, 3_48_145_48_6, 150);
+midi_jingle("midi_458"); // lament_cutscene_4, "Zamorakian Lie"
+def_npc_uid $akth = ~enakh_actor(3_48_145_49_5, enakh_cutscene_akthanakos, 3_48_145_46_6);
+def_npc_uid $enakhra = ~enakh_actor(3_48_145_46_6, enakh_cutscene_enakhra, 3_48_145_49_5);
+p_delay(1);
+~enakh_cs("Akthanakos", enakh_cutscene_akthanakos, "<p,quiz>Well, why would Zamorak want a temple? You said he needed weapons instead.");
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,sad>I wish I'd never supported him.");
+~enakh_cs("Akthanakos", enakh_cutscene_akthanakos, "<p,happy>So you've seen sense? You'll join our side?");
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,neutral>Of course.");
+if_close;
+~enakh_act_walk($akth, 3_48_145_51_7);
+p_delay(2);
+~enakh_act_walk($akth, 3_48_145_56_7);
+~enakh_act_face($enakhra, 3_48_145_52_7);
+p_delay(2);
+~enakh_act_anim($enakhra, emote_laugh);
+p_delay(5);
+~enakh_act_del($akth);
+~enakh_act_del($enakhra);
+
+// 4: in the grey north-east room she raises a skeleton from a pile of bones, and it falls apart
+// again (the transcript: "A skeleton spawns, then turns back into bones")
+[proc,enakh_vision_weapon]
+~enakh_vision_begin(3_48_145_56_46, 3_48_145_59_41, 750, 3_48_145_59_48, 100);
+midi_jingle("midi_456"); // lament_cutscene_2, "Failed Weapons"
+.loc_add(3_48_145_59_47, enakh_cutscene_bonepile, 0, centrepiece_straight, ^enakh_actor_life);
+def_npc_uid $enakhra = ~enakh_actor(3_48_145_59_49, enakh_cutscene_enakhra, 3_48_145_59_47);
+p_delay(1);
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,neutral>Surely this would make a good weapon...");
+if_close;
+~enakh_act_anim($enakhra, zaros_vertical_casting);
+if (npc_finduid($enakhra) = true) projanim_map(npc_coord, 3_48_145_59_47, enakh_shadow_blitz_travel, 43, 0, 20, 50, 16, 64);
+p_delay(1);
+if (.loc_find(3_48_145_59_47, enakh_cutscene_bonepile) = true) .loc_del(1);
+def_npc_uid $skel = ~enakh_actor(3_48_145_59_47, enakh_cutscene_skeleton, 3_48_145_59_49);
+~enakh_act_anim($skel, skeleton_reverse_death);
+p_delay(4);
+~enakh_act_anim($skel, skeleton_death);
+p_delay(2);
+~enakh_act_del($skel);
+.loc_add(3_48_145_59_47, enakh_cutscene_bonepile, 0, centrepiece_straight, ^enakh_actor_life);
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,angry>No, no! Curse it, that doesn't work!");
+p_delay(1);
+~enakh_act_del($enakhra);
+if (.loc_find(3_48_145_59_47, enakh_cutscene_bonepile) = true) .loc_del(1);
+
+// 5: Akthanakos by the grey pedestal, puzzled by it; she reveals her lie and freezes him (the OSRS
+// wiki: "Akthanakos standing by the pedestal, confused... freezes him"; its picture: the ice
+// block beside the pedestal)
+[proc,enakh_vision_betrayal]
+~enakh_vision_begin(3_48_145_34_28, 3_48_145_37_27, 700, 3_48_145_32_31, 150);
+midi_jingle("midi_459"); // lament_cutscene_5, "Entrapment"
+def_npc_uid $akth = ~enakh_actor(3_48_145_33_32, enakh_cutscene_akthanakos, 3_48_145_32_32);
+def_npc_uid $enakhra = ~enakh_actor(3_48_145_30_30, enakh_cutscene_enakhra, 3_48_145_33_32);
+p_delay(2);
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,happy>But it's still a nice temple, isn't it?");
+~enakh_act_face($akth, 3_48_145_32_32);
+~enakh_cs("Akthanakos", enakh_cutscene_akthanakos, "<p,quiz>Wait... What is this?");
+~enakh_act_face($akth, 3_48_145_30_30);
+~enakh_act_anim($enakhra, emote_laugh);
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,laugh>Ha ha ha. You believed me, didn't you?");
+~enakh_cs("Enakhra", enakh_cutscene_enakhra, "<p,angry>I would never desert my lord!");
+if_close;
+~enakh_act_cast($enakhra, $akth, zaros_casting, enakh_ice_burst_travel, enakh_ice_barrage_impact, 20);
+p_delay(1);
+.loc_add(3_48_145_33_32, enakh_light_prison, 0, centrepiece_straight, ^enakh_actor_life);
+p_delay(7);
+~enakh_act_del($akth);
+~enakh_act_del($enakhra);
+if (.loc_find(3_48_145_33_32, enakh_light_prison) = true) .loc_del(1);
+
+// ---------------------------------------------------------------- the Boneguard crumbles
+// (the OSRS wiki: "It will thank you, crumble and reveal itself to be... Akthanakos"). Your own
+// Boneguard is hidden (form 3, which the cache's multinpc doesn't show) while an actor crumbles.
+[proc,enakh_boneguard_crumbles]
+if (%enakh_akthanakos_form = 1) return;
+%enakh_akthanakos_form = 3;
+cam_moveto(1_48_145_39_15, 700, 0, 100); // ours
+cam_lookat(1_48_145_34_18, 150, 0, 100);
+def_npc_uid $bg = ~enakh_actor(^enakh_akthanakos_coord, enakh_akthanakos_boneguard, movecoord(^enakh_akthanakos_coord, 1, 0, -3));
+~enakh_act_anim($bg, enakh_boneguard_large_death);
+~enakh_act_spot($bg, enakh_boneguard_glow_large_death, 0);
+sound_synth(cave_collapse_1, 1, 0); // ours
+p_delay(3);
+// the bones fall away and Akthanakos stands there: your own one, now freed
+~enakh_act_del($bg);
+%enakh_akthanakos_form = 1;
+p_delay(2);
+cam_reset;
+
+// ---------------------------------------------------------------- the ending
+// Enakhra blows the wall down, teleports in front of Akthanakos (the RS wiki), both take their
+// Mahjarrat forms (enakhenakhra_transform_*) and teleport away to the north (the OSRS wiki: "They
+// both teleport away"). The real two are hidden for you (forms 2 and 3) and stay so: they've gone.
+[proc,enakh_ending]
+if_close;
+def_coord $watch = 1_48_145_29_17; // ours: west of Akthanakos, in the big room by the stairs
+~fade_out;
+p_delay(2);
+%enakh_enakhra_form = 2;
+%enakh_akthanakos_form = 3;
+p_telejump($watch);
+facesquare(1_48_145_34_16);
+// (on the middle of the Boneguard's 3x3: an actor on the real one's own square isn't drawn, tested)
+def_npc_uid $akth = ~enakh_actor(1_48_145_34_18, enakh_akthanakos_freed, 1_48_145_34_12);
+def_npc_uid $enakhra = ~enakh_actor(1_48_145_32_7, enakh_enakhra_hooded, 1_48_145_32_12);
+// ours: first on the wall and Enakhra behind it, then on the two of them
+cam_moveto(1_48_145_36_20, 700, 0, 100);
+cam_lookat(1_48_145_33_9, 100, 0, 100);
+midi_jingle("midi_557"); // lament_cutscene_6, "Akthanakos Freed"
+p_delay(1);
+~fade_in;
+p_delay(1);
+if_openoverlay(null);
+// her spell brings the wall down (the cache's fallen wall, multiloc 4)
+~enakh_act_anim($enakhra, zaros_vertical_casting);
+p_delay(1);
+%enakh_largewall_multivar = 4;
+sound_synth(cave_collapse_1, 1, 0);
+cam_shake(0, 0, 15, 2);
+p_delay(2);
+cam_moveto(1_48_145_39_15, 750, 0, 100);
+cam_lookat(1_48_145_32_16, 100, 0, 100);
+~enakh_act_teleport($enakhra, 1_48_145_34_15);
+~enakh_act_face($enakhra, 1_48_145_34_18);
+~enakh_act_face($akth, 1_48_145_34_15);
+p_delay(1);
+~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,angry>After so many years, why didn't you just give up?");
+~enakh_cs("Enakhra", enakh_enakhra_hooded, "<p,angry>Now my lord will punish you for destroying his weapon.");
+~enakh_act_anim($akth, emote_laugh);
+~enakh_cs("Akthanakos", enakh_akthanakos_freed, "<p,laugh>Ha ha... in that case, I'm sure lord Zaros will be happy to intervene.");
+if_close;
+// both show their true forms (the transcript: "transform into skeleton forms")
+~enakh_act_anim($enakhra, enakhenakhra_transform_start);
+~enakh_act_spot($enakhra, enakh_enakhra_transform_spotanim, 0);
+~enakh_act_anim($akth, enakhenakhra_transform_start);
+~enakh_act_spot($akth, enakh_enakhra_transform_spotanim, 0);
+p_delay(2);
+$enakhra = ~enakh_act_type($enakhra, enakh_enakhra_mahjarrat);
+$akth = ~enakh_act_type($akth, enakh_akthanakos_mahjarrat);
+~enakh_act_anim($enakhra, enakhenakhra_transform_finish);
+~enakh_act_anim($akth, enakhenakhra_transform_finish);
+p_delay(1);
+~enakh_cs("Enakhra", enakh_enakhra_mahjarrat, "<p,angry>I'll be waiting for you in the north, Akthanakos.");
+~enakh_cs("Akthanakos", enakh_akthanakos_mahjarrat, "<p,neutral>It'll be a pleasure to fight you once more...");
+if_close;
+~enakh_act_vanish($enakhra);
+p_delay(1);
+~enakh_act_vanish($akth);
+p_delay(1);
+~enakh_act_del($enakhra);
+p_delay(1);
+~enakh_act_del($akth);
+p_delay(1);
+~fade_out;
+p_delay(2);
+cam_reset;
+p_delay(1);
+~fade_in;
+p_delay(1);
+if_openoverlay(null);
+
+// ---------------------------------------------------------------- the fall
+// The statue has dropped through; you look into the hole and Lazim pushes you in (the OSRS wiki:
+// "As you peer into it, Lazim pushes you inside"; the transcript: "Lazim pushes the player into
+// the hole"). Lazim on the surface is already hidden for you (he's waiting below), so an actor
+// Lazim does the pushing. Ours: where you stand and the camera.
+[proc,enakh_fall]
+if_close;
+~fade_out;
+p_delay(2);
+p_telejump(0_49_45_54_44); // south of the hole
+facesquare(0_49_45_54_45);
+def_npc_uid $lazim = ~enakh_actor(0_49_45_55_46, enakh_lazim, 0_49_45_54_44);
+cam_moveto(0_49_45_61_44, 650, 0, 100);
+cam_lookat(0_49_45_54_45, 100, 0, 100);
+p_delay(1);
+~fade_in;
+p_delay(1);
+if_openoverlay(null);
+~enakh_act_walk($lazim, 0_49_45_55_44);
+p_delay(1);
+~enakh_act_walk($lazim, 0_49_45_54_43);
+p_delay(2);
+~enakh_act_face($lazim, 0_49_45_54_44);
+facesquare(0_49_45_54_45);
+p_delay(1);
+~enakh_act_anim($lazim, human_push);
+anim(enakh_fall_hole, 0);
+p_delay(2);
+~fade_out;
+p_delay(2);
+~enakh_act_del($lazim);
+cam_reset;
+p_telejump(^enakh_temple_landing);
+anim(enakh_player_get_up, 0);
+p_delay(1);
+~fade_in;
+p_delay(2);
+if_openoverlay(null);
+
+// ---------------------------------------------------------------- logging in
+[proc,enakh_login]
+// logged out in a vision: back down (the pedestal room's copy is over the middle floor)
+if (inzone(3_48_145_0_0, 3_48_145_63_63, coord) = true) {
+    p_transmogrify(null);
+    if (inzone(3_48_145_22_23, 3_48_145_42_42, coord) = true) {
+        p_telejump(1_48_145_32_30);
+    } else {
+        p_telejump(^enakh_temple_landing);
+    }
+}
+// logged out while falling: into the temple
+if (%enakh_quest = ^enakh_in_temple & %enakh_lazim_whendidyouarrive = 0 & inzone(0_49_45_48_38, 0_49_45_62_52, coord) = true) {
+    p_telejump(^enakh_temple_landing);
+}
+// Enakhra and Akthanakos: gone once the quest is done, otherwise back as they were
+if (%enakh_quest >= ^enakh_complete) {
+    %enakh_enakhra_form = 2;
+    %enakh_akthanakos_form = 3;
+} else {
+    if (%enakh_enakhra_form >= 2) %enakh_enakhra_form = 0;
+    if (%enakh_akthanakos_form = 3) %enakh_akthanakos_form = 0;
+}

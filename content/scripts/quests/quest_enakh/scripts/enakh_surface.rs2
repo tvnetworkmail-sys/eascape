@@ -472,15 +472,12 @@ p_delay(1);
 %enakh_statue_multivar = calc($base + 16);
 p_delay(1);
 %enakh_statue_multivar = calc($base + 24);
-~fade_out;
-p_delay(2);
+p_delay(1);
+// the quest moves on before the cutscene, so a logout during it can't lose the head
 %enakh_quest = ^enakh_in_temple;
 %enakh_where_is_lazim = ^enakh_lazim_fallen_statue;
 %enakh_fallen_statue_multivar = 3;
-p_telejump(^enakh_temple_landing);
-~fade_in;
-p_delay(1);
-if_openoverlay(null);
+~enakh_fall; // Lazim pushes you in (enakh_cutscenes.rs2)
 damage(uid, 1, 2); // ours: the fall hurts a little
 ~chatplayer("<p,shock>Argh my duodenum!");
 ~chatplayer("<p,angry>Ow... Lazim has some explaining to do!");

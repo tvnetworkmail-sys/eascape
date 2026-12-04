@@ -24,6 +24,7 @@ $banked = calc($banked + ~questpack_give(chaosrune, 10));
 $banked = calc($banked + ~questpack_give(earthrune, 10));
 ~questpack_done("Enakhra's Lament", $banked);
 mes("::enakhtele 1-5: Lazim, the quarry, the temple bottom, the pedestal, the second Boneguard.");
+mes("::enakhvision 1-8: plays a cutscene again.");
 
 // ::enakhstage <n> - %enakh_quest (10 started, 20 in the temple, 30 head on the pedestal, 40 the
 // rooms done, 50 Boneguard crumbled, 60 helping, 65 wall built, 70 complete). It sets nothing else.
@@ -54,4 +55,41 @@ switch_int ($n) {
     case 4 : p_telejump(map_findsquare(1_48_145_32_30, 0, 2, ^map_findsquare_lineofwalk));
     case 5 : p_telejump(map_findsquare(1_48_145_33_19, 0, 2, ^map_findsquare_lineofwalk));
     case default : mes("::enakhtele 1-5");
+}
+
+// ::enakhvision <n> - plays a cutscene again without changing the quest: 1 the temple finished
+// (north-east door), 2 the knights (north-west), 3 Akthanakos's visit (south-west), 4 the failed
+// weapon (south-east), 5 the betrayal at the pedestal, 6 the Boneguard crumbling, 7 the ending,
+// 8 the fall (you land in the temple). Play 1-5 anywhere in the temple; 6-7 put you by
+// Akthanakos first; 8 by the statue.
+[debugproc,enakhvision](int $n)
+if (p_finduid(uid) = false) return;
+if ($n >= 1 & $n <= 5) {
+    ~enakh_vision($n);
+} else if ($n = 6 | $n = 7) {
+    p_telejump(map_findsquare(1_48_145_32_19, 0, 2, ^map_findsquare_lineofwalk));
+    p_delay(1);
+    def_int $wall = %enakh_largewall_multivar;
+    def_int $akth = %enakh_akthanakos_form;
+    if ($n = 6) {
+        %enakh_akthanakos_form = 0;
+        ~enakh_boneguard_crumbles;
+    } else {
+        ~enakh_ending;
+    }
+    %enakh_largewall_multivar = $wall;
+    %enakh_akthanakos_form = $akth;
+    ~enakh_login; // Enakhra and Akthanakos as the quest stage has them
+} else if ($n = 8) {
+    p_telejump(map_findsquare(0_49_45_55_44, 0, 2, ^map_findsquare_lineofwalk));
+    p_delay(1);
+    def_int $statue = %enakh_statue_multivar;
+    def_int $lazim = %enakh_where_is_lazim;
+    %enakh_statue_multivar = 31;
+    %enakh_where_is_lazim = ^enakh_lazim_fallen_statue;
+    ~enakh_fall;
+    %enakh_statue_multivar = $statue;
+    %enakh_where_is_lazim = $lazim;
+} else {
+    mes("::enakhvision 1-8");
 }
