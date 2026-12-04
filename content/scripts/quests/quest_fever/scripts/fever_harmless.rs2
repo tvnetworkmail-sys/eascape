@@ -81,20 +81,23 @@ if (npc_range(coord) > 2) {
 if (~fever_has_book = false) @fever_pirate_slang;
 ~openshop_activenpc;
 
-// Mama (2009scape MamaDialogue.java; ours: she has nothing to sell, as no source gives her stock)
-[apnpc1,fever_mama_la_fiette]
+// Mama (2009scape MamaDialogue.java). She runs The Other Inn. (the OSRS wiki: its stock, and that
+// without the book she talks slang like the rest)
+[apnpc1,fever_mama_la_fiette] @fever_mama_ap(1);
+[apnpc3,fever_mama_la_fiette] @fever_mama_ap(3);
+[opnpc1,fever_mama_la_fiette] @fever_mama;
+[opnpc3,fever_mama_la_fiette] @fever_shop;
+[label,fever_mama_ap](int $op)
 if (npc_range(coord) > 2) {
     p_aprange(2);
     return;
 }
+if ($op = 3) @fever_shop;
 @fever_mama;
-[opnpc1,fever_mama_la_fiette] @fever_mama;
 [label,fever_mama]
+if (~fever_has_book = false) @fever_pirate_slang;
 ~chatnpc("<p,happy>Ar, darlin'! How might ya' Mama help ye?");
-if (~p_choice2("I'd like to see what you have", 1, "Nevermind", 2) = 1) {
-    ~chatnpc("<p,neutral>Mama's got nothin' fer ye today, darlin'."); // ours
-}
-[opnpc3,fever_mama_la_fiette] ~chatnpc("<p,neutral>Mama's got nothin' fer ye today, darlin'."); // ours
+if (~p_choice2("I'd like to see what you have", 1, "Nevermind", 2) = 1) ~openshop_activenpc;
 
 // the island's pirates and its militia (ours: what they say once you can follow them)
 [opnpc1,_fever_pirate]
@@ -119,6 +122,14 @@ if (npc_range(coord) > 2) {
 if ($op = 3) @openbank;
 @talk_to_banker;
 
-// the Book o' piracy (ours: the wikis show it opening on pirate slang, but give none of its words)
+// the Book o' piracy (the OSRS wiki's transcript)
 [opheld1,fever_piracy_book]
-~mesbox("The book is full of pirate tales and pirate slang. With it you should be able to follow what the pirates of Mos Le'Harmless are saying."); // ours
+// (written in parts: a string in a script can't be longer than 1,000 characters)
+def_string $text = "By Cap'n Hook-Hand Morrisane|(an AMCE product)||@red@Chapter 1; So you've decided to become a pirate.@bla@||Piracy; a life of adventure and romance. The stuff of legends and tales told all over the world. And you, humble reader, have decided to join these brave men and women in the exciting field of unlicensed privateering and wholesale plunder redistribution. I congratulate you on making the correct lifestyle choice.||While many consider pirates to be unwashed, ignorant, thieving brigands, the truth is that they are a valued and important part of the economy. Without them, the architects that design sea-defences against their attacks would be unemployed. The guards in sea ports would be laid off, and the honest merchants that buy their second-hand goods would lose a small portion of ";
+$text = append($text, "their income. So you see, by living a life filled with adventure, thievery, romance, plundering, danger and stealing, they are adding to the happiness of the community as a whole. Surely these brave individuals have nothing to be ashamed of for selling their hard-earned loot to respectable merchants in exchange for a reasonable sum of gold. I would go as far as to say it is their duty to redistribute such wealth that they come across in this way, so as to uphold the noble, ancient and profitable honour of the pirates.||@red@Chapter 2; Looking like a pirate@bla@||First, to be recognised as a pirate, you have to look like a pirate. If you look like an accountant, then people will be confused when you begin talking about 'briny deep' this and 'plundering' that. It also saves time explaining ");
+$text = append($text, "at parties and other social gatherings exactly what you do for a living, allowing precious extra hours of plundering and looting. Pirates must look nautical. This look can be achieved by wearing trousers made from old sails, usually striped. You can also wear an old, tattered naval uniform, as this makes you look like you have been trained by the navy before you left for your own, dark and grim reasons. I suggest you come up with at least two good reasons why you left, as customs and excise tend to alert naval officials to 'deserters'.||Piracy is a dangerous profession, and can be hazardous to the pirates' extremities. Preventing such injuries with either a hand- covering hook or a patch to protect your eye is always a good plan. This also leaves you prepared for the eventual loss of the ");
+$text = append($text, "extremity, as you are already carrying a replacement around with you. Piratical accessories can also include (but are not limited to) cutlasses and scimitars, pirate hats, face masks, bandanas and flashy jewellery.||@red@Chapter 3; Pirate -> Gielinorian Phrasebook.@bla@||Arr -> Good Morning/Hello/I agree.||Scurvy -> 1.Disease contracted when sailing, caused by lack of fresh fruit and vegetables. Eg, 'Cap'n, the gunners be a bunch of scurvy dogs.'||2.Inferior/untrustworthy. Eg, 'Cap'n, the gunners be a bunch of scurvy dogs.'||Cap'n -> Captain.||Plunder -> Anything of value that can be traded with any honest Al Kharidian merchants for a reasonable sum of money.||Landlubber -> Non-Pirate.||Garr! -> I am going to attack you/Take this!/It is time for fisticuffs and no mistake.||I say we ");
+$text = append($text, "keelhaul 'em! -> I propose we do unpleasant things to them until they are dead, very sorry or both.||Aye aye! -> I am in emphatic or otherwise exuberant agreement with your statement.||Say that again and I'll kill ye! -> I deny the truth of your statement.||Ye/Yer/Ye'll/Ye've -> You/Your/You'll/You've||Want a sip of 'rum'? -> I would like to poison you.||Grog -> Alcohol, with the exception of 'rum'.||'Rum' -> 1.Anything poisonous/Acidic or caustic substance.||2. The concentrated, liquid form of all that is foul.||Go see Ali -> Travel to Al Kharid to sell loot and purchase top-quality products.||Broadside -> 1.To fire all cannons on one side of the ship at the same time.||2.A pirate of great size.||I'm not a pirate, I'm a privateer -> I am a pirate, and I'm getting paid for it.||Parle -> I ");
+$text = append($text, "have become tired of life, kill me at your leisure.||Widdershins -> A debilitating disease caused by eating mouldy biscuits for a month. Symptoms include weakness in the limbs, spinning vision, spontaneous combustion and implosion of the earlobes.||Forbye -> A common greeting said (be)for(e) (good)bye. 'Forbye, Cap'n! Lovely day!'||Hornswaggle -> To swaggle (or cover with soft cloth) the ship's horn (or compass) to keep it safe and dry during storms.||Drivelswigger -> Small metal implement used for removing weevils from hard tack rations.||Abaft -> Direct polar opposite of avast.||Binnacled -> Condition relating to the consumption of excessive quantities of cheap alcohol, or small quantities of 'rum'. 'Sound the alarm Mr Bosun, pirates off the starboard bow!' 'Not so loud Cap'n, I be ");
+$text = append($text, "feelin' a little binnacled.'||Duffle -> Somewhat like a seafaring goblin, only not.||Athwartships -> A period spent apprenticed to a pirate, learning piracy, getting drunk, and culminating in the loss of a leg, eye or hand.||Davy's Grip -> Popular drinking game involving mangoes, a hammer, and all the corkscrews that players can get their hands on.");
+~book("The Little Book o' Piracy", $text);
