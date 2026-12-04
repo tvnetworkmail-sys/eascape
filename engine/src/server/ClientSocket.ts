@@ -15,6 +15,7 @@ export default abstract class ClientSocket {
     // EASCape: connected from the EASCape app (its user agent says so; see web.ts)
     isApp = false;
     player: NetworkPlayer | null = null;
+    deviceId: string = ''; // EASCape: the client's own random id, sent at login
     encryptor: Isaac | null = null;
     decryptor: Isaac | null = null;
 

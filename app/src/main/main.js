@@ -444,6 +444,24 @@ function bankSet(items) {
   }, 3000);
 }
 
+// EASCape: a random id for this install, sent by the client at login so staff can link and ban
+// devices; it says nothing about the player or the computer (webclient/src/util/DeviceId.ts)
+let deviceIdCache = null;
+ipcMain.on('device-id', (e) => {
+  if (!deviceIdCache) {
+    const file = path.join(app.getPath('userData'), 'device-id');
+    try {
+      const v = fs.readFileSync(file, 'utf8').trim();
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)) deviceIdCache = v;
+    } catch (err) { /* none yet */ }
+    if (!deviceIdCache) {
+      deviceIdCache = require('crypto').randomUUID();
+      try { fs.writeFileSync(file, deviceIdCache); } catch (err) { /* this run only */ }
+    }
+  }
+  e.returnValue = deviceIdCache;
+});
+
 ipcMain.handle('game-init', () => ({
   plugins: plugins.list().filter((d) => d.game).map((d) => ({ id: d.id, game: d.game, group: d.config.group })),
   descriptors: plugins.snapshot(),

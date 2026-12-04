@@ -5,6 +5,7 @@ import EventAppletFocus from '#/network/game/client/model/EventAppletFocus.js';
 export default class EventAppletFocusHandler extends ClientGameMessageHandler<EventAppletFocus> {
     handle(message: EventAppletFocus, player: Player): boolean {
         player.input.appletFocus(message);
+        player.inputPresence.focusChange(); // EASCape: bot detection, input presence
         return true;
     }
 }

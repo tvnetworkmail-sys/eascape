@@ -39,12 +39,12 @@ async function handleRequests(parentPort: ParentPort, msg: any) {
             break;
         }
         case 'player_login': {
-            const { socket, remoteAddress, username, password, uid, lowMemory, reconnecting, hasSave } = msg;
+            const { socket, remoteAddress, username, password, uid, deviceId, lowMemory, reconnecting, hasSave } = msg;
 
             if (Environment.LOGIN_SERVER) {
                 trackLoginAttempts.inc();
                 const stopTimer = trackLoginTime.startTimer();
-                const response = await client.playerLogin(username, password, uid, socket, remoteAddress, reconnecting, hasSave);
+                const response = await client.playerLogin(username, password, uid, socket, remoteAddress, reconnecting, hasSave, deviceId ?? '');
 
                 if (!Environment.NODE_PRODUCTION) {
                     response.staffmodlevel = 4; // dev (destructive commands)

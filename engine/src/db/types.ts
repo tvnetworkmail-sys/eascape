@@ -23,6 +23,69 @@ export type account_login = {
     logged_out: Generated<number>;
     logout_time: string | null;
 };
+export type bot_activity_sample = {
+    id: Generated<number>;
+    session_uuid: string;
+    timestamp: string;
+    coord: number;
+    actions: number;
+    gap_count: number;
+    gap_sum: number;
+    gap_sq_sum: number;
+    pauses: number;
+    hist: string;
+    targets: string;
+    xp: string;
+};
+export type bot_detect_state = {
+    id: number;
+    last_run: string | null;
+    duration_ms: Generated<number>;
+    accounts: Generated<number>;
+    accounts_with_data: Generated<number>;
+    samples: Generated<number>;
+    baseline: string | null;
+};
+export type bot_input_sample = {
+    id: Generated<number>;
+    session_uuid: string;
+    timestamp: string;
+    coord: number;
+    ticks: number;
+    actions: number;
+    input_level: string;
+    mouse_moves: number;
+    mouse_points: number;
+    mouse_travel: number;
+    clicks: number;
+    camera: number;
+    focus: number;
+    clicks_still: number;
+    clicks_jump: number;
+    top_pixel_clicks: number;
+    distinct_pixels: number;
+    click_gap_count: number;
+    click_gap_sum: number;
+    click_gap_sq_sum: number;
+    active_ticks: number;
+    breaks: number;
+};
+export type bot_suspect = {
+    account_id: number;
+    score: number;
+    level: string;
+    signals: string;
+    signal_keys: string;
+    status: Generated<string>;
+    status_note: string | null;
+    status_by: number | null;
+    status_at: string | null;
+    cleared_score: number | null;
+    cleared_keys: string | null;
+    reflagged: Generated<number>;
+    first_flagged: string;
+    updated: string;
+};
 export type friendlist = {
     account_id: number;
     friend_account_id: number;
@@ -69,6 +132,12 @@ export type private_chat = {
     to_account_id: number;
     message: string;
 };
+export type player_activity = {
+    id: Generated<number>;
+    account_id: number;
+    event: string;
+    created: Generated<string>;
+};
 export type public_chat = {
     id: Generated<number>;
     session_uuid: string;
@@ -92,6 +161,7 @@ export type session = {
     timestamp: string;
     uid: number;
     ip: string | null;
+    device_id: string | null;
 };
 export type session_log = {
     id: Generated<number>;
@@ -116,12 +186,17 @@ export type session_wealth = {
 export type DB = {
     account: account;
     account_login: account_login;
+    bot_activity_sample: bot_activity_sample;
+    bot_detect_state: bot_detect_state;
+    bot_input_sample: bot_input_sample;
+    bot_suspect: bot_suspect;
     friendlist: friendlist;
     hiscore: hiscore;
     hiscore_large: hiscore_large;
     ignorelist: ignorelist;
     input_report: input_report;
     ipban: ipban;
+    player_activity: player_activity;
     private_chat: private_chat;
     public_chat: public_chat;
     report: report;

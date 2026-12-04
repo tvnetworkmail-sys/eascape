@@ -10,7 +10,10 @@
 // - the client's own click timing (EVENT_MOUSE_CLICK sends the time since the last click, in
 //   50ms steps): autoclickers are far more even than people
 // - the exact pixel of each click: a script or autoclicker hits the same pixel again and again
-// - in-game actions that arrive with no mouse clicks at all (packet bots, injected input)
+// - in-game actions that arrive with no mouse clicks at all (packet bots, injected input), or
+//   with near none: far more actions than clicks and mouse movement (headless clients)
+// - clicks with no mouse travel before them, or far from where the mouse last was (the cursor
+//   never went there: injected clicks)
 // - hours of non-stop activity
 
 import Component from '#/cache/config/Component.js';
@@ -23,6 +26,7 @@ import World from '#/engine/World.js';
 import { requestBotShot } from '#/engine/entity/tracking/BotShots.js';
 
 import type Player from '#/engine/entity/Player.js';
+import type { ClickTravel } from '#/engine/entity/tracking/InputPresence.js';
 
 import ClientGameMessage from '#/network/game/client/ClientGameMessage.js';
 import IfButton from '#/network/game/client/model/IfButton.js';
@@ -49,13 +53,16 @@ const PIXEL_SHARE = 0.5; // half of them on one exact pixel
 const CLICK_CV = 0.08; // clicks spaced with less spread than this (people are usually 0.25 or more)
 const NOCLICK_WINDOW_TICKS = 1000; // 10 minutes
 const NOCLICK_ACTIONS = 100; // this many actions in 10 minutes with no clicks at all
+// ours: near-no input, and clicks without mouse travel
+const LOWINPUT_RATIO = 10; // more than 10 actions per click and per mouse-move packet in those 10 minutes
+const NOTRAVEL_SHARE = 0.9; // 90% of the last 200 clicks with no mouse travel before them, or far from the mouse
 const BREAK_TICKS = 500; // 5 minutes without an action is a break
 const NONSTOP_TICKS = 36000; // 6 hours without a break
 const REFLAG_TICKS = 6000; // the same signal is logged again at most once an hour
 
-export type BotSignal = 'streak' | 'pixel' | 'timing' | 'noclicks' | 'nonstop';
+export type BotSignal = 'streak' | 'pixel' | 'timing' | 'noclicks' | 'lowinput' | 'notravel' | 'nonstop';
 
-const POINTS: Record<BotSignal, number> = { streak: 15, pixel: 25, timing: 30, noclicks: 40, nonstop: 15 };
+const POINTS: Record<BotSignal, number> = { streak: 15, pixel: 25, timing: 30, noclicks: 40, lowinput: 30, notravel: 30, nonstop: 15 };
 
 function objName(id: number): string {
     return id >= 0 && id < ObjType.count ? (ObjType.get(id).name ?? ObjType.get(id).debugname ?? `obj ${id}`) : `obj ${id}`;
@@ -108,6 +115,7 @@ export default class BotWatch {
     // the last CLICK_WINDOW clicks: screen pixel and the client's time since the click before
     private clickPos: number[] = [];
     private clickDelta: number[] = [];
+    private clickNoTravel: boolean[] = []; // no mouse travel before it, or far from the mouse
     private clicksTotal = 0;
     private moves = 0;
 
@@ -115,6 +123,7 @@ export default class BotWatch {
     private windowStart = -1;
     private windowActions = 0;
     private windowClicks = 0;
+    private windowMoves = 0;
 
     private lastFlag: Map<BotSignal, number> = new Map();
     private flagged: Map<BotSignal, string> = new Map();
@@ -156,14 +165,16 @@ export default class BotWatch {
         this.check(tick);
     }
 
-    click(info: number): void {
+    click(info: number, travel: ClickTravel): void {
         const delta = info >>> 20;
         const pos = info & 0x7ffff;
         this.clickPos.push(pos);
         this.clickDelta.push(delta);
+        this.clickNoTravel.push(travel.still || travel.jump);
         if (this.clickPos.length > CLICK_WINDOW) {
             this.clickPos.shift();
             this.clickDelta.shift();
+            this.clickNoTravel.shift();
         }
         this.clicksTotal++;
         this.windowClicks++;
@@ -171,6 +182,7 @@ export default class BotWatch {
 
     mouseMove(): void {
         this.moves++;
+        this.windowMoves++;
     }
 
     private check(tick: number): void {
@@ -191,16 +203,23 @@ export default class BotWatch {
             if (t && t.cv <= CLICK_CV) {
                 this.flag(tick, 'timing', `the last ${t.n} clicks came ${(t.mean * 0.05).toFixed(2)}s apart with a spread of only ${pct(t.cv)} (people: 25% or more)`);
             }
+            const noTravel = this.noTravelShare();
+            if (noTravel >= NOTRAVEL_SHARE) {
+                this.flag(tick, 'notravel', `${pct(noTravel)} of the last ${CLICK_WINDOW} clicks had no mouse movement before them, or landed far from where the mouse was`);
+            }
         }
 
         // actions without any clicks
         if (tick - this.windowStart >= NOCLICK_WINDOW_TICKS) {
             if (this.windowActions >= NOCLICK_ACTIONS && this.windowClicks === 0) {
                 this.flag(tick, 'noclicks', `${fmt(this.windowActions)} actions in ${hm(tick - this.windowStart)} with no mouse clicks from the game window at all`);
+            } else if (this.windowActions >= NOCLICK_ACTIONS && this.windowClicks * LOWINPUT_RATIO < this.windowActions && this.windowMoves * LOWINPUT_RATIO < this.windowActions) {
+                this.flag(tick, 'lowinput', `${fmt(this.windowActions)} actions in ${hm(tick - this.windowStart)} with only ${fmt(this.windowClicks)} clicks and ${fmt(this.windowMoves)} mouse movement packets`);
             }
             this.windowStart = tick;
             this.windowActions = 0;
             this.windowClicks = 0;
+            this.windowMoves = 0;
         }
 
         // hours without a break
@@ -222,6 +241,10 @@ export default class BotWatch {
             }
         }
         return { pos: best, share: this.clickPos.length ? bestN / this.clickPos.length : 0 };
+    }
+
+    private noTravelShare(): number {
+        return this.clickNoTravel.length ? this.clickNoTravel.filter(x => x).length / this.clickNoTravel.length : 0;
     }
 
     // a gap of 2047+ steps (the client's cap is 4095) is a pause, not part of the rhythm
@@ -261,7 +284,7 @@ export default class BotWatch {
             const top = this.topPixel();
             const t = this.clickTiming();
             lines.push(`Clicks: ${fmt(this.clicksTotal)} this session, ${fmt(this.moves)} mouse moves`);
-            lines.push(`Last ${this.clickPos.length}: top pixel ${pct(top.share)}${t ? `, ${(t.mean * 0.05).toFixed(2)}s apart, spread ${pct(t.cv)}` : ''}`);
+            lines.push(`Last ${this.clickPos.length}: top pixel ${pct(top.share)}${t ? `, ${(t.mean * 0.05).toFixed(2)}s apart, spread ${pct(t.cv)}` : ''}, no mouse travel ${pct(this.noTravelShare())}`);
         } else {
             lines.push(`Clicks: none this session (${fmt(this.moves)} mouse movement packets)`);
         }
@@ -286,6 +309,7 @@ export default class BotWatch {
             lines.push('Not flagged this session');
         }
         lines.push(`Input recording: ${this.player.input.active ? 'on' : 'off'}`);
+        lines.push(`Device: ${this.player.deviceId || 'none sent'}`);
         return lines;
     }
 }

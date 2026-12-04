@@ -69,6 +69,7 @@ import OnDemand from '#/io/OnDemand.js';
 import { ServerProt, ServerProtSizes } from '#/io/ServerProt.js';
 import { writeInvButton, writeOpHeld, writeOpLoc, writeOpNpc, writeOpObj, writeOpPlayer } from '#/io/OpWrites.js';
 
+import { getDeviceId } from '#/util/DeviceId.js';
 import { reverseDnsLookup } from '#/util/WebDns.js';
 
 import WordFilter from '#/wordfilter/WordFilter.js';
@@ -1854,7 +1855,10 @@ export class Client extends GameShell {
                     this.loginout.p1(16);
                 }
 
-                this.loginout.p1(this.out.pos + 36 + 1 + 2 + 1);
+                // EASCape: this release's token and the device id go after the checksums, before the
+                // RSA block (engine World.ts, util/ClientToken.ts)
+                const deviceId = getDeviceId();
+                this.loginout.p1(this.out.pos + 36 + 1 + 2 + 1 + 4 + deviceId.length + 1);
                 this.loginout.p1(255);
                 this.loginout.p2(CLIENT_VERSION);
                 this.loginout.p1(Client.lowMem ? 1 : 0);
@@ -1862,6 +1866,9 @@ export class Client extends GameShell {
                 for (let i: number = 0; i < 9; i++) {
                     this.loginout.p4(this.jagChecksum[i]);
                 }
+
+                this.loginout.p4(Number(process.env.CLIENT_TOKEN));
+                this.loginout.pjstr(deviceId);
 
                 this.loginout.pdata(this.out.data, 0, this.out.pos);
                 this.out.random = new Isaac(seed);
