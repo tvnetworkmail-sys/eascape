@@ -99,68 +99,93 @@ if(loc_angle = ^loc_north) {
 [oploc1,swamp_bridge1]
 switch_coord (loc_coord) {
     case 0_54_53_46_35 : ~forcemove(loc_coord);
-    case 0_54_53_46_36 :
-        if(%bridgerung1 = 0) {
-            loc_change(spooky_tree_base_forbridge, 200);
-            ~mesbox("The bridge looks pretty old. The wooden boards break apart beneath your feet.");
-            return;
-        }
-        ~forcemove(loc_coord);
-    case 0_54_53_46_37 :
-        if(%bridgerung2 = 0) {
-            loc_change(spooky_tree_base_forbridge, 200);
-            ~mesbox("The bridge looks pretty old. The wooden boards break apart beneath your feet.");
-            return;
-        }
-        ~forcemove(loc_coord);
-    case 0_54_53_46_38 :
-        if(%bridgerung3 = 0) {
-            loc_change(spooky_tree_base_forbridge, 200);
-            ~mesbox("The bridge looks pretty old. The wooden boards break apart beneath your feet.");
-            return;
-        }
-        ~forcemove(loc_coord);
+    case 0_54_53_46_36 : ~routequest_bridge_step(loc_coord, 1);
+    case 0_54_53_46_37 : ~routequest_bridge_step(loc_coord, 2);
+    case 0_54_53_46_38 : ~routequest_bridge_step(loc_coord, 3);
     case default : ~displaymessage(^dm_default);
 }
 
+// EASCape: a rung you've fixed stays fixed; on it, Repair just walks you on (the option is in the
+// cache's loc config, so it can't be hidden per player)
 [oploc5,swamp_bridge1]
 switch_coord (loc_coord) {
-    case 0_54_53_46_35 : mes("This bridge rung already looks fixed; that's why you're able to stand on it.");
-    case 0_54_53_46_36 :
-        if(%bridgerung1 = ^true) {
-            mes("You have already fixed this part of the bridge.");
-            return;
-        }
-        if(~routequest_try_fix_rung = true) {
-            %bridgerung1 = 1;
-            anim(human_smithing, 0);
-            p_delay(2);
-            ~forcemove(movecoord(coord, 0, 0, 1));
-        }
-        mes("This bridge rung already looks fixed; that's why you're able to stand on it.");
-    case 0_54_53_46_37 :
-        if(%bridgerung2 = ^true) {
-            mes("You have already fixed this part of the bridge.");
-            return;
-        }
-        if(~routequest_try_fix_rung = true) {
-            %bridgerung2 = 1;
-            anim(human_smithing, 0);
-            p_delay(2);
-            ~forcemove(movecoord(coord, 0, 0, 1));
-        }
-    case 0_54_53_46_38 :
-        if(%bridgerung3 = ^true) {
-            mes("You have already fixed this part of the bridge.");
-            return;
-        }
-        if(~routequest_try_fix_rung = true) {
-            %bridgerung3 = 1;
-            anim(human_smithing, 0);
-            p_delay(2);
-            ~forcemove(movecoord(coord, 0, 0, 1));
-        }
+    case 0_54_53_46_35 : ~forcemove(loc_coord);
+    case 0_54_53_46_36 : ~routequest_bridge_repair(loc_coord, 1);
+    case 0_54_53_46_37 : ~routequest_bridge_repair(loc_coord, 2);
+    case 0_54_53_46_38 : ~routequest_bridge_repair(loc_coord, 3);
     case default : ~displaymessage(^dm_default);
+}
+
+[oploc1,spooky_tree_base_forbridge]
+switch_coord (loc_coord) {
+    case 0_54_53_46_35 : ~forcemove(loc_coord);
+    case 0_54_53_46_36 : ~routequest_bridge_broken(loc_coord, 1);
+    case 0_54_53_46_37 : ~routequest_bridge_broken(loc_coord, 2);
+    case 0_54_53_46_38 : ~routequest_bridge_broken(loc_coord, 3);
+    case default :
+        mes("Unhandled <lc_debugname(loc_type)> at");
+        mes(~coord_tostring(loc_coord));
+}
+
+// EASCape: a rung counts as fixed once you've fixed it, or once you're past the bridge in the
+// quest (you met Curpile on the far side), so a quest finished another way doesn't leave it broken
+[proc,routequest_rung_fixed](int $rung)(boolean)
+if (%routequest >= ^routequest_found_guard) {
+    return(true);
+}
+def_int $bit = %bridgerung3;
+if ($rung = 1) {
+    $bit = %bridgerung1;
+} else if ($rung = 2) {
+    $bit = %bridgerung2;
+}
+if ($bit = 1) {
+    return(true);
+}
+return(false);
+
+[proc,routequest_rung_set](int $rung)
+if ($rung = 1) {
+    %bridgerung1 = 1;
+} else if ($rung = 2) {
+    %bridgerung2 = 1;
+} else {
+    %bridgerung3 = 1;
+}
+
+// stepping onto a rung: an unfixed one breaks under you
+[proc,routequest_bridge_step](coord $loc, int $rung)
+if (~routequest_rung_fixed($rung) = false) {
+    loc_change(spooky_tree_base_forbridge, 200);
+    ~mesbox("The bridge looks pretty old. The wooden boards break apart beneath your feet.");
+    return;
+}
+~forcemove($loc);
+
+[proc,routequest_bridge_repair](coord $loc, int $rung)
+if (~routequest_rung_fixed($rung) = true) {
+    ~forcemove($loc);
+    return;
+}
+if (~routequest_try_fix_rung = true) {
+    ~routequest_rung_set($rung);
+    anim(human_smithing, 0);
+    p_delay(2);
+    ~forcemove($loc);
+}
+
+[proc,routequest_bridge_broken](coord $loc, int $rung)
+if (~routequest_rung_fixed($rung) = true) {
+    ~forcemove($loc);
+    return;
+}
+if (~routequest_try_fix_rung = true) {
+    ~routequest_rung_set($rung);
+    anim(human_smithing, 0);
+    p_delay(1);
+    loc_change(swamp_bridge1, 200);
+    p_delay(0);
+    ~forcemove($loc);
 }
 
 [proc,routequest_try_fix_rung]()(boolean)
@@ -182,55 +207,6 @@ if(inv_total(inv, hammer) = 0) {
 inv_del(inv, woodplank, 1);
 inv_del(inv, nails, 10);
 return (true);
-
-
-[oploc1,spooky_tree_base_forbridge]
-switch_coord (loc_coord) {
-    case 0_54_53_46_35 :
-        mes("This bridge rung already looks fixed; that's why you're able to stand on it.");
-    case 0_54_53_46_36 :
-        if(%bridgerung1 = 1) {
-            ~forcemove(loc_coord);
-            return;
-        }
-        if(~routequest_try_fix_rung = true) {
-            %bridgerung1 = 1;
-            anim(human_smithing, 0);
-            p_delay(1);
-            loc_change(swamp_bridge1, 200);
-            p_delay(0);
-            ~forcemove(movecoord(coord, 0, 0, 1));
-        }
-    case 0_54_53_46_37 :
-        if(%bridgerung2 = 1) {
-            ~forcemove(loc_coord);
-            return;
-        }
-        if(~routequest_try_fix_rung = true) {
-            %bridgerung2 = 1;
-            anim(human_smithing, 0);
-            p_delay(1);
-            loc_change(swamp_bridge1, 200);
-            p_delay(0);
-            ~forcemove(movecoord(coord, 0, 0, 1));
-        }
-    case 0_54_53_46_38 :
-        if(%bridgerung3 = 1) {
-            ~forcemove(loc_coord);
-            return;
-        }
-        if(~routequest_try_fix_rung = true) {
-            %bridgerung3 = 1;
-            anim(human_smithing, 0);
-            p_delay(1);
-            loc_change(swamp_bridge1, 200);
-            p_delay(0);
-            ~forcemove(movecoord(coord, 0, 0, 1));
-        }
-    case default :
-        mes("Unhandled <lc_debugname(loc_type)> at");
-        mes(~coord_tostring(loc_coord));
-}
 
 
 [opnpc1,route_curpile_fyod]
